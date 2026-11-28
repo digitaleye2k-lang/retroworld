@@ -1847,6 +1847,7 @@ html[data-vault="rainbow"] .hero h1,html[data-vault="rainbow"] .section-title{an
 })();
 </script>
 <canvas aria-hidden="true" id="arcadeBg"></canvas>
+<script src="assets/rw-bgfx.js"></script>
 <header><div class="shell nav">
 <div class="brand">RETRO WORLD<small>BY DIGITAL EYE</small></div>
 <nav><a href="#games">GAMES</a><a href="#epic">EPIC &amp; 3D</a><a href="news.html">NEWS &amp; UPDATES</a><a href="#about">ABOUT</a></nav>
@@ -2355,7 +2356,7 @@ html[data-vault="rainbow"] .hero h1,html[data-vault="rainbow"] .section-title{an
 <div class="guide-step"><b>03 — MOBILE + HANDHELD</b><span>Phones and tablets get on-screen controls. Compatible handhelds and gamepads can use the left stick/D-pad, A for action, Start to begin/restart, and B to close the current game.</span></div>
 <div class="guide-step"><b>04 — CLOSE A GAME</b><span>Press the X in the top-right of the game player. Keyboard users can also press Esc.</span></div>
 <div class="guide-step"><b>05 — CHOOSE MUSIC</b><span>Use BGM for RETRO 1–4, or + OWN for your own local audio file. MUSIC ON/OFF controls background music.</span></div>
-<div class="guide-step"><b>06 — CHANGE COLORS</b><span>Use COLOR for the arcade palette and BG for a static or animated background. Mix any color theme with any background effect.</span></div>
+<div class="guide-step"><b>06 — CHANGE COLORS</b><span>Use COLOR for the arcade palette and BG for a static or animated background. Mix any color theme with any background effect. Earn game trophies to unlock 14 extra game-themed backgrounds.</span></div>
 <div class="guide-step"><b>07 — CREATE A PLAYER</b><span>Create or load a local player with the profile button, then open the 🏆 Trophy Room button for levels, trophies, daily check-in and weekly quests.</span></div>
 <div class="guide-step"><b>08 — BACK UP YOUR SAVE</b><span>Use EXPORT SAVE from the profile screen, then IMPORT SAVE on another device whenever you want to move your account.</span></div>
 </div>
@@ -2932,7 +2933,7 @@ const bgSelect=document.getElementById('bgSelect');
 let bgMode='static',bgRAF=0,bgLast=0,bgData={},bgPaused=false;
 
 try{bgMode=localStorage.getItem('retroWorldBackground')||'static'}catch(e){}
-if(!['static','matrix','stars','grid','particles','waves'].includes(bgMode))bgMode='static';
+if(!['static','matrix','stars','grid','particles','waves'].includes(bgMode)&&!(window.RWBG&&RWBG.has(bgMode)))bgMode='static';
 bgSelect.value=bgMode;
 
 function cssVar(name,fallback){
@@ -2970,6 +2971,8 @@ function initBgMode(){
     bgData.offset=0;
   }else if(bgMode==='waves'){
     bgData.phase=0;
+  }else if(window.RWBG&&RWBG.has(bgMode)){
+    bgData=RWBG.init(bgMode,w,h,mobile);
   }
 }
 function clearBg(){
@@ -3054,6 +3057,7 @@ function bgLoop(ts){
   else if(bgMode==='grid')drawGrid(dt);
   else if(bgMode==='particles')drawParticles(dt);
   else if(bgMode==='waves')drawWaves(dt);
+  else if(window.RWBG&&RWBG.has(bgMode))RWBG.draw(bgMode,bgx,dt,bgData);
   bgRAF=requestAnimationFrame(bgLoop);
 }
 function applyBgMode(mode){
@@ -3065,6 +3069,7 @@ function applyBgMode(mode){
   if(mode!=='static'&&!document.hidden){bgPaused=false;bgLast=performance.now();bgRAF=requestAnimationFrame(bgLoop)}
 }
 bgSelect.addEventListener('change',()=>applyBgMode(bgSelect.value));
+window.rwApplyBg=applyBgMode;
 addEventListener('resize',()=>resizeBg());
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){bgPaused=true;cancelAnimationFrame(bgRAF);bgRAF=0}

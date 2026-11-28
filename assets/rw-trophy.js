@@ -99,6 +99,7 @@ const lvlOf=p=>levelInfo(totalXp(p)).level;
 const ACH=(p,id,k)=>{const s=st(p,id);return !!(s&&s.achievements&&s.achievements[k])};
 const GF='gun-fu.html',SF='stick-fury.html',SP='shadow-protocol.html',LS='last-stand.html',BK='breakout-45.html',STICKG=[GF,SF,SP];
 const NEWG=['neon-survivors.html','grid-guardians.html','bubble-pop.html','sky-hop.html','neon-sudoku.html'];
+const KC='kitty-climb.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html';
 
 /* ---------- new trophies ---------- */
 const N=(id,icon,name,desc,tier,cat,test,prog,hidden)=>({id,icon,name,desc,tier,cat,test,prog,hidden:!!hidden,fresh:true});
@@ -172,6 +173,46 @@ const NEW_DEFS=[
   N('bk_bluff','🎭','PAPERS, PLEASE','Walk out the main gate in disguise and reach Sweden.','gold','BREAKOUT \'45',(a,p)=>ACH(p,BK,'route_disguise'),null),
   N('bk_ghost','👻','NEVER CAUGHT','Make the home run without ever being caught.','gold','BREAKOUT \'45',(a,p)=>ACH(p,BK,'clean'),null),
   N('bk_win','⛵','HOME RUN','Escape Stalag Waldheim and reach Sweden.','platinum','BREAKOUT \'45',(a,p)=>ACH(p,BK,'escaped'),null),
+  // kitty climb
+  N('kc_play','🐱','FIRST PAWS','Play Kitty Climb.','bronze','KITTY CLIMB',(a,p)=>playedN(p,KC)>=1,null),
+  N('kc_roof','🌇','ROOFTOP RAMBLER','Climb to the Sunset Rooftops (70 m) in Kitty Climb.','bronze','KITTY CLIMB',(a,p)=>ACH(p,KC,'roof')||bestN(p,KC)>=70,p=>[Math.min(bestN(p,KC),70),70]),
+  N('kc_wall','🧗','PARKOUR PAWS','Do 10 wall jumps in one Kitty Climb run.','bronze','KITTY CLIMB',(a,p)=>ACH(p,KC,'wall10'),null),
+  N('kc_sky','☁️','HEAD IN THE CLOUDS','Reach the Cotton-Candy Sky (170 m) in Kitty Climb.','silver','KITTY CLIMB',(a,p)=>ACH(p,KC,'sky')||bestN(p,KC)>=170,p=>[Math.min(bestN(p,KC),170),170]),
+  N('kc_fish','🐟','FISH FEAST','Catch 50 fish in one Kitty Climb run.','silver','KITTY CLIMB',(a,p)=>ACH(p,KC,'fish50'),null),
+  N('kc_cats','😺','CAT COLLECTOR','Climb with all five cats in Kitty Climb.','silver','KITTY CLIMB',(a,p)=>ACH(p,KC,'allcats'),null),
+  N('kc_power','🧶','FULLY POWERED','Have the feather and the yarn active at the same time.','silver','KITTY CLIMB',(a,p)=>ACH(p,KC,'powered'),null),
+  N('kc_space','🌙','SPACE CAT','Reach Starry Space (300 m) in Kitty Climb.','gold','KITTY CLIMB',(a,p)=>ACH(p,KC,'space')||bestN(p,KC)>=300,p=>[Math.min(bestN(p,KC),300),300]),
+  N('kc_500','🚀','COSMIC KITTY','Climb 500 m in Kitty Climb.','platinum','KITTY CLIMB',(a,p)=>ACH(p,KC,'m500')||bestN(p,KC)>=500,p=>[Math.min(bestN(p,KC),500),500]),
+  // stick ops: blackout
+  N('so_play','🪖','ECHO-6 DEPLOYED','Deploy on a Stick Ops: Blackout mission.','bronze','STICK OPS',(a,p)=>playedN(p,SO)>=1,null),
+  N('so_m1','🌙','NIGHTFALL','Rescue SPARROW in Stick Ops mission 1.','bronze','STICK OPS',(a,p)=>ACH(p,SO,'m1'),null),
+  N('so_m3','💡','LIGHTS OUT','Complete BLACKOUT, Stick Ops mission 3.','silver','STICK OPS',(a,p)=>ACH(p,SO,'m3'),null),
+  N('so_m5','✈️','SKYFALL','Complete SKYFALL, Stick Ops mission 5.','silver','STICK OPS',(a,p)=>ACH(p,SO,'m5'),null),
+  N('so_clean','🫡','NOBODY LEFT BEHIND','Finish a Stick Ops mission without dying.','gold','STICK OPS',(a,p)=>ACH(p,SO,'nodeath'),null),
+  N('so_s','⭐','S-RANK OPERATOR','Earn an S rank in Stick Ops.','gold','STICK OPS',(a,p)=>ACH(p,SO,'rankS'),null),
+  N('so_win','☀️','BLACK SUN DOWN','Finish the Stick Ops: Blackout campaign.','platinum','STICK OPS',(a,p)=>ACH(p,SO,'campaign'),null),
+  // ghostblade
+  N('gb_play','🗡️','INTO THE SHADOWS','Start a Ghostblade mission.','bronze','GHOSTBLADE',(a,p)=>playedN(p,GBL)>=1,null),
+  N('gb_m1','🏯','FIRST CONTRACT','Complete the first Ghostblade mission.','bronze','GHOSTBLADE',(a,p)=>ACH(p,GBL,'m1'),null),
+  N('gb_air','🦅','DEATH FROM ABOVE','Land an air assassination in Ghostblade.','silver','GHOSTBLADE',(a,p)=>ACH(p,GBL,'air'),null),
+  N('gb_m5','🌕','HALF MOON','Complete Ghostblade mission 5.','silver','GHOSTBLADE',(a,p)=>ACH(p,GBL,'m5'),null),
+  N('gb_ghost','👤','NEVER THERE','Finish a Ghostblade mission undetected, with no bodies found and no alarms.','gold','GHOSTBLADE',(a,p)=>ACH(p,GBL,'ghost'),null),
+  N('gb_s','💮','BLADE MASTER','Earn an S rank in Ghostblade.','gold','GHOSTBLADE',(a,p)=>ACH(p,GBL,'rankS'),null),
+  N('gb_win','⛩️','THE CITY IS YOURS','Finish all ten Ghostblade missions.','platinum','GHOSTBLADE',(a,p)=>ACH(p,GBL,'campaign'),null),
+  // block rig 3d
+  N('br3_play','🧊','THIRD DIMENSION','Play Block Rig 3D.','bronze','BLOCK RIG 3D',(a,p)=>playedN(p,BR3)>=1,null),
+  N('br3_legs','🦿','WALKER IN 3D','Finish a Block Rig 3D level with a walker.','bronze','BLOCK RIG 3D',(a,p)=>ACH(p,BR3,'legs'),null),
+  N('br3_lv5','🛠️','3D GARAGE HERO','Clear 5 Block Rig 3D levels.','silver','BLOCK RIG 3D',(a,p)=>ACH(p,BR3,'lv5'),null),
+  N('br3_jets','🚀','3D ROCKET MECHANIC','Finish a Block Rig 3D level using jets.','silver','BLOCK RIG 3D',(a,p)=>ACH(p,BR3,'jets'),null),
+  N('br3_lv10','🏁','3D MASTER BUILDER','Clear all 10 Block Rig 3D levels.','gold','BLOCK RIG 3D',(a,p)=>ACH(p,BR3,'lv10'),null),
+  N('br3_stars','🌟','PERFECT RIG 3D','Earn all 30 stars in Block Rig 3D.','platinum','BLOCK RIG 3D',(a,p)=>ACH(p,BR3,'stars30'),null),
+  // neon rift
+  N('nr_play','🔷','ENTER THE RIFT','Play Neon Rift.','bronze','NEON RIFT',(a,p)=>playedN(p,NR)>=1,null),
+  N('nr_w4','🔶','WARMED UP','Reach wave 4 in Neon Rift.','bronze','NEON RIFT',(a,p)=>ACH(p,NR,'wave4')||ACH(p,NR,'wave8'),null),
+  N('nr_boss','💠','RIFT BREAKER','Destroy a Neon Rift boss.','silver','NEON RIFT',(a,p)=>ACH(p,NR,'boss'),null),
+  N('nr_w12','🔺','DEEP RIFT','Reach wave 12 in Neon Rift.','gold','NEON RIFT',(a,p)=>ACH(p,NR,'wave12'),null),
+  N('nr_score','🎶','ON THE BEAT','Score 25,000 in Neon Rift.','gold','NEON RIFT',(a,p)=>bestN(p,NR)>=25000,p=>[bestN(p,NR),25000]),
+  N('nr_w16','🌀','RIFT LORD','Reach wave 16 in Neon Rift.','platinum','NEON RIFT',(a,p)=>ACH(p,NR,'wave16'),null),
   // secrets
   N('night_owl','🦉','NIGHT OWL','Play a game between midnight and 5 AM.','silver','SECRET',(a,p)=>!!rw(p).flags.night,null,true),
   N('early_bird','🐦','EARLY BIRD','Play a game between 5 AM and 8 AM.','silver','SECRET',(a,p)=>!!rw(p).flags.early,null,true),

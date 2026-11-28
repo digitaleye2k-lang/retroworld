@@ -165,7 +165,7 @@ function killEnemy(e,byBomb,quiet){const i=en.indexOf(e);if(i<0)return;en.splice
  let g=e.t===4?4:e.t===6?14:e.t===7?42:e.t===8?1:(Math.random()<.5?2:1);for(let k=0;k<g;k++)gm.push({x:e.x,y:e.y,vx:rnd(-220,220),vy:rnd(-220,220),life:7,ph:rnd(0,TAU)});
  if(e.t===4)for(let k=0;k<3;k++){const m=addEnemy(8,e.x,e.y);const a=k/3*TAU+rnd(0,1);m.vx=Math.cos(a)*320;m.vy=Math.sin(a)*320}
  if(e.t===6&&e.mass>=12){for(let k=0;k<7;k++){const m=addEnemy(1,e.x,e.y);const a=k/7*TAU;m.vx=Math.cos(a)*420;m.vy=Math.sin(a)*420}}
- if(e.t===7){hitStop=.35;timeScale=.28;flash=1;shake=40;bossRef=null;SFX.big();for(let k=0;k<14;k++)setTimeout(()=>{if(state==='play'||state==='menu'){const x=e.x+rnd(-160,160),y=e.y+rnd(-160,160);boom(x,y,rnd(0,360),50,700,1.2);ring(x,y,rnd(120,260),rnd(0,360),6);gridPush(x,y,360,1800);SFX.boom(2)}},k*90);eb.length=0;pop(e.x,e.y-90,'BOSS DESTROYED',60,2);banner={t:3,max:3,s:'BOSS DESTROYED',sub:'+'+(5000*mult)};waveT=Math.max(waveT,0)}
+ if(e.t===7){hitStop=.35;timeScale=.28;flash=1;shake=40;bossRef=null;SFX.big();for(let k=0;k<14;k++)setTimeout(()=>{if(state==='play'||state==='menu'){const x=e.x+rnd(-160,160),y=e.y+rnd(-160,160);boom(x,y,rnd(0,360),50,700,1.2);ring(x,y,rnd(120,260),rnd(0,360),6);gridPush(x,y,360,1800);SFX.boom(2)}},k*90);eb.length=0;pop(e.x,e.y-90,'BOSS DESTROYED',60,2);window.__nrBossKills=(window.__nrBossKills||0)+1;banner={t:3,max:3,s:'BOSS DESTROYED',sub:'+'+(5000*mult)};waveT=Math.max(waveT,0)}
  if(!quiet&&!byBomb&&e.t<6&&Math.random()<.028)dropPower(e.x,e.y)}
 function dropPower(x,y){const k=(Math.random()*5)|0;pw.push({x,y,k,life:12,ph:0,vx:rnd(-60,60),vy:rnd(-60,60)})}
 function hurt(e,d){e.hp-=d;e.flash=.08;if(e.hp<=0)killEnemy(e)}
@@ -480,12 +480,12 @@ window.__rift={update,render,newGame,get s(){return{state,wave,score,en:en.lengt
 newGame(true);requestAnimationFrame(frame);songInit();songPlay();
 
 /* RETRO WORLD profile bridge */
-(()=>{const GID="neon-rift.html",GT="NEON RIFT";let act=false,fin=false,w8=false,last=0;
+(()=>{const GID="neon-rift.html",GT="NEON RIFT";let act=false,fin=false,wv={},last=0;
 const send=(t,x)=>{try{parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:GID,title:GT},x||{}),'*')}catch(e){}};
 setInterval(()=>{let s='';try{s=String(state)}catch(e){return}const playing=(s==='play'||s==='paused'),now=Date.now();
-if(playing&&!act){act=true;fin=false;w8=false;send('start')}
+if(playing&&!act){act=true;fin=false;wv={};window.__nrBossKills=0;send('start')}
 if(act&&playing&&now-last>2000){last=now;try{send('progress',{metric:'score',value:Math.max(0,Math.round(score)),higherBetter:true})}catch(e){}}
-if(act&&!w8){try{if(wave>=8){w8=true;send('achievement',{achievement:'wave8'})}}catch(e){}}
+if(act){try{for(const n of [4,8,12,16])if(wave>=n&&!wv[n]){wv[n]=1;send('achievement',{achievement:'wave'+n})}if(window.__nrBossKills>0&&!wv.boss){wv.boss=1;send('achievement',{achievement:'boss'})}}catch(e){}}
 if(act&&!fin&&s==='over'){fin=true;act=false;let v=0;try{v=Math.max(0,Math.round(score))}catch(e){}send('finish',{metric:'score',value:v,higherBetter:true,result:'lose'})}
 if(s==='menu')act=false},300);})();
 </script></body></html>

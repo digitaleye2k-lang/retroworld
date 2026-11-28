@@ -164,6 +164,9 @@
     }
   };
 
+  /* RETRO WORLD profile bridge → trophies on the arcade site (no-op when played standalone) */
+  const RW = { send(t, x) { try { if (parent !== window) parent.postMessage(Object.assign({ source: 'retro-world-game', type: t, gameId: 'ghostblade.html', title: 'GHOSTBLADE' }, x || {}), '*'); } catch (e) {} },
+    ach(k) { this.send('achievement', { achievement: k }); } };
   const M = GB.missions = {
     cur: null, defs: DEFS,
     startPos(id) { const d = DEFS[id]; return W.feet(d.start[0], d.start[1] - 2); },
@@ -189,6 +192,7 @@
       return info;
     },
     start(id) {
+      RW.send('start'); RW.send('progress', { metric: 'score', value: 0, higherBetter: true });
       const def = DEFS[id], meta = GB.defs.byId(GB.defs.missions, id); if (!def || id > GB.save.unlocked) return;
       GB.game.resetWorld();
       const m = M.cur = { id, def, meta, idx: -1, flags: {}, stayT: 0, done: false, stats: { time: 0, kills: 0, loudKills: 0, stealthKills: 0, airKills: 0, detections: 0, alerted: 0, bodiesFound: 0, alarms: 0, evidence: 0, gadgetsUsed: 0, damage: 0 } };
@@ -223,7 +227,7 @@
       else if (o.test) ok = !!o.test(m);
       if (ok) M.next();
     },
-    fail(reason) { const m = M.cur; if (!m || m.done) return; m.done = true; if (GB.audio && GB.audio.stinger) GB.audio.stinger('fail'); GB.ui.showFail(reason, () => M.restart(), () => M.abandon()); },
+    fail(reason) { const m = M.cur; if (!m || m.done) return; m.done = true; RW.send('finish', { metric: 'score', value: 0, higherBetter: true, result: 'lose' }); if (GB.audio && GB.audio.stinger) GB.audio.stinger('fail'); GB.ui.showFail(reason, () => M.restart(), () => M.abandon()); },
     complete() {
       const m = M.cur, s = m.stats, meta = m.meta; m.done = true; GB.hud.hintT = 0;
       s.evidence = C.evidenceCount();
@@ -242,6 +246,8 @@
       if (ghost) GB.prog.addNotoriety(-10);
       const extra = m.def.reward ? m.def.reward() : null;
       GB.saveSys.save();
+      RW.ach('m' + meta.id); if (rank === 'S' || rank === 'S+') RW.ach('rankS'); if (ghost) RW.ach('ghost'); if (s.airKills > 0) RW.ach('air'); if (meta.id === 10) RW.ach('campaign');
+      RW.send('finish', { metric: 'score', value: Math.round(score), higherBetter: true, result: 'win' });
       if (GB.audio && GB.audio.stinger) GB.audio.stinger('success');
       const result = { missionId: meta.id, name: meta.name, rank, rankTitle: rdef.title, score: Math.round(score), stats: s, challenges: ch, rewards: { coins, xp, skillPoints: sp }, firstTime: first, story: extra ? [extra] : [] };
       const show = () => GB.ui.showResult(result, () => { M.cur = null; GB.game.freeRoam(false); if (meta.id === 10 && first) GB.ui.banner('GHOSTBLADE', 'The city is yours. Move unseen.', 6000); });

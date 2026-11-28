@@ -5,6 +5,7 @@ import { Music } from '../core/Music.js';
 import { SaveSystem } from '../core/SaveSystem.js';
 import { button, title, label, slider, toggle, panel, addCursor } from '../ui/UI.js';
 import { menuBackdrop } from './MenuScene.js';
+import { RW } from '../core/RWBridge.js';
 
 const W = GAME_W, H = GAME_H;
 
@@ -165,6 +166,7 @@ export class BriefingScene extends Phaser.Scene {
     } });
     label(this, 82, y + 14, 'OPERATOR: "GHOST" · SQUAD: ECHO-6 · SUPPORT: OVERLORD', 14, COLORS.uiDim);
     button(this, 260, H - 110, 'DEPLOY', () => {
+      RW.send('start'); RW.send('progress', { metric: 'score', value: 0, higherBetter: true });
       this.cameras.main.fadeOut(600, 0, 0, 0);
       this.time.delayedCall(620, () => this.scene.start(m.stages[0], { cp: 0 }));
     }, { width: 360, size: 26 });
@@ -201,6 +203,7 @@ export class FailScene extends Phaser.Scene {
   init(d) { this.from = d.from; this.cp = d.cp || 0; this.reason = d.reason; }
   create() {
     AudioEngine.setMuffled(true);
+    RW.send('finish', { metric: 'score', value: 0, higherBetter: true, result: 'lose' });
     const bg = this.add.rectangle(W / 2, H / 2, W, H, 0x200404, 0); this.tweens.add({ targets: bg, fillAlpha: 0.72, duration: 600 });
     const t = title(this, W / 2, 230, 'MISSION FAILED', 72, COLORS.dangerHex).setAlpha(0);
     this.tweens.add({ targets: t, alpha: 1, duration: 500 });
@@ -235,6 +238,8 @@ export class ResultScene extends Phaser.Scene {
     this.cameras.main.fadeIn(800, 0, 0, 0);
     const st = this.stats; const { acc, score, rank } = rankFor(st);
     const earned = SaveSystem.completeMission(m.id, { kills: st.kills, accuracy: acc, time: st.time, rank, score });
+    RW.ach('m' + m.id); if (rank === 'S') RW.ach('rankS'); if (!st.deaths) RW.ach('nodeath'); if (m.id === MISSIONS.length) RW.ach('campaign');
+    RW.send('finish', { metric: 'score', value: score, higherBetter: true, result: 'win' });
     label(this, W / 2, 90, m.code, 18, COLORS.goldHex).setOrigin(0.5);
     title(this, W / 2, 150, m.name + ' — COMPLETE', 54);
     panel(this, W / 2, 380, 620, 330, 0.85);
