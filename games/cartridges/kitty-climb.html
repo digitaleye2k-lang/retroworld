@@ -16,6 +16,7 @@
 </style>
 </head>
 <body>
+<script src="../../assets/rw-sfx.js"></script>
 <canvas id="c" tabindex="0" aria-label="Kitty Climb game. Arrow keys or A and D to move, Space or Up to jump."></canvas>
 <script>
 (() => {
@@ -97,7 +98,13 @@ const Sound = (() => {
     master = ac.createGain(); master.gain.value = muted ? 0 : 0.8; master.connect(ac.destination);
     musicGain = ac.createGain(); musicGain.gain.value = 0.32; musicGain.connect(master);
     sfxGain = ac.createGain(); sfxGain.gain.value = 0.6; sfxGain.connect(master);
+    if (window.RWSFX) { RWSFX.use(ac, sfxGain); RWSFX.preload(SAMPLES); }
   }
+  // recorded sounds from the RETRO WORLD sound library (400 Sounds Pack); synth fallbacks below
+  const SAMPLES = ['retro_jump_short', 'retro_jump', 'retro_jump_square', 'dstep_wood1', 'dstep_wood2', 'dstep_wood3', 'dstep_wood4', 'dstep_snow1', 'dstep_snow2',
+    'boing', 'retro_coin', 'retro_coin2', 'retro_coin3', 'retro_power_up', 'mus_musicbox_chime', 'cardboard_tear', 'water_splashing', 'mus_xylophone_chime_quick',
+    'mus_musicbox_start', 'mus_xylophone_complete', 'mus_musicbox_defeated', 'pop1', 'pop2', 'pop3', 'pop4'];
+  const S = (n, o) => !!(window.RWSFX && RWSFX.play(n, o || {}));
   function tone(type, f, t, dur, vol, dest, slideTo) {
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t);
@@ -137,24 +144,27 @@ const Sound = (() => {
     toggleMute() { muted = !muted; store.set('kc_mute', muted ? '1' : '0'); if (master) master.gain.setTargetAtTime(muted ? 0 : 0.8, ac.currentTime, 0.02); },
     sfx(name, p) {
       if (!ac || muted) return; const t = ac.currentTime;
+      const land = ['dstep_wood1', 'dstep_wood2', 'dstep_wood3', 'dstep_wood4'], soft = ['dstep_snow1', 'dstep_snow2'];
       switch (name) {
-        case 'jump': tone('square', 420, t, 0.12, 0.12, null, 820); break;
-        case 'djump': tone('square', 600, t, 0.14, 0.11, null, 1300); tone('triangle', 900, t + 0.04, 0.12, 0.08, null, 1700); break;
-        case 'wall': tone('square', 520, t, 0.1, 0.12, null, 980); noise(t, 0.05, 0.12, 3000); break;
-        case 'land': noise(t, 0.06, 0.18, 600, null, 0.7); break;
-        case 'boing': tone('sine', 220, t, 0.35, 0.25, null, 880); tone('triangle', 330, t, 0.3, 0.08, null, 1200); break;
-        case 'fish': { const f = 1046 + (p || 0) * 40; tone('square', f, t, 0.07, 0.09); tone('square', f * 1.5, t + 0.06, 0.12, 0.09); break; }
-        case 'power': [0, 4, 7, 12, 16].forEach((k, i) => tone('square', midi(72 + k), t + i * 0.06, 0.12, 0.09)); break;
-        case 'crumble': noise(t, 0.25, 0.2, 400, null, 0.6); break;
+        case 'jump': if (S('retro_jump_short', { vol: 0.35, vary: 0.06 })) break; tone('square', 420, t, 0.12, 0.12, null, 820); break;
+        case 'djump': if (S('retro_jump', { vol: 0.35, rate: 1.15 })) break; tone('square', 600, t, 0.14, 0.11, null, 1300); tone('triangle', 900, t + 0.04, 0.12, 0.08, null, 1700); break;
+        case 'wall': if (S('retro_jump_square', { vol: 0.32, vary: 0.05 })) break; tone('square', 520, t, 0.1, 0.12, null, 980); noise(t, 0.05, 0.12, 3000); break;
+        case 'land': { const l = (p ? soft : land); if (S(l[(Math.random() * l.length) | 0], { vol: 0.45, vary: 0.08 })) break; } noise(t, 0.06, 0.18, 600, null, 0.7); break;
+        case 'boing': if (S('boing', { vol: 0.55, vary: 0.05 })) break; tone('sine', 220, t, 0.35, 0.25, null, 880); tone('triangle', 330, t, 0.3, 0.08, null, 1200); break;
+        case 'fish': { if (S(['retro_coin', 'retro_coin2', 'retro_coin3'][(p || 0) % 3], { vol: 0.35, rate: 1 + ((p || 0) % 8) * 0.025 })) break; const f = 1046 + (p || 0) * 40; tone('square', f, t, 0.07, 0.09); tone('square', f * 1.5, t + 0.06, 0.12, 0.09); break; }
+        case 'power': if (S('mus_musicbox_chime', { vol: 0.6 })) { S('retro_power_up', { vol: 0.25 }); break; } [0, 4, 7, 12, 16].forEach((k, i) => tone('square', midi(72 + k), t + i * 0.06, 0.12, 0.09)); break;
+        case 'crumble': if (S('cardboard_tear', { vol: 0.45, vary: 0.08 })) break; noise(t, 0.25, 0.2, 400, null, 0.6); break;
         case 'meow': { // formant-ish meow
           const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
           o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(780, t + 0.12); o.frequency.linearRampToValueAtTime(480, t + 0.38);
           f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1800, t + 0.14); f.frequency.linearRampToValueAtTime(800, t + 0.38);
           g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
           o.connect(f); f.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + 0.45); break; }
-        case 'splash': noise(t, 0.6, 0.4, 900, null, 0.5); noise(t + 0.05, 0.4, 0.2, 2500, null, 1); tone('sine', 300, t, 0.4, 0.15, null, 90); break;
-        case 'milestone': [0, 4, 7, 12].forEach((k, i) => tone('triangle', midi(76 + k), t + i * 0.08, 0.2, 0.14)); break;
-        case 'click': tone('square', 880, t, 0.05, 0.07); break;
+        case 'splash': if (S('water_splashing', { vol: 0.8 })) { S('mus_musicbox_defeated', { vol: 0.5, at: 0.7 }); break; } noise(t, 0.6, 0.4, 900, null, 0.5); noise(t + 0.05, 0.4, 0.2, 2500, null, 1); tone('sine', 300, t, 0.4, 0.15, null, 90); break;
+        case 'biome': if (S('mus_musicbox_start', { vol: 0.55 })) break; [0, 4, 7, 12].forEach((k, i) => tone('triangle', midi(76 + k), t + i * 0.08, 0.2, 0.14)); break;
+        case 'best': if (S('mus_xylophone_complete', { vol: 0.5 })) break; [0, 4, 7, 12].forEach((k, i) => tone('triangle', midi(76 + k), t + i * 0.08, 0.2, 0.14)); break;
+        case 'milestone': if (S('mus_xylophone_chime_quick', { vol: 0.5 })) break; [0, 4, 7, 12].forEach((k, i) => tone('triangle', midi(76 + k), t + i * 0.08, 0.2, 0.14)); break;
+        case 'click': if (S('pop' + (1 + ((Math.random() * 4) | 0)), { vol: 0.45 })) break; tone('square', 880, t, 0.05, 0.07); break;
       }
     }
   };
@@ -254,7 +264,7 @@ const cat = { x: W / 2, y: 0, vx: 0, vy: 0, hw: 13, h: 30, ground: null, wall: 0
 function reset() {
   G.plats = []; G.items = []; G.parts = []; G.banners = [];
   G.camY = -H + 150; G.genY = 0; G.lastX = W / 2; G.height = 0; G.fish = 0; G.biome = 0; G.milestone = 0;
-  G.water = 260; G.waterOn = false; G.runT = 0; G.newBest = false; G.shake = 0;
+  G.water = 260; G.waterOn = false; G.runT = 0; G.runWalls = 0; G.newBest = false; G.shake = 0;
   Object.assign(cat, { x: W / 2, y: 0, vx: 0, vy: 0, ground: null, wall: 0, face: 1, coyote: 0, buf: 0, lock: 0, air: 0, sq: 0, dj: 0, magnet: 0, extra: 0, dead: false, wallStick: 0, wallSide: 0, touchWall: 0 });
   // floor: the cat bed rug
   G.plats.push({ id: G.pid++, x: L, y: 0, w: R - L, type: 'floor', m: 0 });
@@ -354,7 +364,7 @@ function update(dt) {
       const s = cat.wallSide;
       cat.vy = -PH.wjy; cat.vx = -s * PH.wjx; cat.face = -s; cat.lock = 0.16; cat.buf = 0; cat.sq = -0.25;
       burst(s < 0 ? L + 2 : R - 2, cat.y - 14, 8, { col: '#fff', g: 60, smin: 30, smax: 120, ang: s < 0 ? 0 : Math.PI, spread: 1, lmax: 0.45 });
-      Sound.sfx('wall'); cat.wall = 0; cat.wallStick = 0; cat.wallSide = 0; G.wallJumps = (G.wallJumps || 0) + 1;
+      Sound.sfx('wall'); cat.wall = 0; cat.wallStick = 0; cat.wallSide = 0; G.wallJumps = (G.wallJumps || 0) + 1; if (++G.runWalls >= 10) RW.ach('wall10');
     } else if (cat.extra > 0) { cat.extra--; doJump(PH.jump * 0.92, 'djump'); burst(cat.x, cat.y, 12, { cols: ['#fff', '#ffd1f0', '#c9f2ff'], g: 120, smin: 60, smax: 160, ang: Math.PI / 2, spread: 1.2, type: 'star', zmin: 3, zmax: 6 }); }
   }
   if (!input.jumpHeld && cat.vy < -200 && !cat.boost) cat.vy *= Math.pow(PH.cut, dt * 30);
@@ -407,7 +417,7 @@ function update(dt) {
     }
   }
   if (cat.ground && !wasGround) {
-    if (cat.air > 0.18) { cat.sq = clamp(cat.air * 0.5, 0.12, 0.35); Sound.sfx('land'); burst(cat.x, cat.y, 6, { col: '#fff', g: -10, smin: 20, smax: 90, ang: Math.PI, spread: 0.5, lmax: 0.35 }); burst(cat.x, cat.y, 6, { col: '#fff', g: -10, smin: 20, smax: 90, ang: 0, spread: 0.5, lmax: 0.35 }); }
+    if (cat.air > 0.18) { cat.sq = clamp(cat.air * 0.5, 0.12, 0.35); Sound.sfx('land', G.biome >= 2 ? 1 : 0); burst(cat.x, cat.y, 6, { col: '#fff', g: -10, smin: 20, smax: 90, ang: Math.PI, spread: 0.5, lmax: 0.35 }); burst(cat.x, cat.y, 6, { col: '#fff', g: -10, smin: 20, smax: 90, ang: 0, spread: 0.5, lmax: 0.35 }); }
     cat.air = 0;
   }
   if (!cat.ground) cat.air += dt;
@@ -421,10 +431,10 @@ function update(dt) {
   const m = Math.max(0, -cat.y / M);
   if (m > G.height) G.height = m;
   const b = biomeAt(G.height);
-  if (b !== G.biome) { G.biome = b; banner(BIOMES[b].name, Math.round(BIOMES[b].at) + ' m', '#fff'); Sound.setBiome(b); Sound.sfx('milestone'); }
+  if (b !== G.biome) { G.biome = b; banner(BIOMES[b].name, Math.round(BIOMES[b].at) + ' m', '#fff'); Sound.setBiome(b); Sound.sfx('biome'); RW.ach(['', 'roof', 'sky', 'space'][b]); }
   const ms = Math.floor(G.height / 50) * 50;
   if (ms > G.milestone) { G.milestone = ms; if (!BIOMES.some(x => x.at === ms)) { banner(ms + ' m!', ['Purr-fect!', 'Paw-some!', 'Meow-velous!', 'Clawsome!', 'Fur-tastic!'][(ms / 50) % 5], '#fff'); Sound.sfx('milestone'); } }
-  if (G.best > 0 && !G.newBest && G.height > G.best) { G.newBest = true; banner('New best!', 'keep climbing', '#ffe36e'); Sound.sfx('meow'); }
+  if (G.best > 0 && !G.newBest && G.height > G.best) { G.newBest = true; banner('New best!', 'keep climbing', '#ffe36e'); Sound.sfx('best'); }
 
   const target = cat.y - H * 0.6;
   G.camY = lerp(G.camY, Math.min(target, -H + 150), Math.min(1, dt * (target < G.camY ? 6 : 2.5)));
@@ -445,9 +455,9 @@ function update(dt) {
     }
     if (Math.abs(it.x - cat.x) < 26 && Math.abs(it.y - (cat.y - 15)) < 30) {
       it.got = 0.001;
-      if (it.type === 'fish') { G.fish++; Sound.sfx('fish', G.fish % 8); burst(it.x, it.y, 6, { cols: ['#ffe36e', '#fff', '#8fe3ff'], type: 'star', g: 80, smin: 40, smax: 120, zmin: 3, zmax: 5 }); }
-      else if (it.type === 'feather') { cat.dj = 10; cat.extra = 1; Sound.sfx('power'); banner('Double jump!', '10 seconds', '#c9f2ff'); burst(it.x, it.y, 18, { cols: ['#fff', '#c9f2ff', '#ffd1f0'], type: 'star', g: 50, zmin: 3, zmax: 7 }); }
-      else if (it.type === 'yarn') { cat.magnet = 10; Sound.sfx('power'); banner('Fish magnet!', '10 seconds', '#ffc0c0'); burst(it.x, it.y, 18, { cols: ['#ff6b7a', '#fff', '#ffb3c1'], type: 'heart', g: 50, zmin: 3, zmax: 7 }); }
+      if (it.type === 'fish') { G.fish++; Sound.sfx('fish', G.fish % 8); if (G.fish >= 50) RW.ach('fish50'); burst(it.x, it.y, 6, { cols: ['#ffe36e', '#fff', '#8fe3ff'], type: 'star', g: 80, smin: 40, smax: 120, zmin: 3, zmax: 5 }); }
+      else if (it.type === 'feather') { cat.dj = 10; if (cat.magnet > 0) RW.ach('powered'); cat.extra = 1; Sound.sfx('power'); banner('Double jump!', '10 seconds', '#c9f2ff'); burst(it.x, it.y, 18, { cols: ['#fff', '#c9f2ff', '#ffd1f0'], type: 'star', g: 50, zmin: 3, zmax: 7 }); }
+      else if (it.type === 'yarn') { cat.magnet = 10; if (cat.dj > 0) RW.ach('powered'); Sound.sfx('power'); banner('Fish magnet!', '10 seconds', '#ffc0c0'); burst(it.x, it.y, 18, { cols: ['#ff6b7a', '#fff', '#ffb3c1'], type: 'heart', g: 50, zmin: 3, zmax: 7 }); }
     }
   }
 
@@ -488,8 +498,22 @@ function die() {
   burst(cat.x, G.water, 34, { cols: ['#ffffff', '#c6ecff', '#8fd3ff'], g: 700, smin: 160, smax: 460, ang: -Math.PI / 2, spread: 0.9, type: 'bubble', zmin: 3, zmax: 9, lmax: 1.1 });
   const h = Math.floor(G.height);
   if (h > G.best) { G.best = h; store.set('kc_best', String(h)); G.newBest = true; } else G.newBest = false;
+  if (h >= 500) RW.ach('m500');
+  RW.send('finish', { metric: 'height', value: h, higherBetter: true, result: 'lose' });
 }
-function startRun() { reset(); G.state = 'play'; Sound.start(); Sound.sfx('meow'); }
+function startRun() {
+  reset(); G.state = 'play'; Sound.start(); Sound.sfx('meow');
+  RW.send('start'); RW.send('progress', { metric: 'height', value: 0, higherBetter: true });
+  // climb with every cat → CAT COLLECTOR
+  let used = []; try { used = JSON.parse(store.get('kc_used', '[]')) || []; } catch (e) {}
+  if (used.indexOf(catIdx) < 0) { used.push(catIdx); store.set('kc_used', JSON.stringify(used)); }
+  if (used.length >= CATS.length) RW.ach('allcats');
+}
+/* RETRO WORLD profile bridge: start / progress / finish + achievements → trophies on the arcade site */
+const RW = { send(t, x) { try { if (parent !== window) parent.postMessage(Object.assign({ source: 'retro-world-game', type: t, gameId: 'kitty-climb.html', title: 'KITTY CLIMB' }, x || {}), '*'); } catch (e) {} },
+  got: {}, ach(k) { if (!k || this.got[k]) return; this.got[k] = 1; this.send('achievement', { achievement: k }); } };
+setInterval(() => { if (G.state === 'play') RW.send('progress', { metric: 'height', value: Math.floor(G.height), higherBetter: true }); }, 1500);
+addEventListener('pagehide', () => { if (G.state === 'play') RW.send('progress', { metric: 'height', value: Math.floor(G.height), higherBetter: true }); });
 
 /* ---------- simple autoplay bot (used by the verify script; ?bot=1) ---------- */
 const bot = { on: /[?&]bot=1/.test(location.search), left: false, right: false, jump: false, cd: 0,

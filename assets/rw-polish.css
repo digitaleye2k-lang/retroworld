@@ -1,5 +1,5 @@
 /* RETRO WORLD — visual polish + accessibility layer (loaded last) */
-html{background:#05060c}
+/* (no html background here: it stops the body background propagating to the root and hides the animated #arcadeBg canvas) */
 .rw-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- focus + skip link ---------- */

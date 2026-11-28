@@ -1471,12 +1471,12 @@ body.dust-demo-open{overflow:hidden!important}
    Steam/console-inspired large-screen layout, remote + gamepad navigation.
    ============================================================ */
 .tv-mode-toggle{
-  min-height:38px;padding:8px 11px;border:1px solid #63d8ff;background:#0a1420;
-  color:#9feaff;font:900 10px "Courier New",monospace;letter-spacing:.8px;cursor:pointer;
-  white-space:nowrap;box-shadow:inset 0 0 14px #00bfff14
+  min-height:38px;padding:8px 11px;border:1px solid var(--cyan);background:color-mix(in srgb,var(--cyan) 6%,#070a14);
+  color:color-mix(in srgb,var(--cyan) 70%,#fff);font:900 10px "Courier New",monospace;letter-spacing:.8px;cursor:pointer;
+  white-space:nowrap;box-shadow:inset 0 0 14px color-mix(in srgb,var(--cyan) 8%,transparent)
 }
-.tv-mode-toggle:hover,.tv-mode-toggle:focus-visible{background:#12283b;color:#fff;outline:2px solid #fff;outline-offset:3px}
-.tv-mode-toggle[aria-pressed="true"]{background:#173a55;color:#fff;border-color:#8de6ff;box-shadow:0 0 14px #4bd2ff55}
+.tv-mode-toggle:hover,.tv-mode-toggle:focus-visible{background:color-mix(in srgb,var(--cyan) 16%,#070a14);color:#fff;outline:2px solid #fff;outline-offset:3px}
+.tv-mode-toggle[aria-pressed="true"]{background:color-mix(in srgb,var(--cyan) 26%,#070a14);color:#fff;border-color:color-mix(in srgb,var(--cyan) 70%,#fff);box-shadow:0 0 14px color-mix(in srgb,var(--cyan) 33%,transparent)}
 .tv-mode-hint{display:none}
 .tv-category-rail{display:none}
 

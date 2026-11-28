@@ -56,3 +56,43 @@ Sources: Snake's Authentic Gun Sounds, 400 Sounds Pack, 96 Extra SFX (supplied b
 ## Environment & objects
 
 `bird`, `bricks`, `chest_open`, `clothing`, `cough`, `crow`, `crows`, `door_break`, `door_close`, `door_creak`, `door_open`, `fire_light`, `glass_ping`, `gulp`, `hydraulic`, `industrial_close`, `industrial_open`, `keys`, `lock_pick`, `lock_unlock`, `map_open`, `metal_clang`, `metal_tap`, `munch`, `page_turn`, `paper`, `pencil`, `shovel`, `splash`, `stone_rumble`, `switch_on`, `water_splash`, `whistle`, `wood_creak`, `wood_drop`, `zipper`
+
+## Added from the 400 Sounds Pack (round 2)
+
+### UI clicks, pops & toggles
+
+`btn_press`, `btn_press2`, `finger_click`, `pop1`, `pop2`, `pop3`, `pop4`, `snap`, `toggle_off`, `toggle_on`, `ui_cancel`, `ui_click_off`, `ui_click_on`, `ui_complete`, `ui_confirm`, `ui_confirm_sci`, `ui_disallow`, `ui_error`, `ui_error_sci`, `ui_hover`, `ui_select1`, `ui_select2`, `ui_select3`, `ui_select4`, `ui_select_big`, `ui_select_sci`, `ui_warning`
+
+### Retro 8-bit (jumps, coins, power-ups, hurts, explosions)
+
+`retro_coin`, `retro_coin2`, `retro_coin3`, `retro_coin4`, `retro_explosion_large`, `retro_explosion_medium`, `retro_explosion_quick`, `retro_explosion_small`, `retro_fall_quick`, `retro_ghost`, `retro_grow_big`, `retro_hurt`, `retro_jump`, `retro_jump_short`, `retro_jump_square`, `retro_lose`, `retro_menu_blip`, `retro_power_down`, `retro_power_down2`, `retro_power_up`, `retro_power_up2`, `retro_punch`, `retro_throw`, `retro_undesired_effect`, `retro_wobble`
+
+### Musical stingers — 10 instruments × 11 moods
+
+`mus_8bit_chime`, `mus_8bit_chime_quick`, `mus_8bit_complete`, `mus_8bit_defeated`, `mus_8bit_inn`, `mus_8bit_mystery`, `mus_8bit_negative`, `mus_8bit_negative_long`, `mus_8bit_negative_quick`, `mus_8bit_positive_long`, `mus_8bit_start`, `mus_brass_chime`, `mus_brass_chime_quick`, `mus_brass_complete`, `mus_brass_defeated`, `mus_brass_inn`, `mus_brass_mystery`, `mus_brass_negative`, `mus_brass_negative_long`, `mus_brass_negative_quick`, `mus_brass_positive_long`, `mus_brass_start`, `mus_harpsichord_chime`, `mus_harpsichord_chime_quick`, `mus_harpsichord_complete`, `mus_harpsichord_defeated`, `mus_harpsichord_inn`, `mus_harpsichord_mystery`, `mus_harpsichord_negative`, `mus_harpsichord_negative_long`, `mus_harpsichord_negative_quick`, `mus_harpsichord_positive_long`, `mus_harpsichord_start`, `mus_horror_sting`, `mus_musicbox_chime`, `mus_musicbox_chime_quick`, `mus_musicbox_complete`, `mus_musicbox_defeated`, `mus_musicbox_inn`, `mus_musicbox_mystery`, `mus_musicbox_negative`, `mus_musicbox_negative_long`, `mus_musicbox_negative_quick`, `mus_musicbox_positive_long`, `mus_musicbox_start`, `mus_piano_chime`, `mus_piano_chime_quick`, `mus_piano_complete`, `mus_piano_defeated`, `mus_piano_inn`, `mus_piano_mystery`, `mus_piano_negative`, `mus_piano_negative_long`, `mus_piano_negative_quick`, `mus_piano_positive_long`, `mus_piano_start`, `mus_sitar_chime`, `mus_sitar_chime_quick`, `mus_sitar_complete`, `mus_sitar_defeated`, `mus_sitar_inn`, `mus_sitar_mystery`, `mus_sitar_negative`, `mus_sitar_negative_long`, `mus_sitar_negative_quick`, `mus_sitar_positive_long`, `mus_sitar_start`, `mus_steeldrums_chime`, `mus_steeldrums_chime_quick`, `mus_steeldrums_complete`, `mus_steeldrums_defeated`, `mus_steeldrums_inn`, `mus_steeldrums_mystery`, `mus_steeldrums_negative`, `mus_steeldrums_negative_long`, `mus_steeldrums_negative_quick`, `mus_steeldrums_positive_long`, `mus_steeldrums_start`, `mus_synthbass_chime`, `mus_synthbass_chime_quick`, `mus_synthbass_complete`, `mus_synthbass_defeated`, `mus_synthbass_inn`, `mus_synthbass_mystery`, `mus_synthbass_negative`, `mus_synthbass_negative_long`, `mus_synthbass_negative_quick`, `mus_synthbass_positive_long`, `mus_synthbass_start`, `mus_vibraphone_chime`, `mus_vibraphone_chime_quick`, `mus_vibraphone_complete`, `mus_vibraphone_defeated`, `mus_vibraphone_inn`, `mus_vibraphone_mystery`, `mus_vibraphone_negative`, `mus_vibraphone_negative_long`, `mus_vibraphone_negative_quick`, `mus_vibraphone_positive_long`, `mus_vibraphone_start`, `mus_xylophone_chime`, `mus_xylophone_chime_quick`, `mus_xylophone_complete`, `mus_xylophone_defeated`, `mus_xylophone_inn`, `mus_xylophone_mystery`, `mus_xylophone_negative`, `mus_xylophone_negative_long`, `mus_xylophone_negative_quick`, `mus_xylophone_positive_long`, `mus_xylophone_start`
+
+### Items & pickups
+
+`air_pump`, `ball_bounce1`, `ball_bounce2`, `book_close`, `book_open`, `broom_sweep`, `coin_collect`, `coin_jingle`, `coins_quick`, `gem_collect`, `heart_collect`, `jingle_bells`, `pencil_erase`, `pencil_scribble`
+
+### Materials
+
+`can_place`, `cardboard_drop`, `cardboard_push`, `cardboard_tear`, `cork_stab`, `glass_ping_big`, `glass_ping_small`, `metal_blunt`, `paper_scrunch`, `paper_tear`, `pottery_clang`, `stone_push_long`, `stone_push_medium`, `stone_push_short`, `wood_drop_s`, `wood_gather`, `wood_hollow`, `wood_pickup`
+
+### Fun & misc
+
+`boing`, `knock_soft`, `match_light`, `record_scratch`, `slide_click`, `slurp`, `whoosh_soft1`, `whoosh_soft2`
+
+### Water, clock & air
+
+`air_burst`, `clock_tick`, `clock_tock`, `gurgling`, `ice_in_water`, `water_drop`, `water_drop_synth`, `water_splashing`
+
+### Squelches & splats
+
+`crunch_quick`, `crunch_splat`, `splat_quick`, `squelch1`, `squelch2`, `squelch3`, `squelch4`
+
+### Digital footsteps
+
+`dstep_grass1`, `dstep_grass2`, `dstep_grass3`, `dstep_grass4`, `dstep_gravel1`, `dstep_gravel2`, `dstep_gravel3`, `dstep_gravel4`, `dstep_snow1`, `dstep_snow2`, `dstep_snow3`, `dstep_snow4`, `dstep_wood1`, `dstep_wood2`, `dstep_wood3`, `dstep_wood4`
+
+Musical stinger names are `mus_<instrument>_<mood>`. Instruments: `8bit`, `brass`, `piano`, `harpsichord`, `musicbox`, `sitar`, `steeldrums`, `synthbass`, `vibraphone`, `xylophone`. Moods: `chime`, `chime_quick`, `positive_long`, `start`, `complete`, `inn`, `mystery`, `negative`, `negative_quick`, `negative_long`, `defeated`.
