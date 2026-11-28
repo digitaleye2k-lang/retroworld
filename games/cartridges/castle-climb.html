@@ -820,4 +820,5 @@ const RETRO_LOCAL_STATS=(()=>{
 
 </script><script>/* background music (assets/music/rpg) — follows the SFX on/off button */
 (function(){var a=new Audio('../../assets/music/rpg/red-carpet-wooden-floor.mp3');a.loop=true;a.volume=.42;a.preload='auto';var want=false;function on(){try{return localStorage.getItem('retroWorldSFX')!=='off'}catch(e){return true}}function sync(){if(want&&on()&&!document.hidden){if(a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){})}}else if(!a.paused)a.pause()}['keydown','pointerdown','touchstart'].forEach(function(e){addEventListener(e,function(){want=true;sync()},{passive:true})});document.addEventListener('visibilitychange',sync);setInterval(sync,600)})();</script>
+<script src="../../assets/rw-sfx.js"></script><script src="../../assets/rw-sfx-classic.js"></script>
 </body></html>

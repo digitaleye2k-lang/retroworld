@@ -12,6 +12,7 @@ canvas{display:block;touch-action:none;box-shadow:0 0 50px #00ffff22;border-radi
 <script>addEventListener('keydown',function(e){if((e.keyCode||e.which)===461&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'retroworld-tv-back'},'*');}},true);</script></head>
 <body><div id="stage"><canvas id="g"></canvas></div><button id="snd" type="button">SFX: ON</button>
 
+<script src="../../assets/rw-sfx.js"></script>
 <script>
 'use strict';
 const LW=480,LH=800;
@@ -29,6 +30,8 @@ function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)
 addEventListener('pointerdown',ac,{passive:true});addEventListener('keydown',ac);
 function tone(f,d,type,vol,slide,delay){if(!sfxOn||!AC)return;try{const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noise(d,vol,hp){if(!sfxOn||!AC)return;try{const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp||800;g.gain.value=vol||.08;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+
+const RSN=['stone_push_short','stone_push_medium','dstep_wood1','dstep_wood2','dstep_wood3','dstep_wood4','mus_harpsichord_chime','mus_harpsichord_complete','mus_harpsichord_defeated'];function rs(n,o){if(!sfxOn||!window.RWSFX)return false;ac();if(!AC)return false;if(!rs.u){rs.u=1;RWSFX.use(AC);RWSFX.preload(RSN)}return RWSFX.play(n,o||{})}addEventListener('pointerdown',()=>{try{if(sfxOn&&window.RWSFX&&!rs.u){ac();if(AC){rs.u=1;RWSFX.use(AC);RWSFX.preload(RSN)}}}catch(e){}},{passive:true});
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),rint=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function text(s,x,y,size,col,align,font){ctx.font='bold '+size+'px '+(font||'"Courier New",monospace');ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y)}
@@ -38,7 +41,7 @@ function saveBest(v){if(v>best){best=v;LS.set(GKEY+'-best',String(best));return 
 
 let mode='menu',score=0,t=0,overT=0,won=false,overMsg='';
 const K={};
-function endGame(w,m){if(mode!=='play')return;won=!!w;mode=w?'win':'over';overMsg=m||'';overT=0;saveBest(score);tone(w?880:180,.5,w?'square':'sawtooth',.1,w?1.5:.5)}
+function endGame(w,m){if(mode!=='play')return;won=!!w;mode=w?'win':'over';overMsg=m||'';overT=0;saveBest(score);rs(w?'mus_harpsichord_complete':'mus_harpsichord_defeated',{vol:.5})||tone(w?880:180,.5,w?'square':'sawtooth',.1,w?1.5:.5)}
 function bgFill(a,b){const g=ctx.createLinearGradient(0,0,0,LH);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH)}
 function hud(l,r,c){ctx.fillStyle='#0b0b1ecc';ctx.fillRect(0,0,LW,44);ctx.fillStyle='#ffffff22';ctx.fillRect(0,43,LW,2);text(l,12,23,16,c||'#ffe85c','left');text(r,LW-12,23,16,'#fff','right')}
 function startGame(){mode='play';score=0;overT=0;onStart()}
@@ -54,8 +57,8 @@ let W,H,walls,goals,boxes,pl,hist,lv,mv,CSb;
 function load(i){const m=LV[i];H=m.length;W=Math.max(...m.map(r=>r.length));walls=new Set();goals=new Set();boxes=new Set();hist=[];mv=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ch=m[y][x]||' ';const k=y*20+x;if(ch==='#')walls.add(k);if(ch==='.')goals.add(k);if(ch==='$')boxes.add(k);if(ch==='@')pl={x,y}}CSb=Math.min(60,Math.floor(440/W))}
 function onInit(){lv=0;load(0)}
 function onStart(){lv=0;score=0;load(0)}
-function move(dx,dy){const nx=pl.x+dx,ny=pl.y+dy,k=ny*20+nx;if(walls.has(k))return;hist.push({pl:{...pl},boxes:new Set(boxes)});if(boxes.has(k)){const bk=(ny+dy)*20+nx+dx;if(walls.has(bk)||boxes.has(bk)){hist.pop();return}boxes.delete(k);boxes.add(bk);tone(200,.06,'square',.06)}pl={x:nx,y:ny};mv++;tone(500,.03,'square',.03);
- if([...goals].every(g=>boxes.has(g))){score+=Math.max(50,300-mv*2);tone(800,.3,'square',.1,2);if(lv>=LV.length-1){setTimeout(()=>endGame(true,'All 5 puzzles solved!'),500);return}lv++;setTimeout(()=>load(lv),600)}}
+function move(dx,dy){const nx=pl.x+dx,ny=pl.y+dy,k=ny*20+nx;if(walls.has(k))return;hist.push({pl:{...pl},boxes:new Set(boxes)});if(boxes.has(k)){const bk=(ny+dy)*20+nx+dx;if(walls.has(bk)||boxes.has(bk)){hist.pop();return}boxes.delete(k);boxes.add(bk);rs(Math.random()<.5?'stone_push_short':'stone_push_medium',{vol:.45,vary:.08,gap:.05})||tone(200,.06,'square',.06)}pl={x:nx,y:ny};mv++;rs('dstep_wood'+(1+(Math.random()*4|0)),{vol:.3,vary:.08,gap:.04})||tone(500,.03,'square',.03);
+ if([...goals].every(g=>boxes.has(g))){score+=Math.max(50,300-mv*2);rs('mus_harpsichord_chime',{vol:.5})||tone(800,.3,'square',.1,2);if(lv>=LV.length-1){setTimeout(()=>endGame(true,'All 5 puzzles solved!'),500);return}lv++;setTimeout(()=>load(lv),600)}}
 function undo(){const h=hist.pop();if(h){pl=h.pl;boxes=h.boxes;mv=Math.max(0,mv-1)}}
 function onKey(k){const m={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];if(m)move(m[0],m[1]);else if(k==='z'||k==='u')undo();else if(k==='r'){load(lv)}}
 let sp=null;function onTap(p){if(p.y>640&&p.y<720){if(p.x<170)undo();else if(p.x>310)load(lv);return}sp=p}

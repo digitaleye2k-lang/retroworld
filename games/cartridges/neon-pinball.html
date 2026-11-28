@@ -932,4 +932,5 @@ const RETRO_LOCAL_STATS=(()=>{
  setInterval(()=>{const now=Date.now(),md=mode(),playing=md==='play',won=['win','won','victory','complete'].includes(md),lost=['over','gameover','lost','dead','fail','failed'].includes(md);if(playing&&!active){active=true;send('start');snap();lastProgress=now}if(active&&playing&&now-lastProgress>1200){snap();lastProgress=now}if(active&&(won||lost)){const q=metric();snap();send('finish',{result:won?'win':'loss',metric:q.name,value:q.value,higherBetter:q.higher});active=false}},250);
  return{snapshot:snap};
 })();
-</script></body></html>
+</script><script src="../../assets/rw-sfx.js"></script><script src="../../assets/rw-sfx-classic.js"></script>
+</body></html>

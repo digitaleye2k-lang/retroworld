@@ -12,6 +12,7 @@ canvas{display:block;touch-action:none;box-shadow:0 0 50px #00ffff22;border-radi
 <script>addEventListener('keydown',function(e){if((e.keyCode||e.which)===461&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'retroworld-tv-back'},'*');}},true);</script></head>
 <body><div id="stage"><canvas id="g"></canvas></div><button id="snd" type="button">SFX: ON</button>
 
+<script src="../../assets/rw-sfx.js"></script>
 <script>
 'use strict';
 const LW=480,LH=800;
@@ -29,6 +30,8 @@ function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)
 addEventListener('pointerdown',ac,{passive:true});addEventListener('keydown',ac);
 function tone(f,d,type,vol,slide,delay){if(!sfxOn||!AC)return;try{const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noise(d,vol,hp){if(!sfxOn||!AC)return;try{const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp||800;g.gain.value=vol||.08;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+
+const RSN=['whoosh_soft1','whoosh_soft2','squelch1','squelch2','squelch3','squelch4','retro_explosion_large','retro_hurt','mus_8bit_chime','mus_8bit_complete','mus_8bit_defeated'];function rs(n,o){if(!sfxOn||!window.RWSFX)return false;ac();if(!AC)return false;if(!rs.u){rs.u=1;RWSFX.use(AC);RWSFX.preload(RSN)}return RWSFX.play(n,o||{})}addEventListener('pointerdown',()=>{try{if(sfxOn&&window.RWSFX&&!rs.u){ac();if(AC){rs.u=1;RWSFX.use(AC);RWSFX.preload(RSN)}}}catch(e){}},{passive:true});
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),rint=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function text(s,x,y,size,col,align,font){ctx.font='bold '+size+'px '+(font||'"Courier New",monospace');ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y)}
@@ -38,7 +41,7 @@ function saveBest(v){if(v>best){best=v;LS.set(GKEY+'-best',String(best));return 
 
 let mode='menu',score=0,t=0,overT=0,won=false,overMsg='';
 const K={};
-function endGame(w,m){if(mode!=='play')return;won=!!w;mode=w?'win':'over';overMsg=m||'';overT=0;saveBest(score);tone(w?880:180,.5,w?'square':'sawtooth',.1,w?1.5:.5)}
+function endGame(w,m){if(mode!=='play')return;won=!!w;mode=w?'win':'over';overMsg=m||'';overT=0;saveBest(score);rs(w?'mus_8bit_complete':'mus_8bit_defeated',{vol:.5})||tone(w?880:180,.5,w?'square':'sawtooth',.1,w?1.5:.5)}
 function bgFill(a,b){const g=ctx.createLinearGradient(0,0,0,LH);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH)}
 function hud(l,r,c){ctx.fillStyle='#0b0b1ecc';ctx.fillRect(0,0,LW,44);ctx.fillStyle='#ffffff22';ctx.fillRect(0,43,LW,2);text(l,12,23,16,c||'#ffe85c','left');text(r,LW-12,23,16,'#fff','right')}
 function startGame(){mode='play';score=0;overT=0;onStart()}
@@ -54,13 +57,13 @@ function onMove(p){if(!sw)return;const a=sw[sw.length-1];sw.push({x:p.x,y:p.y});
 function onUp(){sw=null;combo=0}
 function seg(a,b,c,r){const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1;let u=((c.x-a.x)*dx+(c.y-a.y)*dy)/l2;u=clamp(u,0,1);return Math.hypot(a.x+u*dx-c.x,a.y+u*dy-c.y)<r}
 function cut(a,b){if(Math.hypot(b.x-a.x,b.y-a.y)<6)return;let n=0;for(const f of fr){if(f.dead)continue;if(seg(a,b,f,f.r)){f.dead=true;const ang=Math.atan2(b.y-a.y,b.x-a.x);
-   if(f.bomb){boom(f);lives=0;noise(.5,.2,200);tone(80,.8,'sawtooth',.15,.2);setTimeout(()=>endGame(false,'You sliced a bomb!'),500);return}
+   if(f.bomb){boom(f);lives=0;rs('retro_explosion_large',{vol:.6})||(noise(.5,.2,200),tone(80,.8,'sawtooth',.15,.2));setTimeout(()=>endGame(false,'You sliced a bomb!'),500);return}
    n++;halves.push({x:f.x,y:f.y,vx:f.vx+Math.cos(ang+1.57)*140,vy:f.vy-60,rot:ang,vr:2,T:f.T,r:f.r,s:1},{x:f.x,y:f.y,vx:f.vx+Math.cos(ang-1.57)*140,vy:f.vy-60,rot:ang+Math.PI,vr:-2,T:f.T,r:f.r,s:-1});
-   splats.push({x:f.x,y:f.y,c:f.T.in,r:f.r*1.3,t:1.5});noise(.08,.08,1200);tone(500+Math.random()*300,.08,'sawtooth',.05,.5)}}
- if(n){combo+=n;const pts=n+(combo>2?combo:0);score+=pts*(n>1?2:1);popups.push({x:b.x,y:b.y-30,t:.8,s:'+'+pts*(n>1?2:1)+(combo>2?' COMBO x'+combo:'')});if(n>=3)tone(900,.2,'square',.08,2)}}
+   splats.push({x:f.x,y:f.y,c:f.T.in,r:f.r*1.3,t:1.5});rs('squelch'+(1+(Math.random()*4|0)),{vol:.5,vary:.1,gap:.03})||(noise(.08,.08,1200),tone(500+Math.random()*300,.08,'sawtooth',.05,.5))}}
+ if(n){combo+=n;const pts=n+(combo>2?combo:0);score+=pts*(n>1?2:1);popups.push({x:b.x,y:b.y-30,t:.8,s:'+'+pts*(n>1?2:1)+(combo>2?' COMBO x'+combo:'')});if(n>=3)rs('mus_8bit_chime',{vol:.45})||tone(900,.2,'square',.08,2)}}
 function boom(f){for(let i=0;i<20;i++)splats.push({x:f.x+rnd(-30,30),y:f.y+rnd(-30,30),c:'#ff8a3d',r:rnd(10,26),t:1})}
-function onUpdate(dt){wave+=dt/12;spawnT-=dt;if(spawnT<=0){const n=Math.random()<.35?rint(2,3):1;for(let i=0;i<n;i++)launch();tone(200,.1,'sine',.05,2);spawnT=Math.max(.45,1.5-wave*.06)+rnd(0,.4)}
- for(const f of fr){f.vy+=1500*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt;if(f.y>LH+80&&f.vy>0&&!f.dead){f.dead=true;if(!f.bomb){lives--;tone(150,.3,'sawtooth',.08,.5);popups.push({x:clamp(f.x,40,LW-40),y:LH-60,t:.8,s:'MISS!',c:'#ff4b64'});if(lives<=0){setTimeout(()=>endGame(false,'Too many dropped fruit'),400)}}}}
+function onUpdate(dt){wave+=dt/12;spawnT-=dt;if(spawnT<=0){const n=Math.random()<.35?rint(2,3):1;for(let i=0;i<n;i++)launch();rs(Math.random()<.5?'whoosh_soft1':'whoosh_soft2',{vol:.28,vary:.1,gap:.08})||tone(200,.1,'sine',.05,2);spawnT=Math.max(.45,1.5-wave*.06)+rnd(0,.4)}
+ for(const f of fr){f.vy+=1500*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt;if(f.y>LH+80&&f.vy>0&&!f.dead){f.dead=true;if(!f.bomb){lives--;rs('retro_hurt',{vol:.45})||tone(150,.3,'sawtooth',.08,.5);popups.push({x:clamp(f.x,40,LW-40),y:LH-60,t:.8,s:'MISS!',c:'#ff4b64'});if(lives<=0){setTimeout(()=>endGame(false,'Too many dropped fruit'),400)}}}}
  fr=fr.filter(f=>!(f.dead&&f.y>LH+80)&&!(f.dead&&f.y<LH+80&&false));fr=fr.filter(f=>!f.dead);
  for(const h of halves){h.vy+=1500*dt;h.x+=h.vx*dt;h.y+=h.vy*dt;h.rot+=h.vr*dt}halves=halves.filter(h=>h.y<LH+100);
  for(const s of splats)s.t-=dt;splats=splats.filter(s=>s.t>0);for(const p of popups){p.t-=dt;p.y-=40*dt}popups=popups.filter(p=>p.t>0);for(const q of trail)q.t+=dt;trail=trail.filter(q=>q.t<.25)}

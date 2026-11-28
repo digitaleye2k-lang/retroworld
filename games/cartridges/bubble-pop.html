@@ -12,6 +12,7 @@ canvas{display:block;touch-action:none;box-shadow:0 0 50px #00ffff22;border-radi
 <script>addEventListener('keydown',function(e){if((e.keyCode||e.which)===461&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'retroworld-tv-back'},'*');}},true);</script></head>
 <body><div id="stage"><canvas id="g"></canvas></div><button id="snd" type="button">SFX: ON</button>
 
+<script src="../../assets/rw-sfx.js"></script>
 <script>
 'use strict';
 const LW=480,LH=800;
@@ -29,6 +30,8 @@ function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)
 addEventListener('pointerdown',ac,{passive:true});addEventListener('keydown',ac);
 function tone(f,d,type,vol,slide,delay){if(!sfxOn||!AC)return;try{const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noise(d,vol,hp){if(!sfxOn||!AC)return;try{const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp||800;g.gain.value=vol||.08;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+
+const RSN=['whoosh_soft1','wood_hollow','pop1','pop2','pop3','pop4','retro_explosion_medium','mus_xylophone_chime_quick','mus_xylophone_complete','mus_xylophone_defeated'];function rs(n,o){if(!sfxOn||!window.RWSFX)return false;ac();if(!AC)return false;if(!rs.u){rs.u=1;RWSFX.use(AC);RWSFX.preload(RSN)}return RWSFX.play(n,o||{})}addEventListener('pointerdown',()=>{try{if(sfxOn&&window.RWSFX&&!rs.u){ac();if(AC){rs.u=1;RWSFX.use(AC);RWSFX.preload(RSN)}}}catch(e){}},{passive:true});
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),rint=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function text(s,x,y,size,col,align,font){ctx.font='bold '+size+'px '+(font||'"Courier New",monospace');ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y)}
@@ -55,8 +58,8 @@ function initLevel(){off=0;rows=[];const nr=Math.min(5+Math.floor(level/2),9);fo
  shot=null;fall=[];parts=[];floats=[];shake=0;shots=0;sinceCl=0;combo=0;cur=newBubble();nxt=newBubble();aim=-Math.PI/2;msg='LEVEL '+level;msgT=1.6}
 function countdown(){return Math.max(5,8-Math.floor(level/3))}
 function startGame(){level=1;ncol=4;score=0;mode='play';initLevel()}
-function nextLevel(){level++;ncol=Math.min(6,3+Math.ceil(level/2));score+=500;tone(660,.15,'triangle',.07);tone(880,.15,'triangle',.07,0,.12);tone(1320,.3,'triangle',.07,0,.24);initLevel()}
-function fireShot(){if(mode!=='play'||shot||msgT>1)return;const sp=980;shot={x:SX,y:SY,vx:Math.cos(aim)*sp,vy:Math.sin(aim)*sp,t:cur.t};cur=nxt;nxt=newBubble();shots++;tone(420,.08,'square',.05,1.8)}
+function nextLevel(){level++;ncol=Math.min(6,3+Math.ceil(level/2));score+=500;rs('mus_xylophone_complete',{vol:.5})||(tone(660,.15,'triangle',.07),tone(880,.15,'triangle',.07,0,.12));tone(1320,.3,'triangle',.07,0,.24);initLevel()}
+function fireShot(){if(mode!=='play'||shot||msgT>1)return;const sp=980;shot={x:SX,y:SY,vx:Math.cos(aim)*sp,vy:Math.sin(aim)*sp,t:cur.t};cur=nxt;nxt=newBubble();shots++;rs('whoosh_soft1',{vol:.35,vary:.08})||tone(420,.08,'square',.05,1.8)}
 function swap(){if(shot||mode!=='play')return;const t=cur;cur=nxt;nxt=t;tone(600,.05,'triangle',.05)}
 function clampAim(a){return clamp(a,-Math.PI+.2,-.2)}
 function setAimTo(p){aim=clampAim(Math.atan2(p.y-SY,p.x-SX))}
@@ -65,17 +68,17 @@ function stepShot(dt){const n=4;for(let i=0;i<n;i++){const s=shot;s.x+=s.vx*dt/n
   if(hit){land(s);return}}}
 function land(s){let best=null,bd=1e9;for(let r=0;r<MAXR+3;r++){for(let c=0;c<cols(r);c++){if(rows[r][c])continue;const p=cpos(r,c),d=(p.x-s.x)**2+(p.y-s.y)**2;if(d>=bd)continue;const ok=r===0||neigh(r,c).some(q=>rows[q[0]][q[1]]);if(ok){bd=d;best=[r,c]}}}
  shot=null;if(!best)return;const[r,c]=best;rows[r][c]={t:s.t};const p=cpos(r,c);
- if(s.t===-1){bomb(r,c);}else{const grp=flood(r,c,s.t);if(grp.length>=3){pop(grp);combo++;sinceCl=0}else{combo=0;sinceCl++;tone(180,.08,'sine',.05)}}
+ if(s.t===-1){bomb(r,c);}else{const grp=flood(r,c,s.t);if(grp.length>=3){pop(grp);combo++;sinceCl=0}else{combo=0;sinceCl++;rs('wood_hollow',{vol:.3,vary:.08})||tone(180,.08,'sine',.05)}}
  dropFloating();checkEnd();
  if(mode==='play'&&sinceCl>=countdown()){sinceCl=0;addRow()}}
 function flood(r,c,t){const seen=new Set([r+','+c]),q=[[r,c]],out=[];while(q.length){const[a,b]=q.pop();out.push([a,b]);for(const n of neigh(a,b)){const k=n[0]+','+n[1];if(seen.has(k))continue;const bb=rows[n[0]][n[1]];if(bb&&bb.t===t){seen.add(k);q.push(n)}}}return out}
-function pop(grp){let i=0;for(const[r,c]of grp){const b=rows[r][c],p=cpos(r,c);rows[r][c]=null;popFx(p.x,p.y,b.t,i++)}const pts=grp.length*10*(1+Math.min(combo,5)*.5);score+=Math.round(pts);floats.push({s:'+'+Math.round(pts),x:cpos(grp[0][0],grp[0][1]).x,y:cpos(grp[0][0],grp[0][1]).y,t:0});tone(500+Math.min(grp.length,10)*60,.12,'triangle',.07);if(grp.length>=5)shake=6}
+function pop(grp){let i=0;for(const[r,c]of grp){const b=rows[r][c],p=cpos(r,c);rows[r][c]=null;popFx(p.x,p.y,b.t,i++)}const pts=grp.length*10*(1+Math.min(combo,5)*.5);score+=Math.round(pts);floats.push({s:'+'+Math.round(pts),x:cpos(grp[0][0],grp[0][1]).x,y:cpos(grp[0][0],grp[0][1]).y,t:0});rs('pop'+(1+(Math.random()*4|0)),{vol:.55,vary:.06})||tone(500+Math.min(grp.length,10)*60,.12,'triangle',.07);if(grp.length>=5)shake=6}
 function popFx(x,y,t,i){const col=t<0?'#fff':PAL[t];for(let k=0;k<8;k++){const a=Math.random()*TAU,v=rnd(60,220);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(.3,.6),m:.6,c:col,r:rnd(2,4)})}noise(.05,.03,2000)}
 function bomb(r,c){const grp=[[r,c]];for(const n of neigh(r,c))if(rows[n[0]][n[1]])grp.push(n);for(const n of neigh(r,c))for(const m of neigh(n[0],n[1]))if(rows[m[0]][m[1]]&&!grp.some(g=>g[0]===m[0]&&g[1]===m[1]))grp.push(m);
- for(const[a,b]of grp){const p=cpos(a,b);popFx(p.x,p.y,rows[a][b].t,0);rows[a][b]=null}score+=grp.length*15;shake=14;noise(.3,.12,200);tone(90,.4,'sawtooth',.1,.4);floats.push({s:'BOOM +'+grp.length*15,x:cpos(r,c).x,y:cpos(r,c).y,t:0})}
+ for(const[a,b]of grp){const p=cpos(a,b);popFx(p.x,p.y,rows[a][b].t,0);rows[a][b]=null}score+=grp.length*15;shake=14;rs('retro_explosion_medium',{vol:.5})||(noise(.3,.12,200),tone(90,.4,'sawtooth',.1,.4));floats.push({s:'BOOM +'+grp.length*15,x:cpos(r,c).x,y:cpos(r,c).y,t:0})}
 function dropFloating(){const seen=new Set(),q=[];for(let c=0;c<cols(0);c++)if(rows[0][c]){seen.add('0,'+c);q.push([0,c])}while(q.length){const[a,b]=q.pop();for(const n of neigh(a,b)){const k=n[0]+','+n[1];if(!seen.has(k)&&rows[n[0]][n[1]]){seen.add(k);q.push(n)}}}
  let cnt=0;for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){if(rows[r][c]&&!seen.has(r+','+c)){const p=cpos(r,c);fall.push({x:p.x,y:p.y,vx:rnd(-60,60),vy:rnd(-120,-20),t:rows[r][c].t});rows[r][c]=null;cnt++}}
- if(cnt){const pts=cnt*20*cnt;score+=pts;floats.push({s:'DROP +'+pts,x:LW/2,y:300,t:0,big:1});tone(300,.4,'sine',.07,2.5)}}
+ if(cnt){const pts=cnt*20*cnt;score+=pts;floats.push({s:'DROP +'+pts,x:LW/2,y:300,t:0,big:1});rs('mus_xylophone_chime_quick',{vol:.45})||tone(300,.4,'sine',.07,2.5)}}
 function addRow(){off^=1;rows.unshift(mkRow(0,true));rows.pop();shake=5;tone(110,.25,'sawtooth',.06,.6);msg='THE WALL ADVANCES';msgT=.8;checkEnd()}
 function checkEnd(){let low=-1,any=false;for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++)if(rows[r][c]){any=true;low=Math.max(low,r)}
  if(low>=MAXR-1){mode='over';saveBest(score);tone(200,.8,'sawtooth',.08,.2);return}if(!any){mode='clear';lvlT=0;shake=8}}

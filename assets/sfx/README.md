@@ -96,3 +96,11 @@ Sources: Snake's Authentic Gun Sounds, 400 Sounds Pack, 96 Extra SFX (supplied b
 `dstep_grass1`, `dstep_grass2`, `dstep_grass3`, `dstep_grass4`, `dstep_gravel1`, `dstep_gravel2`, `dstep_gravel3`, `dstep_gravel4`, `dstep_snow1`, `dstep_snow2`, `dstep_snow3`, `dstep_snow4`, `dstep_wood1`, `dstep_wood2`, `dstep_wood3`, `dstep_wood4`
 
 Musical stinger names are `mus_<instrument>_<mood>`. Instruments: `8bit`, `brass`, `piano`, `harpsichord`, `musicbox`, `sitar`, `steeldrums`, `synthbass`, `vibraphone`, `xylophone`. Moods: `chime`, `chime_quick`, `positive_long`, `start`, `complete`, `inn`, `mystery`, `negative`, `negative_quick`, `negative_long`, `defeated`.
+
+## Classic cartridges: automatic upgrade
+
+`assets/rw-sfx-classic.js` gives the 51 classic cartridges that share the old synth `SFX` engine recorded sounds without touching their code: it wraps `SFX.pickup / score / success / line / fail / mismatch / jump / boom / cannon / flip` (plus per-game flavours such as punches for fighters, water for fishing games, cards for Memory Matrix). Each wrapped sound falls back to the original synth while samples load, and it respects the game's SFX on/off switch. Add it after the game's script:
+
+```html
+<script src="../../assets/rw-sfx.js"></script><script src="../../assets/rw-sfx-classic.js"></script>
+```

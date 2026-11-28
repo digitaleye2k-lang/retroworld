@@ -12,6 +12,7 @@ canvas{display:block;touch-action:none;box-shadow:0 0 50px #00ffff22;border-radi
 <script>addEventListener('keydown',function(e){if((e.keyCode||e.which)===461&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'retroworld-tv-back'},'*');}},true);</script></head>
 <body><div id="stage"><canvas id="g"></canvas></div><button id="snd" type="button">SFX: ON</button>
 
+<script src="../../assets/rw-sfx.js"></script>
 <script>
 'use strict';
 const LW=480,LH=800;
@@ -29,6 +30,8 @@ function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)
 addEventListener('pointerdown',ac,{passive:true});addEventListener('keydown',ac);
 function tone(f,d,type,vol,slide,delay){if(!sfxOn||!AC)return;try{const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noise(d,vol,hp){if(!sfxOn||!AC)return;try{const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp||800;g.gain.value=vol||.08;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+
+const RSN=['wood_hollow','knock_soft','mus_steeldrums_complete','mus_steeldrums_defeated'];function rs(n,o){if(!sfxOn||!window.RWSFX)return false;ac();if(!AC)return false;if(!rs.u){rs.u=1;RWSFX.use(AC);RWSFX.preload(RSN)}return RWSFX.play(n,o||{})}addEventListener('pointerdown',()=>{try{if(sfxOn&&window.RWSFX&&!rs.u){ac();if(AC){rs.u=1;RWSFX.use(AC);RWSFX.preload(RSN)}}}catch(e){}},{passive:true});
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),rint=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function text(s,x,y,size,col,align,font){ctx.font='bold '+size+'px '+(font||'"Courier New",monospace');ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y)}
@@ -38,7 +41,7 @@ function saveBest(v){if(v>best){best=v;LS.set(GKEY+'-best',String(best));return 
 
 let mode='menu',score=0,t=0,overT=0,won=false,overMsg='';
 const K={};
-function endGame(w,m){if(mode!=='play')return;won=!!w;mode=w?'win':'over';overMsg=m||'';overT=0;saveBest(score);tone(w?880:180,.5,w?'square':'sawtooth',.1,w?1.5:.5)}
+function endGame(w,m){if(mode!=='play')return;won=!!w;mode=w?'win':'over';overMsg=m||'';overT=0;saveBest(score);rs(w?'mus_steeldrums_complete':'mus_steeldrums_defeated',{vol:.5})||tone(w?880:180,.5,w?'square':'sawtooth',.1,w?1.5:.5)}
 function bgFill(a,b){const g=ctx.createLinearGradient(0,0,0,LH);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH)}
 function hud(l,r,c){ctx.fillStyle='#0b0b1ecc';ctx.fillRect(0,0,LW,44);ctx.fillStyle='#ffffff22';ctx.fillRect(0,43,LW,2);text(l,12,23,16,c||'#ffe85c','left');text(r,LW-12,23,16,'#fff','right')}
 function startGame(){mode='play';score=0;overT=0;onStart()}
@@ -52,7 +55,7 @@ function onMove(p){me.tx=clamp(p.x,TX0+MR,TX1-MR);me.ty=clamp(p.y,(TY0+TY1)/2+MR
 function onTap(p){onMove(p)}
 function onKey(k){}
 function collide(m,mvx,mvy,mr){const dx=puck.x-m.x,dy=puck.y-m.y,d=Math.hypot(dx,dy),mm=mr+PR;if(d<mm&&d>0){const nx=dx/d,ny=dy/d;puck.x=m.x+nx*mm;puck.y=m.y+ny*mm;const rv=(puck.vx-mvx)*nx+(puck.vy-mvy)*ny;if(rv<0){puck.vx-=1.9*rv*nx;puck.vy-=1.9*rv*ny}
-  const sp=Math.hypot(puck.vx,puck.vy);if(sp<260){puck.vx=nx*260;puck.vy=ny*260}const mx=1500;if(sp>mx){puck.vx*=mx/sp;puck.vy*=mx/sp}rally++;tone(300+Math.min(500,sp*.3),.06,'triangle',.1);noise(.04,.06,1500)}}
+  const sp=Math.hypot(puck.vx,puck.vy);if(sp<260){puck.vx=nx*260;puck.vy=ny*260}const mx=1500;if(sp>mx){puck.vx*=mx/sp;puck.vy*=mx/sp}rally++;rs('wood_hollow',{vol:.6,vary:.1,gap:.04})||(tone(300+Math.min(500,sp*.3),.06,'triangle',.1),noise(.04,.06,1500))}}
 function unstick(m,mr){ // corner pin fix: never let a mallet and the wall trap the puck
  let dx=puck.x-m.x,dy=puck.y-m.y,d=Math.hypot(dx,dy)||.01;const mm=mr+PR;if(d>=mm-.5)return;
  const nx=dx/d,ny=dy/d;const isMe=(m===me);
@@ -73,7 +76,7 @@ function onUpdate(dt){
  if(serveT>0){serveT-=dt;return}
  const sub=3;for(let s=0;s<sub;s++){const h=dt/sub;puck.x+=puck.vx*h;puck.y+=puck.vy*h;
   collide(me,mvel.x,mvel.y,MR);collide(cpu,cpu.vx,cpu.vy,MR);
-  if(puck.x<TX0+PR){puck.x=TX0+PR;puck.vx*=-.95;tone(200,.04,'square',.05)}if(puck.x>TX1-PR){puck.x=TX1-PR;puck.vx*=-.95;tone(200,.04,'square',.05)}
+  if(puck.x<TX0+PR){puck.x=TX0+PR;puck.vx*=-.95;rs('knock_soft',{vol:.45,vary:.12,gap:.03})||tone(200,.04,'square',.05)}if(puck.x>TX1-PR){puck.x=TX1-PR;puck.vx*=-.95;rs('knock_soft',{vol:.45,vary:.12,gap:.03})||tone(200,.04,'square',.05)}
   const inG=Math.abs(puck.x-240)<GW/2-PR*.3;
   if(puck.y<TY0+PR){if(inG&&puck.y<TY0-PR){goal(0);return}if(!inG){puck.y=TY0+PR;puck.vy*=-.95}}
   if(puck.y>TY1-PR){if(inG&&puck.y>TY1+PR){goal(1);return}if(!inG){puck.y=TY1-PR;puck.vy*=-.95}}unstick(me,MR);unstick(cpu,MR)}

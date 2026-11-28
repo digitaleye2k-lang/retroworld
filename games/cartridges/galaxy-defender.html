@@ -789,4 +789,5 @@ const RETRO_LOCAL_STATS=(()=>{
 function FX(n,X,Y,s,o){try{if(window.RWFX)RWFX.spawn(n,X,Y,Object.assign({size:s},o||{}))}catch(e){}}
 (function(){if(!window.RWFX||typeof draw!=='function')return;RWFX.preload(['boom-pop','fireball']);var _d=draw;draw=function(){var r=_d.apply(this,arguments);try{RWFX.update();RWFX.draw(x)}catch(e){}return r}})();
 </script>
+<script src="../../assets/rw-sfx.js"></script><script src="../../assets/rw-sfx-classic.js"></script>
 </body></html>
