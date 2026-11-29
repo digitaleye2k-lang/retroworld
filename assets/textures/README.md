@@ -7,6 +7,7 @@ Seamless textures every game can use. All packs are **CC0 / public domain** (Scr
 | `sbs-tiny2` | Bright painted tiles: brick, dirt, elements (lava, ice, water), metal, plaster, stone, tile, wood | 256px jpg | 160 |
 | `sbs-tiny3` | Large painted sheets: animal, box, cloth, elements, gem, grating, metal, stone, terrain, weave | 256px jpg (+ `hd/` 512px) | 240 |
 | `sbs-horror` | Grimy horror surfaces: brick, floor, metal, misc, stains (alpha), stone, wall | 256px jpg/png (+ `hd/` 512px) | 100 |
+| `psx` | PSX-style textures (Pizza Doggy sample): grass, dirt, water, concrete walls, office tile, metal floor, alien rock, hell walls. Use in games only; don't redistribute on their own | 256px png | 13 |
 | `classic64` | Low-res N64/PSX-era photo textures: ground, wood, walls, roof, concrete, road, doors, windows, signs, food, products, nature sprites and more | 64-256px png | 747 |
 
 ## Using them

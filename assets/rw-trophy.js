@@ -99,7 +99,7 @@ const lvlOf=p=>levelInfo(totalXp(p)).level;
 const ACH=(p,id,k)=>{const s=st(p,id);return !!(s&&s.achievements&&s.achievements[k])};
 const GF='gun-fu.html',SF='stick-fury.html',SP='shadow-protocol.html',LS='last-stand.html',BK='breakout-45.html',STICKG=[GF,SF,SP];
 const NEWG=['neon-survivors.html','grid-guardians.html','bubble-pop.html','sky-hop.html','neon-sudoku.html'];
-const KC='kitty-climb.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html';
+const RR='rail-rush.html',DG='dead-ground.html',KC='kitty-climb.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html';
 
 /* ---------- new trophies ---------- */
 const N=(id,icon,name,desc,tier,cat,test,prog,hidden)=>({id,icon,name,desc,tier,cat,test,prog,hidden:!!hidden,fresh:true});
@@ -174,6 +174,29 @@ const NEW_DEFS=[
   N('bk_ghost','👻','NEVER CAUGHT','Make the home run without ever being caught.','gold','BREAKOUT \'45',(a,p)=>ACH(p,BK,'clean'),null),
   N('bk_win','⛵','HOME RUN','Escape Stalag Waldheim and reach Sweden.','platinum','BREAKOUT \'45',(a,p)=>ACH(p,BK,'escaped'),null),
   // kitty climb
+  N('rr_play','🚇','ALL ABOARD','Play Rail Rush.','bronze','RAIL RUSH',(a,p)=>playedN(p,RR)>=1,null),
+  N('rr_1k','🏃','YARD DASHER','Run 1,000 m in one Rail Rush run.','bronze','RAIL RUSH',(a,p)=>ACH(p,RR,'m1000'),null),
+  N('rr_coins','🪙','COIN COLLECTOR','Grab 100 coins in one Rail Rush run.','bronze','RAIL RUSH',(a,p)=>ACH(p,RR,'coin100'),null),
+  N('rr_board','🛹','BOARD RIDER','Ride a hoverboard in Rail Rush.','bronze','RAIL RUSH',(a,p)=>ACH(p,RR,'board'),null),
+  N('rr_jet','🚀','ROCKET RUNNER','Fly with the jetpack in Rail Rush.','silver','RAIL RUSH',(a,p)=>ACH(p,RR,'pw_jet'),null),
+  N('rr_3k','🚄','EXPRESS LINE','Run 3,000 m in one Rail Rush run.','silver','RAIL RUSH',(a,p)=>ACH(p,RR,'m3000'),null),
+  N('rr_runner','👟','NEW KICKS','Unlock a new runner in Rail Rush.','silver','RAIL RUSH',(a,p)=>ACH(p,RR,'runner'),null),
+  N('rr_50k','🏆','RAIL LEGEND','Score 50,000 in Rail Rush.','gold','RAIL RUSH',(a,p)=>ACH(p,RR,'s50k')||bestN(p,RR)>=50000,p=>[Math.min(bestN(p,RR),50000),50000]),
+  N('rr_6k','⚡','NON-STOP','Run 6,000 m in one Rail Rush run.','platinum','RAIL RUSH',(a,p)=>ACH(p,RR,'m6000'),null),
+  N('dg_play','🏝️','WASHED ASHORE','Play Dead Ground.','bronze','DEAD GROUND',(a,p)=>playedN(p,DG)>=1,null),
+  N('dg_kill1','🧟','FIRST BLOOD','Kill a zombie in Dead Ground.','bronze','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_kill1'),null),
+  N('dg_craft','⚒️','HANDY','Craft something in Dead Ground.','bronze','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_craft'),null),
+  N('dg_night1','🌙','FIRST NIGHT','Survive your first night in Dead Ground.','bronze','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_night1'),null),
+  N('dg_tent','⛺','HOME BASE','Build a tent to respawn at in Dead Ground.','bronze','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_tent'),null),
+  N('dg_bench','🛠️','WORKSHOP','Build a workbench in Dead Ground.','silver','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_bench'),null),
+  N('dg_base','🧱','FORTIFIED','Build 12 walls and doors in Dead Ground.','silver','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_base'),null),
+  N('dg_gun','🔫','ARMED','Get a gun in Dead Ground.','silver','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_gun'),null),
+  N('dg_military','🎖️','RAIDER','Loot a military crate in Dead Ground.','silver','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_military'),null),
+  N('dg_kill50','💀','HORDE BREAKER','Kill 50 zombies in Dead Ground.','silver','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_kill50'),null),
+  N('dg_day4','☀️','SURVIVOR','Reach day 4 in Dead Ground.','gold','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_day4')||bestN(p,DG)>=4,p=>[Math.min(bestN(p,DG),4),4]),
+  N('dg_kill250','⚰️','ZOMBIE SLAYER','Kill 250 zombies in Dead Ground.','gold','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_kill250'),null),
+  N('dg_day8','🏚️','HARDENED','Reach day 8 in Dead Ground.','gold','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_day8')||bestN(p,DG)>=8,p=>[Math.min(bestN(p,DG),8),8]),
+  N('dg_day15','👑','KING OF THE ISLAND','Reach day 15 in Dead Ground.','platinum','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_day15')||bestN(p,DG)>=15,p=>[Math.min(bestN(p,DG),15),15]),
   N('kc_play','🐱','FIRST PAWS','Play Kitty Climb.','bronze','KITTY CLIMB',(a,p)=>playedN(p,KC)>=1,null),
   N('kc_roof','🌇','ROOFTOP RAMBLER','Climb to the Sunset Rooftops (70 m) in Kitty Climb.','bronze','KITTY CLIMB',(a,p)=>ACH(p,KC,'roof')||bestN(p,KC)>=70,p=>[Math.min(bestN(p,KC),70),70]),
   N('kc_wall','🧗','PARKOUR PAWS','Do 10 wall jumps in one Kitty Climb run.','bronze','KITTY CLIMB',(a,p)=>ACH(p,KC,'wall10'),null),
