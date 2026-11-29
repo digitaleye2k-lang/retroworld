@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Realm Rise — RETRO WORLD</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2a22;color:#f3ead8;font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;gap:6px;align-items:center;padding:calc(5px + env(safe-area-inset-top)) 8px 5px;background:linear-gradient(180deg,rgba(40,26,14,.96),rgba(40,26,14,.82));border-bottom:2px solid #8a6a3a;font-weight:900;font-size:14px;flex-wrap:wrap}
+#top .r{background:rgba(0,0,0,.32);border-radius:7px;padding:3px 8px;white-space:nowrap;min-width:64px}
+#top .r.low{color:#ff8a7a}
+#age{margin-left:auto;color:#ffd77a;white-space:nowrap}
+#clock{opacity:.8;white-space:nowrap}
+#menuB{border:0;border-radius:7px;background:#8a6a3a;color:#fff;font-weight:900;padding:4px 10px;cursor:pointer;font-family:inherit}
+#bot{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:6px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(40,26,14,.97),rgba(40,26,14,.88));border-top:2px solid #8a6a3a;align-items:stretch;height:calc(150px + env(safe-area-inset-bottom))}
+#mini{width:138px;height:138px;border:2px solid #5a4020;border-radius:6px;background:#000;image-rendering:pixelated;flex:none;cursor:pointer}
+#info{flex:1;min-width:0;background:rgba(0,0,0,.28);border-radius:8px;padding:7px 9px;font-size:13px;overflow:hidden;position:relative}
+#info h3{margin:0 0 2px;font-size:15px;color:#ffd77a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info .hp{height:7px;background:#3a1d14;border-radius:4px;overflow:hidden;margin:3px 0 5px;max-width:240px}
+#info .hp i{display:block;height:100%;background:#6fe07a}
+#info .row{display:flex;flex-wrap:wrap;gap:3px}
+#info .ic{width:30px;height:30px;border-radius:6px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;cursor:pointer}
+#info .ic b{position:absolute;right:1px;bottom:-1px;font-size:10px;text-shadow:0 1px 0 #000}
+#info .q{display:flex;gap:4px;align-items:center;margin-top:4px}
+#info .bar{flex:1;max-width:160px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+#info .bar i{display:block;height:100%;background:#ffd77a}
+#cmds{display:grid;grid-template-columns:repeat(5,46px);grid-template-rows:repeat(3,44px);gap:4px;flex:none}
+.cb{border:2px solid #6a4a22;border-radius:8px;background:linear-gradient(180deg,#5a3e20,#3a2812);color:#fff;font-size:20px;cursor:pointer;position:relative;padding:0;font-family:inherit}
+.cb:disabled{opacity:.35;cursor:default}
+.cb small{position:absolute;left:3px;top:1px;font-size:9px;font-weight:900;opacity:.75}
+.cb.on{border-color:#ffd77a}
+#tip{position:fixed;z-index:9;pointer-events:none;background:rgba(20,12,6,.95);border:2px solid #8a6a3a;border-radius:8px;padding:6px 9px;font-size:12px;max-width:240px;display:none;line-height:1.4}
+#tip b{color:#ffd77a}
+#msgs{position:fixed;left:50%;top:calc(48px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+#msgs div{background:rgba(20,12,6,.82);border:1px solid #8a6a3a;padding:4px 12px;border-radius:8px;font-weight:900;font-size:13px;animation:fd 4s forwards;white-space:nowrap}
+@keyframes fd{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+#tools{position:fixed;right:8px;top:calc(50px + env(safe-area-inset-top));z-index:6;display:flex;flex-direction:column;gap:6px}
+#tools button{width:44px;height:44px;border-radius:10px;border:2px solid #6a4a22;background:rgba(40,26,14,.88);color:#fff;font-size:19px;cursor:pointer;font-family:inherit}
+#tools button.on{border-color:#ffd77a;background:rgba(90,62,20,.95)}
+.panel{position:fixed;inset:0;z-index:20;background:rgba(10,8,4,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.box{background:linear-gradient(180deg,#3d2a16,#26190c);border:3px solid #8a6a3a;border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.logo{font-size:clamp(46px,11vw,84px);font-weight:900;line-height:.85;color:#ffd77a;text-shadow:0 4px 0 #7a4a12,0 8px 0 rgba(0,0,0,.5);letter-spacing:-1px}
+.logo span{display:block;font-size:.5em;letter-spacing:8px;color:#9fd8ff;text-shadow:0 3px 0 #1a3a6a}
+.btn{border:0;border-radius:12px;padding:12px 22px;font-size:17px;font-weight:900;color:#2a1600;background:linear-gradient(180deg,#ffe08a,#e6a52e);box-shadow:0 4px 0 #7a4f0c;cursor:pointer;margin:5px;font-family:inherit}
+.btn.alt{background:linear-gradient(180deg,#7a6a4a,#4d412b);color:#fff;box-shadow:0 4px 0 #2a2315}
+.btn.sel{outline:3px solid #9fd8ff}
+.help{font-size:12.5px;opacity:.8;line-height:1.6;margin-top:12px;text-align:left}
+.hide{display:none!important}
+@media (max-width:760px){
+ #bot{height:calc(128px + env(safe-area-inset-bottom));gap:4px;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ #mini{width:96px;height:96px;align-self:flex-start}
+ #cmds{grid-template-columns:repeat(5,38px);grid-template-rows:repeat(3,38px);gap:3px}
+ .cb{font-size:17px}
+ #info{font-size:11.5px;padding:5px 6px}
+ #info h3{font-size:13px}
+ #top{font-size:12px;gap:4px}
+ #top .r{min-width:0;padding:2px 6px}
+}
+@media (max-width:520px){ #mini{display:none} #info .ic{width:26px;height:26px;font-size:15px} }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top" class="hide">
+ <span class="r" id="rF">🍖 0</span><span class="r" id="rW">🪵 0</span><span class="r" id="rG">🪙 0</span><span class="r" id="rS">🪨 0</span><span class="r" id="rP">👥 0/0</span>
+ <span id="age">DARK AGE</span><span id="clock">0:00</span><button id="menuB">☰</button>
+</div>
+<div id="msgs"></div>
+<div id="tools" class="hide">
+ <button id="tBox" title="Box select (drag to select units)">▢</button>
+ <button id="tIdle" title="Next idle villager (.)">💤</button>
+ <button id="tArmy" title="Select whole army (,)">⚔️</button>
+ <button id="tTC" title="Town Center (H)">🏰</button>
+ <button id="tZoomIn">＋</button><button id="tZoomOut">－</button>
+</div>
+<div id="bot" class="hide"><canvas id="mini" width="128" height="128"></canvas><div id="info"></div><div id="cmds"></div></div>
+<div id="tip"></div>
+
+<div class="panel" id="title"><div class="box">
+ <div class="logo">REALM<span>RISE</span></div>
+ <p style="opacity:.85;font-weight:700;margin:12px 0 14px">Build a kingdom. Gather, advance through the ages, raise an army and defeat the Red Kingdom.</p>
+ <div id="diffs"><button class="btn alt" data-d="0">🌱 Easy</button><button class="btn alt sel" data-d="1">⚔️ Normal</button><button class="btn alt" data-d="2">🔥 Hard</button></div>
+ <div><button class="btn" id="bPlay">▶ START GAME</button></div>
+ <div class="help" id="help">
+ <b>Mouse:</b> left-click / drag to select · right-click to move, gather, build or attack · wheel to zoom · arrows or screen edge to scroll.<br>
+ <b>Keys:</b> H town center · . idle villager · , army · Esc cancel · Del delete · Q-T / A-G / Z-B use the command buttons.<br>
+ <b>Touch:</b> drag to scroll · pinch to zoom · tap a unit to select it, tap the ground to send it · ▢ then drag to box-select.<br>
+ <b>How to win:</b> villagers gather food 🍖 wood 🪵 gold 🪙 and stone 🪨. Build houses for population, advance to the Feudal and Castle ages, then destroy the Red Kingdom's buildings. Kobold camps guard treasure.
+ </div>
+</div></div>
+<div class="panel hide" id="menuP"><div class="box" style="max-width:340px"><h2 style="margin-top:0;color:#ffd77a">Paused</h2>
+ <button class="btn" id="bResume">▶ Resume</button><br><button class="btn alt" id="bMusic">🎵 Music on</button><br><button class="btn alt" id="bQuit">🏳 Resign</button></div></div>
+<div class="panel hide" id="endP"><div class="box" style="max-width:420px"><div class="logo" id="endT" style="font-size:54px">VICTORY</div><p id="endS" style="line-height:1.6"></p><button class="btn" id="bAgain">↻ Play again</button></div></div>
+
+<script src="../../assets/rw-sfx.js"></script>
+<script>
+'use strict';
+/* =================== REALM RISE — RETRO WORLD real-time strategy ===================
+   Two kingdoms on a 64×64 map. Villagers gather food/wood/gold/stone, build and repair;
+   three ages; barracks, archery range, castle; towers; walls; AI opponent; fog of war. */
+const $ = id => document.getElementById(id);
+const TS = 24, MW = 64, MH = 64, WPX = MW * TS;
+const SP = '../../assets/sprites/rts/', GH = '../../assets/sprites/gh-survival/';
+const RW = { send(type, extra) { try { parent.postMessage(Object.assign({ source: 'retro-world-game', type, gameId: 'realm-rise.html', title: 'Realm Rise' }, extra || {}), '*'); } catch (e) {} }, got: {}, ach(id) { if (this.got[id]) return; this.got[id] = 1; this.send('achievement', { achievement: id }); } };
+const cv = $('c'), ctx = cv.getContext('2d');
+let VW = 0, VH = 0, DPR = 1, BOT = 150, TOP = 34;
+const touch = matchMedia('(pointer:coarse)').matches;
+
+/* ---------- images ---------- */
+const IMG = {};
+const LIST = { gabe: SP + 'gabe.png', mani: SP + 'mani.png', sensei: SP + 'sensei.png', kobold: SP + 'kobold.png', fox: SP + 'fox.png', tree1: SP + 'tree01.png', tree2: SP + 'tree02.png',
+  house: SP + 'house-inn.png', stall: SP + 'stall.png', chest: SP + 'treasure-closed.png', chestO: SP + 'trasure-open.png', crate: SP + 'crate01.png', barrel: SP + 'barrel01.png',
+  rock1: SP + 'rock01.png', rock2: SP + 'rock02.png', rock3: SP + 'rock03.png', rock4: SP + 'rock04.png', flower1: SP + 'flower01.png', flower2: SP + 'flower02.png', flower3: SP + 'flower03.png', grass1: SP + 'grass01.png', grass2: SP + 'grass02.png',
+  archerB: SP + 'archer-blue.png', archerR: SP + 'archer-red.png', arrow: SP + 'arrow.png', tent: SP + 'large-tent.png', wheat: SP + 'wheat.png',
+  ores: GH + 'ores.png', decor: GH + 'decor.png', bench: GH + 'workbench.png', furnace: GH + 'furnace-and-sawmill.png', smallTent: GH + 'small-tent.png', pine: GH + 'pine0.png', pine1: GH + 'pine1.png' };
+function loadAll(cb) { const k = Object.keys(LIST); let n = k.length; k.forEach(key => { const im = new Image(); im.onload = im.onerror = () => { if (--n === 0) cb(); }; im.src = LIST[key]; IMG[key] = im; }); }
+// recolour team clothing: pixels inside a hue window take the team hue
+function recolor(im, from, to, sat, val) {
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    if (!a[i + 3]) continue; const r = a[i] / 255, gg = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), dl = mx - mn;
+    if (dl < .12 || mx < .15) continue; let h = mx === r ? ((gg - b) / dl) % 6 : mx === gg ? (b - r) / dl + 2 : (r - gg) / dl + 4; h *= 60; if (h < 0) h += 360;
+    const inWin = from[0] < from[1] ? h >= from[0] && h <= from[1] : h >= from[0] || h <= from[1]; if (!inWin) continue;
+    const s = Math.min(1, (dl / mx) * (sat || 1)), v = mx * (val || 1), C = v * s, X = C * (1 - Math.abs((to / 60) % 2 - 1)), m = v - C; let rr, g2, bb;
+    const H = to / 60 | 0; [rr, g2, bb] = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][H % 6];
+    a[i] = (rr + m) * 255; a[i + 1] = (g2 + m) * 255; a[i + 2] = (bb + m) * 255;
+  }
+  g.putImageData(d, 0, 0); return c;
+}
+const TEAM = [{ name: 'Blue Kingdom', col: '#3a8cff', light: '#9fd8ff', hue: 215 }, { name: 'Red Kingdom', col: '#e23b3b', light: '#ff9a8a', hue: 2 }, { name: 'Kobolds', col: '#a08cff', hue: 260 }, { name: 'Wild', col: '#ccc', hue: 0 }];
+const SPRT = {};
+function prepSprites() {
+  SPRT.vil = [recolor(IMG.gabe, [80, 200], TEAM[0].hue, 1.1), recolor(IMG.gabe, [80, 200], TEAM[1].hue, 1.1)];
+  SPRT.sol = [recolor(IMG.mani, [80, 260], TEAM[0].hue, 1), recolor(IMG.mani, [80, 260], TEAM[1].hue, 1)];
+  SPRT.monk = [recolor(IMG.sensei, [320, 30], TEAM[0].hue, 1), IMG.sensei];
+  SPRT.tree = [recolor(IMG.tree1, [170, 250], 128, .62, .72), recolor(IMG.tree1, [170, 250], 105, .6, .74), recolor(IMG.tree2, [320, 30], 140, .58, .66), recolor(IMG.tree2, [320, 30], 32, .72, .82)];
+  SPRT.house = [recolor(IMG.house, [160, 200], TEAM[0].hue, 1), recolor(IMG.house, [160, 200], 120, .6)];
+}
+
+/* ---------- definitions ---------- */
+const RES = ['f', 'w', 'g', 's'], RICO = { f: '🍖', w: '🪵', g: '🪙', s: '🪨' }, RNAME = { f: 'Food', w: 'Wood', g: 'Gold', s: 'Stone' };
+const AGES = ['DARK AGE', 'FEUDAL AGE', 'CASTLE AGE'];
+const U = {
+  villager: { n: 'Villager', i: '👷', hp: 25, atk: 3, ma: 0, pa: 0, rng: .2, rate: 1.5, spd: 1.7, cost: { f: 50 }, t: 14, los: 5, at: 'tc', key: 'Q', d: 'Gathers, builds and repairs.' },
+  militia: { n: 'Swordsman', i: '🗡️', hp: 50, atk: 7, ma: 1, pa: 1, rng: .25, rate: 1.4, spd: 1.55, cost: { f: 60, g: 20 }, t: 14, los: 5, at: 'barracks', key: 'Q', d: 'Tough melee infantry.' },
+  spear: { n: 'Spearman', i: '🔱', hp: 45, atk: 4, ma: 0, pa: 0, rng: .55, rate: 1.5, spd: 1.65, cost: { f: 35, w: 25 }, t: 12, los: 5, at: 'barracks', key: 'W', d: 'Cheap, long reach, +6 vs swordsmen.', bonus: { militia: 6 } },
+  archer: { n: 'Archer', i: '🏹', hp: 30, atk: 4, ma: 0, pa: 0, rng: 4.6, rate: 2, spd: 1.5, cost: { w: 25, g: 45 }, t: 16, los: 7, at: 'range', key: 'Q', age: 1, ranged: 1, d: 'Shoots from range. +3 vs spearmen.', bonus: { spear: 3 } },
+  monk: { n: 'Monk', i: '🧙', hp: 30, atk: 0, ma: 0, pa: 0, rng: 3.5, rate: 1, spd: 1.2, cost: { g: 100 }, t: 22, los: 8, at: 'castle', key: 'W', age: 2, heal: 3, d: 'Heals nearby wounded units.' },
+  ram: { n: 'Battering Ram', i: '🪵', hp: 175, atk: 2, ma: 3, pa: 180, rng: .2, rate: 3, spd: 1, cost: { w: 160, g: 75 }, t: 24, los: 4, at: 'castle', key: 'Q', age: 2, d: 'Smashes buildings (+60 vs buildings). Arrows barely hurt it.', bld: 60 },
+  kobold: { n: 'Kobold Raider', i: '👺', hp: 38, atk: 5, ma: 0, pa: 1, rng: .25, rate: 1.4, spd: 1.55, los: 5 },
+  fox: { n: 'Fox', i: '🦊', hp: 7, atk: 0, ma: 0, pa: 0, rng: 0, rate: 9, spd: 2.4, los: 4 }
+};
+const B = {
+  tc: { n: 'Town Center', i: '🏰', sz: 5, hp: 2400, cost: { w: 275, s: 100 }, t: 90, pop: 5, drop: 'fwgs', los: 8, train: ['villager'], arrows: { dmg: 5, rng: 6, rate: 2 }, key: 'A', age: 2, d: 'Trains villagers. Takes any resource.' },
+  house: { n: 'House', i: '🏠', sz: 3, hp: 550, cost: { w: 25 }, t: 18, pop: 5, los: 3, key: 'Q', d: '+5 population.' },
+  mill: { n: 'Mill', i: '🌾', sz: 2, hp: 600, cost: { w: 100 }, t: 22, drop: 'f', los: 4, key: 'W', d: 'Food drop-off. Needed for farms.' },
+  lumber: { n: 'Lumber Camp', i: '🪓', sz: 2, hp: 600, cost: { w: 100 }, t: 22, drop: 'w', los: 4, key: 'E', d: 'Wood drop-off.' },
+  mine: { n: 'Mining Camp', i: '⛏️', sz: 2, hp: 600, cost: { w: 100 }, t: 22, drop: 'gs', los: 4, key: 'R', d: 'Gold and stone drop-off.' },
+  farm: { n: 'Farm', i: '🟫', sz: 3, hp: 300, cost: { w: 60 }, t: 10, los: 1, key: 'T', food: 300, needs: 'mill', d: 'Endless food source until it runs out (300).' },
+  barracks: { n: 'Barracks', i: '⚔️', sz: 4, hp: 1200, cost: { w: 175 }, t: 40, los: 5, train: ['militia', 'spear'], key: 'A', d: 'Trains swordsmen and spearmen.' },
+  palisade: { n: 'Palisade', i: '🪵', sz: 1, hp: 250, cost: { w: 2 }, t: 3, los: 1, key: 'S', wall: 1, d: 'Cheap wooden wall.' },
+  range: { n: 'Archery Range', i: '🎯', sz: 4, hp: 1200, cost: { w: 175 }, t: 40, los: 5, train: ['archer'], key: 'D', age: 1, d: 'Trains archers.' },
+  smith: { n: 'Blacksmith', i: '⚒️', sz: 3, hp: 1200, cost: { w: 150 }, t: 40, los: 4, key: 'F', age: 1, d: 'Weapon and armour upgrades.' },
+  market: { n: 'Market', i: '⚖️', sz: 3, hp: 1200, cost: { w: 175 }, t: 40, los: 4, key: 'G', age: 1, d: 'Buy and sell resources for gold.' },
+  tower: { n: 'Watch Tower', i: '🗼', sz: 2, hp: 700, cost: { w: 25, s: 125 }, t: 50, los: 8, arrows: { dmg: 6, rng: 7, rate: 2 }, key: 'Z', age: 1, d: 'Shoots arrows at enemies.' },
+  wall: { n: 'Stone Wall', i: '🧱', sz: 1, hp: 1800, cost: { s: 5 }, t: 7, los: 1, key: 'X', age: 2, wall: 1, d: 'Strong stone wall.' },
+  castle: { n: 'Castle', i: '🏯', sz: 5, hp: 4800, cost: { s: 650 }, t: 120, pop: 20, los: 10, train: ['ram', 'monk'], arrows: { dmg: 9, rng: 8, rate: 1.1 }, key: 'C', age: 2, d: 'Fortress. Trains rams and monks. +20 population.' }
+};
+const BUILD_ORDER = ['house', 'mill', 'lumber', 'mine', 'farm', 'barracks', 'palisade', 'range', 'smith', 'market', 'tower', 'wall', 'castle', 'tc'];
+const TECH = {
+  loom: { n: 'Loom', i: '🧶', at: 'tc', cost: { g: 50 }, t: 15, d: 'Villagers +15 HP, +1/+2 armour.' },
+  wheel: { n: 'Wheelbarrow', i: '🛒', at: 'tc', cost: { f: 175, w: 50 }, t: 25, age: 1, d: 'Villagers walk faster and carry more.' },
+  feudal: { n: 'Advance to Feudal Age', i: '🏯', at: 'tc', cost: { f: 500 }, t: 60, age: 0, ageUp: 1, d: 'Unlocks archery range, blacksmith, market and towers. Needs 2 other buildings.' },
+  castleAge: { n: 'Advance to Castle Age', i: '👑', at: 'tc', cost: { f: 800, g: 200 }, t: 80, age: 1, ageUp: 2, d: 'Unlocks castles, stone walls, monks and rams.' },
+  axe: { n: 'Double-Bit Axe', i: '🪓', at: 'lumber', cost: { f: 100, w: 50 }, t: 20, d: 'Wood gathering +20%.' },
+  collar: { n: 'Horse Collar', i: '🐴', at: 'mill', cost: { f: 75, w: 75 }, t: 20, d: 'Farms hold +100 food.' },
+  goldm: { n: 'Gold Mining', i: '⛏️', at: 'mine', cost: { f: 100, w: 75 }, t: 20, d: 'Gold and stone gathering +15%.' },
+  forging: { n: 'Forging', i: '🔨', at: 'smith', cost: { f: 150 }, t: 25, d: 'Swordsmen, spearmen +1 attack.' },
+  fletch: { n: 'Fletching', i: '🪶', at: 'smith', cost: { f: 100, g: 50 }, t: 25, d: 'Archers, towers +1 attack, +1 range.' },
+  scale: { n: 'Scale Armour', i: '🛡️', at: 'smith', cost: { f: 100 }, t: 25, d: 'Infantry +1/+1 armour.' },
+  masonry: { n: 'Masonry', i: '🏗️', at: 'castle', cost: { w: 175, s: 150 }, t: 30, d: 'Buildings +10% HP.' }
+};
+const DIFF = [{ n: 'Easy', gather: .75, wave: 600, waveK: .7 }, { n: 'Normal', gather: 1, wave: 420, waveK: 1 }, { n: 'Hard', gather: 1.25, wave: 300, waveK: 1.35 }];
+
+/* ---------- game state ---------- */
+let G = null; let diff = 1; try { diff = +(localStorage.getItem('rr_diff') ?? 1); } catch (e) {}
+let ents = [], byId = new Map(), nextId = 1;
+let blk, terr, seenB, vis, explored;
+let sel = [], cam = { x: 0, y: 0, z: 2 }, place = null, boxMode = false;
+const P = 0, AI = 1, GAIA = 2, WILD = 3;
+function newGame() {
+  ents = []; byId.clear(); nextId = 1; sel = []; place = null;
+  G = { t: 0, res: [{ f: 200, w: 200, g: 100, s: 200 }, { f: 200, w: 200, g: 100, s: 200 }], age: [0, 0], tech: [{}, {}], researching: [{}, {}], over: false, kills: [0, 0], lost: [0, 0], gathered: [0, 0], ai: { next: 0, wave: 0, waveT: DIFF[diff].wave, attacking: false, built: {} }, attackPing: 0, musicT: 0, alertT: 0 };
+  genMap();
+  updateFog(true);
+  const tc = ents.find(e => e.team === P && e.type === 'tc'); centerOn(tc.x, tc.y); cam.z = touch ? 1.7 : 2.2;
+  ['top', 'bot', 'tools'].forEach(id => $(id).classList.remove('hide'));
+  showPanel(null); RW.got = {}; RW.send('start');
+  msg('Gather resources and build up your kingdom!');
+}
+
+/* ---------- entity helpers ---------- */
+function add(e) { e.id = nextId++; ents.push(e); byId.set(e.id, e); return e; }
+function remove(e) { e.dead = true; byId.delete(e.id); if (e.blocks) setBlock(e, 0); }
+function rect(e) { return { x0: e.tx, y0: e.ty, x1: e.tx + e.sz - 1, y1: e.ty + e.sz - 1 }; }
+function setBlock(e, v) { for (let y = e.ty; y < e.ty + e.sz; y++) for (let x = e.tx; x < e.tx + e.sz; x++) if (x >= 0 && y >= 0 && x < MW && y < MH) blk[y * MW + x] = v ? e.id : 0; }
+function tileFree(x, y) { return x >= 0 && y >= 0 && x < MW && y < MH && !blk[y * MW + x] && terr[y * MW + x] !== 1; }
+function addRes(type, tx, ty, amt, extra) { const e = add(Object.assign({ kind: 'res', type, team: GAIA, tx, ty, sz: 1, x: tx * TS + TS / 2, y: ty * TS + TS / 2, amt, max: amt, blocks: true, v: Math.random() * 4 | 0 }, extra || {})); setBlock(e, 1); blk[ty * MW + tx] = e.id; return e; }
+function addBld(type, team, tx, ty, built) {
+  const d = B[type]; const e = add({ kind: 'bld', type, team, tx, ty, sz: d.sz, x: (tx + d.sz / 2) * TS, y: (ty + d.sz / 2) * TS, hp: built ? d.hp : 1, max: d.hp, built: built ? 1 : 0, queue: [], cd: 0, blocks: type !== 'farm', food: d.food ? d.food + (G.tech[team].collar ? 100 : 0) : 0, anim: Math.random() * 10 });
+  if (e.blocks) setBlock(e, 1); if (built) bldDone(e, true); return e;
+}
+function addUnit(type, team, x, y) {
+  const d = U[type]; const hpB = type === 'villager' && G.tech[team] && G.tech[team].loom ? 15 : 0;
+  return add({ kind: 'unit', type, team, x, y, hp: d.hp + hpB, max: d.hp + hpB, st: 'idle', path: null, tgt: 0, carry: null, cd: Math.random(), anim: Math.random() * 6, face: 1, r: type === 'ram' ? 9 : 6, idleT: 0 });
+}
+function popOf(team) { let p = 0, cap = 0; for (const e of ents) { if (e.dead || e.team !== team) continue; if (e.kind === 'unit') p++; else if (e.kind === 'bld' && e.built >= 1 && B[e.type].pop) cap += B[e.type].pop; } return [p + queuedPop(team), Math.min(125, cap)]; }
+function queuedPop(team) { let n = 0; for (const e of ents) if (!e.dead && e.team === team && e.kind === 'bld' && e.queue.length && U[e.queue[0].id]) n++; return n; }
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function edgeDist(u, e) { if (e.kind === 'unit') return Math.max(0, dist(u, e) - (e.r || 6)); const r = rect(e); const cx = Math.max(r.x0 * TS, Math.min(u.x, (r.x1 + 1) * TS)), cy = Math.max(r.y0 * TS, Math.min(u.y, (r.y1 + 1) * TS)); return Math.hypot(u.x - cx, u.y - cy); }
+function canPay(team, c) { for (const k in c) if ((G.res[team][k] || 0) < c[k]) return false; return true; }
+function pay(team, c) { for (const k in c) G.res[team][k] -= c[k]; }
+function refund(team, c, f) { for (const k in c) G.res[team][k] += Math.floor(c[k] * (f || 1)); }
+function costHTML(c, team) { return Object.entries(c).map(([k, v]) => '<span style="color:' + ((G.res[team ?? P][k] || 0) >= v ? '#fff' : '#ff8a7a') + '">' + RICO[k] + v + '</span>').join(' '); }
+function enemyOf(a, b) { if (a === b) return false; if (a === WILD || b === WILD) return false; return true; }
+
+/* ---------- map generation ---------- */
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function genMap() {
+  blk = new Int32Array(MW * MH); terr = new Uint8Array(MW * MH); seenB = new Set();
+  vis = new Uint8Array(MW * MH); explored = new Uint8Array(MW * MH);
+  const bases = [[12, 50], [51, 13]];
+  const nearBase = (x, y, r) => bases.some(b => Math.hypot(x - b[0], y - b[1]) < r);
+  // lakes
+  for (let k = 0; k < 4; k++) {
+    let cx, cy, t = 0; do { cx = rnd(8, MW - 8); cy = rnd(8, MH - 8); t++; } while ((nearBase(cx, cy, 15) || Math.hypot(cx - 32, cy - 32) < 6) && t < 50);
+    const r = rnd(2.5, 4.5);
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const n = Math.sin(x * .9 + k) * .6 + Math.cos(y * .7 + k * 2) * .6; if (Math.hypot((x - cx) * 1.1, y - cy) < r + n) terr[y * MW + x] = 1; }
+  }
+  // dirt patches near bases
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!terr[y * MW + x] && nearBase(x, y, 4.5 + Math.sin(x * 1.3 + y) * 1.2)) terr[y * MW + x] = 2;
+  // forests: noise blobs + map border woods
+  const seed = Math.random() * 100;
+  const fn = (x, y) => Math.sin(x * .23 + seed) + Math.sin(y * .19 + seed * 2) + Math.sin((x + y) * .13 + seed * 3) + Math.sin((x - y) * .17);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    if (terr[y * MW + x] || nearBase(x, y, 9)) continue;
+    const edge = Math.min(x, y, MW - 1 - x, MH - 1 - y);
+    if (edge < 2 || (edge < 4 && Math.random() < .5) || fn(x, y) > 1.9 || (fn(x, y) > 1.6 && Math.random() < .5)) addRes('tree', x, y, 100);
+  }
+  // per-base resources (mirror) and a guaranteed forest line
+  bases.forEach((b, bi) => {
+    const sx = bi === 0 ? 1 : -1, sy = bi === 0 ? -1 : 1;
+    const place = (type, cx, cy, n, amt, spread) => { let made = 0, t = 0; while (made < n && t < 200) { t++; const x = Math.round(cx + rnd(-spread, spread)), y = Math.round(cy + rnd(-spread, spread)); if (!tileFree(x, y) || terr[y * MW + x] === 1) continue; addRes(type, x, y, amt); made++; } };
+    place('gold', b[0] + 7 * sx, b[1] + 1 * sy, 5, 800, 1.2);
+    place('stone', b[0] - 2 * sx, b[1] + 8 * sy, 4, 350, 1.1);
+    place('berry', b[0] + 3 * sx, b[1] + 6 * sy, 6, 125, 1.3);
+    for (let i = -4; i <= 4; i++) for (let j = 0; j < 3; j++) { const x = b[0] - 9 * sx + j * -sx, y = b[1] + i; if (tileFree(x, y) && Math.random() < .9) addRes('tree', x, y, 100); }
+    for (let i = 0; i < 4; i++) { const a = Math.random() * 6.28, d = rnd(7, 10); const x = (b[0] + Math.cos(a) * d) * TS, y = (b[1] + Math.sin(a) * d) * TS; if (tileFree(x / TS | 0, y / TS | 0)) { const f = addUnit('fox', WILD, x, y); f.home = [x, y]; } }
+    addBld('tc', bi, b[0] - 2, b[1] - 2, true);
+    for (let i = 0; i < 3; i++) addUnit('villager', bi, (b[0] + rnd(-3, 3)) * TS, (b[1] + 3.5) * TS);
+  });
+  // contested middle gold, side kobold camps with treasure
+  for (const [cx, cy, type, n, amt] of [[32, 32, 'gold', 6, 900], [20, 22, 'stone', 4, 300], [44, 42, 'stone', 4, 300], [10, 10, 'gold', 4, 600], [54, 54, 'gold', 4, 600]]) {
+    let made = 0, t = 0; while (made < n && t < 200) { t++; const x = Math.round(cx + rnd(-2, 2)), y = Math.round(cy + rnd(-2, 2)); if (!tileFree(x, y)) continue; addRes(type, x, y, amt); made++; }
+  }
+  for (const [cx, cy] of [[10, 10], [54, 54], [32, 32]]) {
+    let x = cx, y = cy, t = 0; while (!tileFree(x, y) && t < 50) { x = cx + Math.round(rnd(-3, 3)); y = cy + Math.round(rnd(-3, 3)); t++; }
+    if (!tileFree(x, y)) continue;
+    const ch = addRes('chest', x, y, 1); ch.camp = [x * TS + 12, y * TS + 12];
+    for (let i = 0; i < (cx === 32 ? 4 : 3); i++) { const k = addUnit('kobold', GAIA, (x + rnd(-2, 2)) * TS, (y + 2 + rnd(0, 1)) * TS); k.home = [k.x, k.y]; }
+  }
+  // clear any tree on spawn points of units
+  buildTerrainCanvas();
+}
+let terrCanvas = null;
+function buildTerrainCanvas() {
+  const c = document.createElement('canvas'); c.width = WPX; c.height = WPX; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const pal = ['#6ad39b', '#67d098', '#6dd69e', '#64cd95'];
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const t = terr[y * MW + x], px = x * TS, py = y * TS, h = hash(x, y);
+    if (t === 1) { g.fillStyle = '#2b7fe0'; g.fillRect(px, py, TS, TS); continue; }
+    g.fillStyle = pal[(h * 4) | 0]; g.fillRect(px, py, TS, TS);
+    if (t === 2) { g.fillStyle = '#d98a5e'; g.fillRect(px, py, TS, TS); g.fillStyle = '#c97a50'; for (let i = 0; i < 4; i++) g.fillRect(px + hash(x, y + i) * 20 | 0, py + hash(x + i, y) * 20 | 0, 2, 2); }
+    else { g.fillStyle = '#4fb886'; for (let i = 0; i < 3; i++) { const bx = px + (hash(x * 3 + i, y) * 20 | 0), by = py + (hash(x, y * 3 + i) * 20 | 0); g.fillRect(bx, by, 1, 3); g.fillRect(bx + 2, by + 1, 1, 2); } }
+  }
+  // soft dirt edges and shorelines
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const t = terr[y * MW + x], px = x * TS, py = y * TS;
+    if (t === 1) {
+      const n = (dx, dy) => { const xx = x + dx, yy = y + dy; return xx < 0 || yy < 0 || xx >= MW || yy >= MH || terr[yy * MW + xx] === 1; };
+      g.fillStyle = '#c97a50'; if (!n(0, -1)) g.fillRect(px, py, TS, 4); if (!n(0, 1)) g.fillRect(px, py + TS - 3, TS, 3); if (!n(-1, 0)) g.fillRect(px, py, 3, TS); if (!n(1, 0)) g.fillRect(px + TS - 3, py, 3, TS);
+      g.fillStyle = '#5aa6ff'; if (!n(0, -1)) g.fillRect(px + 2, py + 5, TS - 4, 2);
+      g.fillStyle = 'rgba(255,255,255,.35)'; if (hash(x, y) < .3) g.fillRect(px + 6, py + 12, 6, 1);
+    }
+    if (t === 2) { for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= MW || yy >= MH || terr[yy * MW + xx]) continue; g.fillStyle = '#6fd8a0'; for (let i = 0; i < 6; i++) { const ox = dx === 0 ? hash(x + i, y) * TS : (dx > 0 ? TS - 3 : 0), oy = dy === 0 ? hash(x, y + i) * TS : (dy > 0 ? TS - 3 : 0); g.fillRect(px + ox, py + oy, 3, 3); } } }
+  }
+  // flowers / grass tufts
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    if (terr[y * MW + x] || blk[y * MW + x]) continue; const h = hash(x + 7, y + 3);
+    if (h < .035) g.drawImage(IMG['flower' + (1 + (h * 90 | 0) % 3)], x * TS + 4, y * TS + 4);
+    else if (h < .09) g.drawImage(IMG[h < .06 ? 'grass1' : 'grass2'], x * TS + 4, y * TS + 6);
+  }
+  terrCanvas = c;
+}
+function hash(x, y) { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+
+/* ---------- pathfinding (A* to the nearest tile around a goal rect) ---------- */
+function findPath(sx, sy, goal) {
+  // goal: {x0,y0,x1,y1, adj:true} -> reach any free tile touching the rect (or inside if !adj)
+  const stx = Math.max(0, Math.min(MW - 1, sx / TS | 0)), sty = Math.max(0, Math.min(MH - 1, sy / TS | 0));
+  const isGoal = (x, y) => goal.adj ? (x >= goal.x0 - 1 && x <= goal.x1 + 1 && y >= goal.y0 - 1 && y <= goal.y1 + 1 && !(x >= goal.x0 && x <= goal.x1 && y >= goal.y0 && y <= goal.y1)) : (x >= goal.x0 && x <= goal.x1 && y >= goal.y0 && y <= goal.y1);
+  const gx = (goal.x0 + goal.x1) / 2, gy = (goal.y0 + goal.y1) / 2;
+  const N = MW * MH, gs = findPath.g || (findPath.g = new Float32Array(N)), from = findPath.f || (findPath.f = new Int32Array(N)), stamp = findPath.s || (findPath.s = new Int32Array(N)), closed = findPath.c || (findPath.c = new Int32Array(N));
+  const run = (findPath.run = (findPath.run || 0) + 1);
+  const heap = []; const push = (i, f) => { heap.push([f, i]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+  const pop = () => { const top = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let k = 0; for (;;) { const a = 2 * k + 1, b = a + 1; let m = k; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+  const si = sty * MW + stx; stamp[si] = run; gs[si] = 0; from[si] = -1; push(si, 0);
+  let best = si, bestH = 1e9, iter = 0;
+  const walk = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && terr[y * MW + x] !== 1 && !blk[y * MW + x];
+  while (heap.length && iter++ < 6000) {
+    const [, i] = pop(); if (closed[i] === run) continue; closed[i] = run;
+    const x = i % MW, y = i / MW | 0;
+    if (isGoal(x, y) && (walk(x, y) || i === si)) { best = i; bestH = 0; break; }
+    const h = Math.hypot(x - gx, y - gy); if (h < bestH) { bestH = h; best = i; }
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (!walk(nx, ny) && !(isGoal(nx, ny) && !goal.adj)) continue;
+      if (dx && dy && (!walk(x + dx, y) || !walk(x, y + dy))) continue;
+      const ni = ny * MW + nx, ng = gs[i] + (dx && dy ? 1.414 : 1);
+      if (stamp[ni] === run && ng >= gs[ni]) continue; stamp[ni] = run; gs[ni] = ng; from[ni] = i; push(ni, ng + Math.hypot(nx - gx, ny - gy));
+    }
+  }
+  const out = []; let i = best; while (i !== -1 && i !== si) { out.push([(i % MW) * TS + TS / 2, (i / MW | 0) * TS + TS / 2]); i = from[i]; if (out.length > 400) break; }
+  out.reverse(); return out;
+}
+function moveTo(u, x, y, goalRect) {
+  const g = goalRect || { x0: x / TS | 0, y0: y / TS | 0, x1: x / TS | 0, y1: y / TS | 0 };
+  u.path = findPath(u.x, u.y, g);
+  if (!goalRect) { if (u.path.length) u.path[u.path.length - 1] = [x, y]; else u.path = [[x, y]]; }
+  u.pi = 0;
+}
+
+/* ---------- commands ---------- */
+function cmdMove(units, x, y) {
+  const n = units.length, cols = Math.ceil(Math.sqrt(n));
+  units.forEach((u, i) => { const ox = (i % cols - (cols - 1) / 2) * 14, oy = ((i / cols | 0) - (cols - 1) / 2) * 14; u.st = 'move'; u.tgt = 0; u.attackMove = false; moveTo(u, x + ox, y + oy); });
+}
+function cmdTarget(units, t) {
+  for (const u of units) {
+    const d = U[u.type];
+    if (t.type === 'chest') { cmdMove([u], t.x, t.y + TS); continue; }
+    if (t.kind === 'res' && u.type === 'villager') { u.st = 'gather'; u.tgt = t.id; u.gtype = resKind(t); goTo(u, t); continue; }
+    if (t.kind === 'unit' && t.type === 'fox' && u.type === 'villager') { u.st = 'hunt'; u.tgt = t.id; u.gtype = 'f'; goTo(u, t); continue; }
+    if (t.kind === 'bld' && t.team === u.team) {
+      if (u.type === 'villager' && (t.built < 1 || t.hp < t.max)) { u.st = 'build'; u.tgt = t.id; goTo(u, t); continue; }
+      if (u.type === 'villager' && t.type === 'farm') { u.st = 'farm'; u.tgt = t.id; u.gtype = 'f'; goTo(u, t, true); continue; }
+      if (u.type === 'villager' && u.carry && B[t.type].drop && B[t.type].drop.includes(u.carry.t)) { u.st = 'return'; u.tgt = t.id; goTo(u, t); continue; }
+      cmdMove([u], t.x, t.y + t.sz * TS / 2 + 8); continue;
+    }
+    if (t.team !== u.team && t.team !== WILD && (d.atk > 0)) { u.st = 'attack'; u.tgt = t.id; goTo(u, t); continue; }
+    if (d.heal && t.kind === 'unit' && t.team === u.team) { u.st = 'heal'; u.tgt = t.id; goTo(u, t); continue; }
+    cmdMove([u], t.x, t.y);
+  }
+}
+function goTo(u, t, inside) {
+  if (t.kind === 'unit') { moveTo(u, 0, 0, { x0: t.x / TS | 0, y0: t.y / TS | 0, x1: t.x / TS | 0, y1: t.y / TS | 0, adj: false }); if (u.path.length) u.path[u.path.length - 1] = [t.x, t.y]; else u.path = [[t.x, t.y]]; u.chase = 1; return; }
+  moveTo(u, 0, 0, Object.assign(rect(t), { adj: !inside }));
+}
+function resKind(r) { return r.type === 'tree' ? 'w' : r.type === 'gold' ? 'g' : r.type === 'stone' ? 's' : r.type === 'chest' ? 'g' : 'f'; }
+
+/* ---------- placement ---------- */
+function canBuildAt(team, type, tx, ty) {
+  const d = B[type]; if (tx < 0 || ty < 0 || tx + d.sz > MW || ty + d.sz > MH) return false;
+  for (let y = ty; y < ty + d.sz; y++) for (let x = tx; x < tx + d.sz; x++) { if (terr[y * MW + x] === 1 || blk[y * MW + x]) return false; if (team === P && !explored[y * MW + x]) return false; }
+  // units standing there (allow own villagers to step out)
+  for (const e of ents) if (!e.dead && e.kind === 'unit' && e.team !== team && e.x > tx * TS - 4 && e.x < (tx + d.sz) * TS + 4 && e.y > ty * TS - 4 && e.y < (ty + d.sz) * TS + 4) return false;
+  return true;
+}
+function startBuild(team, type, tx, ty, builders) {
+  const d = B[type]; if (!canPay(team, d.cost) || !canBuildAt(team, type, tx, ty)) return null;
+  pay(team, d.cost); const b = addBld(type, team, tx, ty, false); b.hp = Math.max(1, d.hp * .05);
+  // push own units out of the footprint
+  for (const e of ents) if (!e.dead && e.kind === 'unit' && e.x > tx * TS - 2 && e.x < (tx + d.sz) * TS + 2 && e.y > ty * TS - 2 && e.y < (ty + d.sz) * TS + 2) { e.y = (ty + d.sz) * TS + 8; e.x = Math.max(4, Math.min(WPX - 4, e.x)); }
+  if (builders && builders.length) cmdTarget(builders, b);
+  if (team === P) sfx('wood_drop', { vol: .4 });
+  return b;
+}
+function bldDone(b, silent) {
+  b.built = 1; b.hp = Math.max(b.hp, b.max); if (G.tech[b.team] && G.tech[b.team].masonry) { b.max = Math.round(B[b.type].hp * 1.1); b.hp = b.max; }
+  if (b.team === P && !silent) { msg(B[b.type].n + ' built'); sfx('ui_confirm', { vol: .4 }); seenB.add(b.id); if (b.type === 'castle') RW.ach('rr_castle'); if (b.type === 'tower') RW.ach('rr_tower'); }
+  if (b.type === 'farm') b.food = B.farm.food + (G.tech[b.team].collar ? 100 : 0);
+}
+
+/* ---------- training / research ---------- */
+function canTrain(team, b, id) {
+  const d = U[id] || TECH[id]; if (!d || !b.built) return false;
+  if (d.age != null && G.age[team] < d.age && !TECH[id]) return false;
+  if (TECH[id]) { if (G.tech[team][id] || G.researching[team][id]) return false; if (d.ageUp) { if (G.age[team] !== d.age) return false; if (d.ageUp === 1 && countB(team, x => x.type !== 'tc' && x.type !== 'house' && x.type !== 'farm' && !B[x.type].wall) < 2) return false; } else if (d.age != null && G.age[team] < d.age) return false; }
+  return canPay(team, d.cost);
+}
+function countB(team, f) { let n = 0; for (const e of ents) if (!e.dead && e.kind === 'bld' && e.team === team && e.built >= 1 && f(e)) n++; return n; }
+function queueTrain(team, b, id) {
+  if (!canTrain(team, b, id)) return false; if (b.queue.length >= 5) return false;
+  const d = U[id] || TECH[id]; pay(team, d.cost); b.queue.push({ id, t: 0, T: d.t }); if (TECH[id]) G.researching[team][id] = 1;
+  if (team === P) sfx('ui_select1', { vol: .35 }); return true;
+}
+function cancelQueue(team, b, i) { const q = b.queue[i]; if (!q) return; const d = U[q.id] || TECH[q.id]; refund(team, d.cost); if (TECH[q.id]) delete G.researching[team][q.id]; b.queue.splice(i, 1); }
+function finishQueue(b, q) {
+  const team = b.team;
+  if (TECH[q.id]) {
+    const t = TECH[q.id]; G.tech[team][q.id] = 1; delete G.researching[team][q.id];
+    if (t.ageUp) { G.age[team] = t.ageUp; if (team === P) { msg('⚜ You reached the ' + AGES[t.ageUp] + '!', '#ffd77a'); sfx('mus_brass_positive_long', { vol: .6 }); RW.ach(t.ageUp === 1 ? 'rr_feudal' : 'rr_castleage'); } else msg('The Red Kingdom reached the ' + AGES[t.ageUp], '#ff9a8a'); }
+    else if (team === P) { msg(t.n + ' researched'); sfx('ui_complete', { vol: .4 }); }
+    if (q.id === 'loom') for (const e of ents) if (!e.dead && e.team === team && e.type === 'villager') { e.max += 15; e.hp += 15; }
+    return;
+  }
+  // spawn the unit beside the building, walk to rally
+  const [p, cap] = popOf(team); // already counted in queued pop
+  const sx = b.x + (team === P ? 0 : 0), sy = (b.ty + b.sz) * TS + 6;
+  const u = addUnit(q.id, team, sx + rnd(-8, 8), sy);
+  if (b.rally) { if (b.rally.id && byId.get(b.rally.id)) cmdTarget([u], byId.get(b.rally.id)); else cmdMove([u], b.rally.x, b.rally.y); }
+  if (team === P) { sfx(q.id === 'villager' ? 'ui_select2' : 'sword_draw', { vol: .35 }); if (q.id !== 'villager') RW.ach('rr_army'); }
+}
+
+/* ---------- combat ---------- */
+function damage(att, tgt, base) {
+  const ad = U[att.type] || {}, team = att.team, tech = G.tech[team] || {};
+  let atk = base ?? ad.atk;
+  if (att.type === 'militia' || att.type === 'spear') atk += tech.forging ? 1 : 0;
+  if (att.type === 'archer' || att.kind === 'bld') atk += tech.fletch ? 1 : 0;
+  if (ad.bonus && ad.bonus[tgt.type]) atk += ad.bonus[tgt.type];
+  if (tgt.kind === 'bld') { atk = ad.bld ? atk + ad.bld : Math.max(1, atk * (ad.ranged || att.kind === 'bld' ? .15 : .5)); return atk; }
+  const td = U[tgt.type], tt = G.tech[tgt.team] || {};
+  let ma = td.ma + (tt.scale && tgt.type !== 'villager' && tgt.type !== 'ram' ? 1 : 0) + (tgt.type === 'villager' && tt.loom ? 1 : 0);
+  let pa = td.pa + (tt.scale && tgt.type !== 'villager' && tgt.type !== 'ram' ? 1 : 0) + (tgt.type === 'villager' && tt.loom ? 2 : 0);
+  const ranged = ad.ranged || att.kind === 'bld';
+  return Math.max(1, atk - (ranged ? pa : ma));
+}
+function hurt(tgt, dmg, att) {
+  if (tgt.dead) return; tgt.hp -= dmg; tgt.hit = .15;
+  if (tgt.team === P && (G.alertT <= 0) && att && att.team !== WILD) { G.alertT = 15; msg('⚠ You are under attack!', '#ff8a7a'); sfx('ui_warning', { vol: .5 }); G.ping = { x: tgt.x, y: tgt.y, t: 3 }; }
+  if (tgt.kind === 'unit' && att && tgt.st !== 'attack' && U[tgt.type].atk > 0 && tgt.type !== 'villager' && !tgt.path) { tgt.st = 'attack'; tgt.tgt = att.id; goTo(tgt, att); }
+  if (tgt.type === 'fox' && att) { tgt.flee = att; }
+  if (tgt.kind === 'unit' && tgt.type === 'kobold' && att) { tgt.st = 'attack'; tgt.tgt = att.id; goTo(tgt, att); }
+  if (tgt.hp <= 0) die(tgt, att);
+}
+function die(e, att) {
+  if (e.dead) return;
+  if (e.kind === 'unit') {
+    if (e.type === 'fox') { const c = addRes('carcass', Math.max(0, Math.min(MW - 1, e.x / TS | 0)), Math.max(0, Math.min(MH - 1, e.y / TS | 0)), 100); c.blocks = false; blk[c.ty * MW + c.tx] = 0; c.x = e.x; c.y = e.y; remove(e); if (att && att.st === 'hunt') { att.st = 'gather'; att.tgt = c.id; att.gtype = 'f'; goTo(att, c); } return; }
+    if (att && att.team <= 1 && e.team <= 2) G.kills[att.team]++; if (e.team <= 1) G.lost[e.team]++;
+    corpses.push({ x: e.x, y: e.y, type: e.type, team: e.team, t: 0, face: e.face });
+    sfx(e.type === 'kobold' ? 'squelch2' : 'hit_muffled', { vol: .4 }, e.x, e.y);
+    if (att && att.team === P) { if (G.kills[P] >= 1) RW.ach('rr_kill'); if (G.kills[P] >= 50) RW.ach('rr_kill50'); }
+  } else if (e.kind === 'bld') {
+    rubble.push({ x: e.x, y: e.y, sz: e.sz, t: 0 }); sfx('stone_rumble', { vol: .6 }, e.x, e.y); burst(e.x, e.y, 30, '#8a7a6a', e.sz * 10);
+    if (e.team === P) msg('Your ' + B[e.type].n + ' was destroyed', '#ff8a7a');
+    // give back units in queue (refund)
+    e.queue.forEach((q, i) => { if (TECH[q.id]) delete G.researching[e.team][q.id]; refund(e.team, (U[q.id] || TECH[q.id]).cost); });
+  }
+  remove(e); sel = sel.filter(s => s !== e);
+}
+const projs = [], corpses = [], rubble = [], parts = [];
+function shoot(from, to, dmg, kind) {
+  const sx = from.x, sy = from.y - (from.kind === 'bld' ? from.sz * TS * .5 : 14);
+  projs.push({ x: sx, y: sy, sx, sy, tid: to.id, tx: to.x, ty: to.y - 8, t: 0, T: Math.max(.25, Math.hypot(to.x - sx, to.y - sy) / 260), dmg, from, kind: kind || 'arrow' });
+  sfx('retro_throw', { vol: .18, vary: .1, gap: .04 }, sx, sy);
+}
+function burst(x, y, n, col, spread) { for (let i = 0; i < n; i++) parts.push({ x: x + rnd(-spread, spread) * .5, y: y + rnd(-spread, spread) * .3, vx: rnd(-30, 30), vy: rnd(-60, -10), t: 0, life: rnd(.4, 1), col }); }
+
+/* ---------- unit update ---------- */
+const CAP = team => G.tech[team].wheel ? 15 : 10;
+function nearestDrop(team, rt, x, y) { let best = null, bd = 1e9; for (const e of ents) { if (e.dead || e.team !== team || e.kind !== 'bld' || e.built < 1 || !B[e.type].drop || !B[e.type].drop.includes(rt)) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } } return best; }
+function nearestRes(type, x, y, maxD, team) { let best = null, bd = maxD || 1e9; for (const e of ents) { if (e.dead || e.kind !== 'res' || e.amt <= 0) continue; if (resKind(e) !== type && !(type === 'f' && (e.type === 'berry' || e.type === 'carcass'))) continue; if (e.type === 'chest') continue; if (team === P && !explored[e.ty * MW + e.tx]) continue; if (!exposed(e)) continue; if (e.badFor && e.badFor[team] > G.t) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } } return best; }
+function stepPath(u, dt, spd) {
+  if (!u.path || u.pi >= u.path.length) { u.path = null; return true; }
+  const [px, py] = u.path[u.pi]; const dx = px - u.x, dy = py - u.y, d = Math.hypot(dx, dy);
+  const s = spd * dt; if (d <= s + .5) { u.x = px; u.y = py; u.pi++; if (u.pi >= u.path.length) { u.path = null; return true; } return false; }
+  u.x += dx / d * s; u.y += dy / d * s; if (Math.abs(dx) > .5) u.face = dx > 0 ? 1 : -1; u.moving = true; return false;
+}
+function updateUnit(u, dt) {
+  const d = U[u.type]; u.cd -= dt; u.moving = false; if (u.hit > 0) u.hit -= dt;
+  const tech = G.tech[u.team] || {};
+  const spd = d.spd * TS * (u.type === 'villager' && tech.wheel ? 1.12 : 1);
+  const t = u.tgt ? byId.get(u.tgt) : null;
+  if (u.type === 'fox') return updateFox(u, dt, spd);
+  switch (u.st) {
+    case 'idle': {
+      u.idleT += dt;
+      // auto-acquire enemies (military, towers handled elsewhere)
+      if ((d.atk > 0 && u.type !== 'villager') || u.type === 'kobold') {
+        if ((u.scanT = (u.scanT || 0) - dt) <= 0) { u.scanT = .5; const e = nearestEnemy(u, d.los * TS); if (e) { u.st = 'attack'; u.tgt = e.id; goTo(u, e); } }
+        if (u.type === 'kobold' && u.home && Math.hypot(u.x - u.home[0], u.y - u.home[1]) > 30 && !u.path) moveTo(u, u.home[0], u.home[1]);
+      }
+      if (d.heal) { if ((u.scanT = (u.scanT || 0) - dt) <= 0) { u.scanT = .7; let best = null, bd = d.los * TS; for (const e of ents) if (!e.dead && e.kind === 'unit' && e.team === u.team && e.hp < e.max && e !== u && e.type !== 'ram') { const dd = dist(e, u); if (dd < bd) { bd = dd; best = e; } } if (best) { u.st = 'heal'; u.tgt = best.id; goTo(u, best); } } }
+      if (u.path) stepPath(u, dt, spd);
+      break;
+    }
+    case 'move': u.idleT = 0; if (stepPath(u, dt, spd)) { u.st = 'idle'; u.idleT = 0; } if (u.attackMove) { const e = nearestEnemy(u, d.los * TS); if (e) { u.st = 'attack'; u.tgt = e.id; goTo(u, e); } } break;
+    case 'attack': {
+      u.idleT = 0;
+      if (!t || t.dead || (t.kind === 'unit' && t.team === WILD && u.type !== 'villager')) { u.st = 'idle'; u.tgt = 0; u.path = null; if (u.type === 'kobold' && u.home) { u.st = 'move'; moveTo(u, u.home[0], u.home[1]); } break; }
+      if (u.type === 'kobold' && u.home && Math.hypot(u.x - u.home[0], u.y - u.home[1]) > 9 * TS) { u.st = 'move'; u.tgt = 0; moveTo(u, u.home[0], u.home[1]); break; }
+      const rng = (d.rng + (u.type === 'archer' && tech.fletch ? 1 : 0)) * TS + 6;
+      const ed = edgeDist(u, t);
+      if (ed <= rng) {
+        u.path = null; u.face = t.x > u.x ? 1 : -1;
+        if (u.cd <= 0) { u.cd = d.rate; u.atkAnim = .35; if (d.ranged) shoot(u, t, damage(u, t), 'arrow'); else { hurt(t, damage(u, t), u); sfx(t.kind === 'bld' ? 'wood_hollow' : ['sword_clash', 'punch1', 'punch2'][Math.random() * 3 | 0], { vol: .3, vary: .1, gap: .05 }, u.x, u.y); } }
+      } else {
+        if (t.kind === 'unit') { if (!u.path || (u.repT = (u.repT || 0) - dt) <= 0) { u.repT = .5; if (u.chase && Math.hypot(t.x - u.x, t.y - u.y) < 3 * TS) { u.path = [[t.x, t.y]]; u.pi = 0; } else { moveTo(u, 0, 0, Object.assign(rect({ tx: t.x / TS | 0, ty: t.y / TS | 0, sz: 1 }), { adj: false })); if (u.path.length) u.path[u.path.length - 1] = [t.x, t.y]; } } }
+        else if (!u.path) goTo(u, t);
+        if (stepPath(u, dt, spd) && edgeDist(u, t) > rng && t.kind !== 'unit') { u.st = 'idle'; }
+      }
+      break;
+    }
+    case 'heal': {
+      if (!t || t.dead || t.hp >= t.max) { u.st = 'idle'; u.tgt = 0; break; }
+      if (dist(u, t) <= d.rng * TS) { u.path = null; t.hp = Math.min(t.max, t.hp + d.heal * dt); if (Math.random() < dt * 4) parts.push({ x: t.x + rnd(-5, 5), y: t.y - 14, vx: 0, vy: -20, t: 0, life: .7, col: '#7bff8a' }); }
+      else { if (!u.path || Math.random() < dt * 2) { u.path = [[t.x, t.y]]; u.pi = 0; } stepPath(u, dt, spd); }
+      break;
+    }
+    case 'hunt': {
+      if (!t || t.dead) { // fox died: carcass assigned in die(); otherwise find another
+        const c = nearestRes('f', u.x, u.y, 6 * TS, u.team); if (c) { u.st = 'gather'; u.tgt = c.id; goTo(u, c); } else u.st = 'idle'; break; }
+      if (dist(u, t) < 3.2 * TS) { u.path = null; u.face = t.x > u.x ? 1 : -1; if (u.cd <= 0) { u.cd = 1.4; u.atkAnim = .35; shoot(u, t, 4, 'spear'); } }
+      else { if (!u.path || Math.random() < dt * 2) { u.path = [[t.x, t.y]]; u.pi = 0; } stepPath(u, dt, spd); }
+      break;
+    }
+    case 'gather': case 'farm': {
+      u.idleT = 0;
+      const cap = CAP(u.team);
+      if (u.carry && u.carry.n >= cap) { goReturn(u); break; }
+      if (!t || t.dead || (t.kind === 'res' && t.amt <= 0) || (t.kind === 'bld' && t.type === 'farm' && (t.food <= 0 || t.built < 1))) {
+        if (t && t.kind === 'bld' && t.type === 'farm' && t.food <= 0 && t.built >= 1) { /* farm used up */ }
+        const n = u.st === 'farm' ? null : nearestRes(u.gtype, u.x, u.y, 8 * TS, u.team);
+        if (n) { u.tgt = n.id; goTo(u, n); } else if (u.carry && u.carry.n > 0) goReturn(u); else { u.st = 'idle'; u.tgt = 0; }
+        break;
+      }
+      if (u.path) { stepPath(u, dt, spd); break; }
+      const reach = t.kind === 'bld' ? edgeDist(u, t) < 6 || (u.x > t.tx * TS && u.x < (t.tx + t.sz) * TS && u.y > t.ty * TS && u.y < (t.ty + t.sz) * TS) : edgeDist(u, t) < TS * .95;
+      if (!reach) { if ((u.tries = (u.tries || 0) + 1) > 3) { u.tries = 0; if (t.kind === 'res') { t.badFor = t.badFor || {}; t.badFor[u.team] = G.t + 60; } const n = t.kind === 'res' ? nearestRes(u.gtype, u.x, u.y, 12 * TS, u.team) : null; if (n) { u.tgt = n.id; goTo(u, n); } else u.st = 'idle'; break; } goTo(u, t, t.type === 'farm'); if (!u.path || !u.path.length) { u.st = 'idle'; } break; }
+      u.tries = 0;
+      u.face = t.x > u.x ? 1 : -1; u.working = true;
+      const rt = u.st === 'farm' ? 'f' : resKind(t);
+      if (!u.carry || u.carry.t !== rt) u.carry = { t: rt, n: 0 };
+      let rate = { w: .62, g: .55, s: .5, f: t.type === 'berry' ? .5 : t.type === 'carcass' ? .7 : .48 }[rt];
+      if (rt === 'w' && tech.axe) rate *= 1.2; if ((rt === 'g' || rt === 's') && tech.goldm) rate *= 1.15;
+      if (u.team === AI) rate *= DIFF[diff].gather;
+      const amt = rate * dt;
+      u.carry.n += amt;
+      if (t.kind === 'res') { t.amt -= amt; t.shake = .1; if (t.amt <= 0) depleted(t); }
+      else { t.food -= amt; if (t.food <= 0) { t.food = 0; farmDone(t, u); } }
+      if ((u.snd = (u.snd || 0) - dt) <= 0) { u.snd = rt === 'w' ? .8 : 1.1; if (vis[(u.y / TS | 0) * MW + (u.x / TS | 0)]) sfx(rt === 'w' ? 'wood_hollow' : rt === 'f' ? (t.type === 'farm' ? 'step_grass1' : 'swipe') : 'stone_push_short', { vol: .12, vary: .1, gap: .06 }, u.x, u.y); }
+      break;
+    }
+    case 'return': {
+      if (!u.carry || u.carry.n < .5) { u.carry = null; resumeGather(u); break; }
+      if (!t || t.dead) { const dr = nearestDrop(u.team, u.carry.t, u.x, u.y); if (!dr) { u.st = 'idle'; break; } u.tgt = dr.id; goTo(u, dr); break; }
+      if (u.path) { stepPath(u, dt, spd); break; }
+      if (edgeDist(u, t) < TS * .95) {
+        const n = Math.floor(u.carry.n); G.res[u.team][u.carry.t] += n; G.gathered[u.team] += n; u.carry = null;
+        if (u.team === P && G.gathered[P] >= 2000) RW.ach('rr_eco');
+        resumeGather(u);
+      } else { goTo(u, t); if (!u.path || !u.path.length) u.st = 'idle'; }
+      break;
+    }
+    case 'build': {
+      u.idleT = 0;
+      if (!t || t.dead || (t.built >= 1 && t.hp >= t.max)) {
+        if (t && !t.dead && t.built >= 1) { // auto-job after building
+          const bt = t.type;
+          if (bt === 'farm') { u.st = 'farm'; u.tgt = t.id; u.gtype = 'f'; goTo(u, t, true); break; }
+          const rt = bt === 'lumber' ? 'w' : bt === 'mine' ? (u.lastG === 's' ? 's' : 'g') : bt === 'mill' ? 'f' : null;
+          if (rt) { const r = nearestRes(rt, t.x, t.y, 9 * TS, u.team); if (r) { u.st = 'gather'; u.gtype = rt; u.tgt = r.id; goTo(u, r); break; } }
+          // help another unfinished building nearby
+          const nb = ents.find(e => !e.dead && e.kind === 'bld' && e.team === u.team && e.built < 1 && dist(e, u) < 10 * TS); if (nb) { u.tgt = nb.id; goTo(u, nb); break; }
+        }
+        u.st = 'idle'; u.tgt = 0; break;
+      }
+      if (u.path) { stepPath(u, dt, spd); break; }
+      if (edgeDist(u, t) > TS * .95) { goTo(u, t); if (!u.path || !u.path.length) u.st = 'idle'; break; }
+      u.face = t.x > u.x ? 1 : -1; u.working = true;
+      const bd = B[t.type];
+      if (t.built < 1) { const k = dt / bd.t * (t.team === AI ? DIFF[diff].gather : 1); t.built = Math.min(1, t.built + k); t.hp = Math.min(t.max, t.hp + t.max * k); if (t.built >= 1) bldDone(t); }
+      else { const cost = bd.cost; const k = dt / bd.t * .5; t.hp = Math.min(t.max, t.hp + t.max * k); if (Math.random() < dt * .5) { const r = Object.keys(cost)[0]; if (G.res[u.team][r] > 0) G.res[u.team][r] -= 1; } }
+      if ((u.snd = (u.snd || 0) - dt) <= 0) { u.snd = .7; if (vis[(u.y / TS | 0) * MW + (u.x / TS | 0)]) sfx('knock_soft', { vol: .15, vary: .1 }, u.x, u.y); }
+      break;
+    }
+  }
+}
+function goReturn(u) { const dr = nearestDrop(u.team, u.carry.t, u.x, u.y); u.resumeId = u.tgt; u.resumeSt = u.st; if (!dr) { u.st = 'idle'; return; } u.st = 'return'; u.tgt = dr.id; goTo(u, dr); }
+function resumeGather(u) {
+  const r = u.resumeId && byId.get(u.resumeId);
+  if (r && !r.dead && ((r.kind === 'res' && r.amt > 0) || (r.kind === 'bld' && r.type === 'farm' && r.food > 0))) { u.st = u.resumeSt || 'gather'; u.tgt = r.id; goTo(u, r, r.type === 'farm'); return; }
+  if (u.resumeSt === 'farm') { u.st = 'idle'; return; }
+  const n = u.gtype && nearestRes(u.gtype, u.x, u.y, 10 * TS, u.team); if (n) { u.st = 'gather'; u.tgt = n.id; goTo(u, n); } else u.st = 'idle';
+}
+function depleted(r) {
+  if (r.type === 'chest') return;
+  remove(r); if (r.type === 'tree') stumps.push({ x: r.x, y: r.y });
+}
+function farmDone(f, u) {
+  if (f.team === AI || autoReseed[f.team]) { if (canPay(f.team, B.farm.cost)) { pay(f.team, B.farm.cost); f.food = B.farm.food + (G.tech[f.team].collar ? 100 : 0); return; } }
+  if (f.team === P) msg('A farm ran out of food — rebuild it (🪵60)');
+  const tx = f.tx, ty = f.ty; die(f);
+}
+const autoReseed = [true, true];
+const stumps = [];
+function exposed(r) { if (r.type === 'carcass') return true; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; if (tileFree(r.tx + dx, r.ty + dy)) return true; } return false; }
+function nearestEnemy(u, range) { let best = null, bd = range; for (const e of ents) { if (e.dead || !enemyOf(u.team, e.team) || e.kind === 'res') continue; if (e.kind === 'unit' && e.type === 'fox') continue; if (u.team === GAIA && e.kind === 'bld') continue; if (e.kind === 'bld' && e.type === 'farm' && u.team !== GAIA) continue; const d = edgeDist(u, e) + (e.kind === 'bld' ? 40 : 0); if (d < bd) { bd = d; best = e; } } return best; }
+function updateFox(u, dt, spd) {
+  if (u.flee && !u.flee.dead && dist(u, u.flee) < 6 * TS) { const a = Math.atan2(u.y - u.flee.y, u.x - u.flee.x) + rnd(-.4, .4); const nx = u.x + Math.cos(a) * spd * dt, ny = u.y + Math.sin(a) * spd * dt; if (tileFree(nx / TS | 0, ny / TS | 0)) { u.x = nx; u.y = ny; u.face = Math.cos(a) > 0 ? 1 : -1; u.moving = true; } return; }
+  u.flee = null;
+  if (!u.path && Math.random() < dt * .25) { const x = u.home[0] + rnd(-60, 60), y = u.home[1] + rnd(-60, 60); if (tileFree(x / TS | 0, y / TS | 0)) moveTo(u, x, y); }
+  if (u.path) stepPath(u, dt, spd * .4);
+}
+function separate(dt) {
+  const units = ents.filter(e => !e.dead && e.kind === 'unit');
+  const grid = new Map(); for (const u of units) { const k = (u.x / 32 | 0) + ',' + (u.y / 32 | 0); (grid.get(k) || grid.set(k, []).get(k)).push(u); }
+  for (const u of units) {
+    if (u.working) { u.working = false; continue; }
+    const gx = u.x / 32 | 0, gy = u.y / 32 | 0;
+    for (let yy = gy - 1; yy <= gy + 1; yy++) for (let xx = gx - 1; xx <= gx + 1; xx++) { const L = grid.get(xx + ',' + yy); if (!L) continue; for (const o of L) { if (o === u) continue; const dx = u.x - o.x, dy = u.y - o.y, d = Math.hypot(dx, dy), m = u.r + o.r - 2; if (d < m && d > .01) { const k = (m - d) / m * 30 * dt; const nx = u.x + dx / d * k, ny = u.y + dy / d * k; if (tileFree(nx / TS | 0, ny / TS | 0)) { u.x = nx; u.y = ny; } } } }
+    // never stand inside a blocked tile
+    const ti = (u.y / TS | 0) * MW + (u.x / TS | 0); if (blk[ti] && !(u.st === 'farm')) { const b = byId.get(blk[ti]); if (b && b.kind === 'bld' && b.built < 1 && b.team === u.team && u.st === 'build') continue; for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const tx = (u.x / TS | 0) + dx, ty = (u.y / TS | 0) + dy; if (tileFree(tx, ty)) { u.x += dx * 4; u.y += dy * 4; break; } } }
+  }
+}
+
+/* ---------- buildings: training, arrows ---------- */
+function updateBld(b, dt) {
+  if (b.hit > 0) b.hit -= dt; b.anim += dt;
+  if (b.built < 1) return;
+  if (b.queue.length) {
+    const q = b.queue[0], isUnit = !!U[q.id];
+    if (isUnit) { const [p, cap] = popOf(b.team); if (p > cap) { b.housed = true; return; } }
+    b.housed = false; q.t += dt * (b.team === AI ? DIFF[diff].gather : 1);
+    if (q.t >= q.T) { b.queue.shift(); finishQueue(b, q); }
+  }
+  const ar = B[b.type].arrows;
+  if (ar) {
+    b.cd -= dt;
+    if (b.cd <= 0) {
+      const rng = (ar.rng + (G.tech[b.team].fletch ? 1 : 0)) * TS + b.sz * TS / 2;
+      let best = null, bd = rng; for (const e of ents) { if (e.dead || e.kind !== 'unit' || !enemyOf(b.team, e.team) || e.type === 'fox') continue; const d = dist(b, e); if (d < bd) { bd = d; best = e; } }
+      if (best) { b.cd = ar.rate; shoot(b, best, damage(b, best, ar.dmg)); } else b.cd = .3;
+    }
+  }
+}
+
+/* ---------- treasure ---------- */
+function updateChests() {
+  for (const e of ents) {
+    if (e.dead || e.type !== 'chest' || e.claimed) continue;
+    const guards = ents.some(k => !k.dead && k.type === 'kobold' && Math.hypot(k.x - e.x, k.y - e.y) < 6 * TS);
+    if (guards) continue;
+    const claimer = ents.find(u => !u.dead && u.kind === 'unit' && u.team <= 1 && Math.hypot(u.x - e.x, u.y - e.y) < 1.6 * TS);
+    if (claimer) { e.claimed = 1; G.res[claimer.team].g += 200; G.res[claimer.team].f += 100; if (claimer.team === P) { msg('💰 Treasure! +200 🪙 +100 🍖', '#ffd77a'); sfx('coin_jingle', { vol: .5 }); RW.ach('rr_treasure'); } else msg('The Red Kingdom looted a kobold treasure', '#ff9a8a'); }
+  }
+}
+
+/* ---------- AI ---------- */
+function aiTick() {
+  const T = AI, R = G.res[T], A = G.ai, age = G.age[T];
+  const mine = ents.filter(e => !e.dead && e.team === T);
+  const vils = mine.filter(e => e.type === 'villager'), army = mine.filter(e => e.kind === 'unit' && e.type !== 'villager');
+  const blds = mine.filter(e => e.kind === 'bld'), tc = blds.find(b => b.type === 'tc' && b.built >= 1);
+  const [pop, cap] = popOf(T);
+  const has = t => blds.filter(b => b.type === t).length;
+  if (!tc) { // rebuild TC or resign
+    if (vils.length && R.w >= 275 && R.s >= 100) { const spot = findSpot(T, 'tc', vils[0].x, vils[0].y, 12); if (spot) startBuild(T, 'tc', spot[0], spot[1], vils.slice(0, 4)); }
+    else if (!vils.length || (R.w < 275 && G.t > 60)) { if (!A.resigned && army.length < 3) { A.resigned = true; } }
+  }
+  const vTarget = [16, 24, 32][age] + (diff === 2 ? 4 : 0) - (diff === 0 ? 4 : 0);
+  if (tc && vils.length < vTarget && pop < cap && tc.queue.filter(q => q.id === 'villager').length < 2) queueTrain(T, tc, 'villager');
+  // houses
+  const building = blds.filter(b => b.built < 1);
+  if (pop + 4 >= cap && cap < 125 && !building.some(b => b.type === 'house') && R.w >= 25) { if (!aiBuild('house', tc || blds[0], 4, 10)) aiBuild('house', blds[Math.random() * blds.length | 0], 3, 12); }
+  // economy buildings near resources
+  const nearTo = (rt) => { const r = nearestRes(rt, (tc || blds[0] || { x: 0 }).x, (tc || blds[0] || { y: 0 }).y, 20 * TS, T); return r; };
+  if (vils.length >= 5 && !has('lumber')) { const r = nearTo('w'); if (r) aiBuild('lumber', r, 2, 4); }
+  if (vils.length >= 7 && !has('mill')) { const r = nearTo('f'); aiBuild('mill', r || tc, 2, 4); }
+  if (vils.length >= 11 && !has('mine')) { const r = nearTo('g'); if (r) aiBuild('mine', r, 2, 4); }
+  if (vils.length >= 12 && !has('barracks') && R.w >= 175) aiBuild('barracks', tc, 6, 11);
+  if (age >= 1 && !has('range') && R.w >= 175) aiBuild('range', tc, 6, 12);
+  if (age >= 1 && !has('smith') && R.w >= 150 && vils.length > 18) aiBuild('smith', tc, 6, 12);
+  if (age >= 1 && has('tower') < 2 && R.s >= 125 && R.w >= 25 && G.t > 500) aiBuild('tower', tc, 5, 9);
+  if (age >= 2 && !has('castle') && R.s >= 650) aiBuild('castle', tc, 7, 13);
+  // farms once berries are gone
+  const foodVils = vils.filter(v => v.gtype === 'f');
+  if (has('mill') && !nearTo('f') && blds.filter(b => b.type === 'farm').length < Math.min(10, foodVils.length + 1) && R.w >= 60) aiBuild('farm', blds.find(b => b.type === 'mill') || tc, 2, 7);
+  // assign idle villagers to the most needed resource
+  const ratio = [[.55, .35, .1, 0], [.42, .33, .2, .05], [.36, .3, .27, .07]][age].slice();
+  const saving = (age === 0 && vils.length >= vTarget - 4) || (age === 1 && vils.length >= vTarget - 4 && G.t > 780);
+  const holdArmy = age === 0 && saving;
+  if (saving) { ratio[0] += .12; ratio[1] -= .12; if (age === 1) { ratio[2] += .08; ratio[1] -= .08; } }
+  // move workers off a stockpiled resource onto the one we are short of
+  if ((A.balT = (A.balT || 0) - 1) <= 0) {
+    A.balT = 15; const want = { f: saving ? 900 : 400, w: 300, g: age ? 300 : 150, s: age === 2 ? 700 : 150 };
+    const rich = RES.filter(r => R[r] > want[r] * 1.8).sort((a, b) => R[b] / want[b] - R[a] / want[a])[0], poor = RES.filter(r => R[r] < want[r] * .6 && (r !== 's' || age === 2)).sort((a, b) => R[a] / want[a] - R[b] / want[b])[0];
+    if (rich && poor) { let moved = 0; for (const v of vils) { if (moved >= 3) break; if (v.gtype === rich && v.st !== 'build') { const tg = poor === 'f' ? (blds.find(b => b.type === 'farm' && b.built >= 1 && !ents.some(x => !x.dead && x.tgt === b.id && x.st === 'farm')) || nearestRes('f', v.x, v.y, 18 * TS, T)) : nearestRes(poor, v.x, v.y, 30 * TS, T); if (tg) { cmdTarget([v], tg); v.gtype = poor; moved++; } } } }
+  }
+  const counts = { f: 0, w: 0, g: 0, s: 0 }; vils.forEach(v => { if (v.gtype) counts[v.gtype]++; });
+  for (const v of vils) {
+    if (v.st !== 'idle') continue;
+    // help build first
+    const nb = building.find(b => ents.filter(x => !x.dead && x.tgt === b.id && x.st === 'build').length < 2);
+    if (nb) { cmdTarget([v], nb); continue; }
+    let need = 'f', worst = 1e9; RES.forEach((r, i) => { const d = counts[r] - ratio[i] * vils.length; if (d < worst && (r !== 's' || ratio[i] > 0)) { worst = d; need = r; } });
+    let target = null;
+    if (need === 'f') { const farm = blds.find(b => b.type === 'farm' && b.built >= 1 && !ents.some(x => !x.dead && x.tgt === b.id && x.st === 'farm')); if (farm) { cmdTarget([v], farm); counts.f++; continue; } target = nearestRes('f', v.x, v.y, 16 * TS, T); }
+    else target = nearestRes(need, v.x, v.y, 30 * TS, T);
+    if (target) { cmdTarget([v], target); counts[need]++; v.gtype = need; } else { const r = nearestRes('w', v.x, v.y, 40 * TS, T); if (r) cmdTarget([v], r); }
+  }
+  // tech & ages
+  if (tc && age === 0 && R.f >= 500 && vils.length >= vTarget - 3 && !G.researching[T].feudal) queueTrain(T, tc, 'feudal');
+  if (tc && age === 1 && R.f >= 800 && R.g >= 200 && vils.length >= vTarget - 4 && !G.researching[T].castleAge && G.t > 900) queueTrain(T, tc, 'castleAge');
+  if (tc && !G.tech[T].loom && R.g >= 50 && G.t > 240) queueTrain(T, tc, 'loom');
+  const lc = blds.find(b => b.type === 'lumber' && b.built >= 1); if (lc && !G.tech[T].axe && R.f > 250 && R.w > 120) queueTrain(T, lc, 'axe');
+  const sm = blds.find(b => b.type === 'smith' && b.built >= 1); if (sm) { for (const k of ['forging', 'fletch', 'scale']) if (!G.tech[T][k] && canPay(T, TECH[k].cost) && R.f > 300) { queueTrain(T, sm, k); break; } }
+  // military
+  const ba = blds.find(b => b.type === 'barracks' && b.built >= 1), ra = blds.find(b => b.type === 'range' && b.built >= 1), ca = blds.find(b => b.type === 'castle' && b.built >= 1);
+  if (pop < cap && G.t > 150 && (!holdArmy || threatNear())) {
+    if (ba && ba.queue.length < 2 && R.f > 120) queueTrain(T, ba, Math.random() < .5 ? 'militia' : 'spear');
+    if (ra && ra.queue.length < 2 && R.g > 80) queueTrain(T, ra, 'archer');
+    if (ca && ca.queue.length < 1 && R.w > 200 && R.g > 120 && army.filter(a => a.type === 'ram').length < 2) queueTrain(T, ca, 'ram');
+  }
+  // defend
+  const threat = ents.find(e => !e.dead && e.kind === 'unit' && e.team === P && blds.some(b => dist(b, e) < 9 * TS));
+  if (threat) { for (const a of army) if (a.st === 'idle' || (a.st === 'move' && !A.attacking)) cmdTarget([a], threat); }
+  // attack waves
+  A.waveT -= 1;
+  const waveSize = Math.round((4 + A.wave * 3) * DIFF[diff].waveK);
+  if (A.waveT <= 0 && army.length >= waveSize) {
+    A.wave++; A.waveT = 150 + Math.max(0, 120 - A.wave * 15); A.attacking = true;
+    const tgt = playerTarget(army[0]);
+    if (tgt) { army.forEach(a => { a.st = 'move'; a.attackMove = true; moveTo(a, tgt.x, tgt.y + tgt.sz * TS * .6); }); if (A.wave === 1) msg('⚔ The Red Kingdom is marching on you!', '#ff8a7a'); }
+  }
+  if (A.attacking) { const t = playerTarget(army[0]); for (const a of army) if (a.st === 'idle' && t) { a.st = 'move'; a.attackMove = true; moveTo(a, t.x, t.y); } if (!army.length) A.attacking = false; }
+}
+function threatNear() { const blds = ents.filter(e => !e.dead && e.team === AI && e.kind === 'bld'); return ents.some(e => !e.dead && e.kind === 'unit' && e.team === P && blds.some(b => dist(b, e) < 10 * TS)); }
+function playerTarget(from) { if (!from) return null; let best = null, bd = 1e9; for (const e of ents) { if (e.dead || e.team !== P || e.kind !== 'bld') continue; const d = dist(e, from) + (e.type === 'tc' ? -200 : 0); if (d < bd) { bd = d; best = e; } } return best; }
+function findSpot(team, type, cx, cy, maxR) {
+  const sz = B[type].sz;
+  for (let r = 2; r <= maxR; r++) for (let k = 0; k < 24; k++) { const a = Math.random() * 6.283; const tx = Math.round(cx / TS + Math.cos(a) * r - sz / 2), ty = Math.round(cy / TS + Math.sin(a) * r - sz / 2); if (canBuildAt(team, type, tx, ty) && spacious(tx, ty, sz)) return [tx, ty]; }
+  return null;
+}
+function spacious(tx, ty, sz) { for (let y = ty - 1; y <= ty + sz; y++) for (let x = tx - 1; x <= tx + sz; x++) { if (x < 0 || y < 0 || x >= MW || y >= MH) return false; const id = blk[y * MW + x]; if (id) { const e = byId.get(id); if (e && e.kind === 'bld') return false; } } return true; }
+function aiBuild(type, near, rMin, rMax) {
+  if (!near || !canPay(AI, B[type].cost)) return false;
+  if (G.ai.built[type] && G.t - G.ai.built[type] < 8) return false;
+  const vils = ents.filter(e => !e.dead && e.team === AI && e.type === 'villager');
+  if (!vils.length) return false;
+  const spot = findSpot(AI, type, near.x, near.y, rMax); if (!spot) return false;
+  vils.sort((a, b) => dist(a, near) - dist(b, near));
+  const n = type === 'farm' ? 1 : type === 'house' ? 1 : 2;
+  const bs = vils.filter(v => v.st !== 'build').slice(0, n);
+  if (startBuild(AI, type, spot[0], spot[1], bs)) { G.ai.built[type] = G.t; return true; }
+  return false;
+}
+
+/* ---------- fog of war ---------- */
+function updateFog(force) {
+  vis.fill(0);
+  for (const e of ents) {
+    if (e.dead || e.team !== P) continue;
+    const los = e.kind === 'unit' ? U[e.type].los : B[e.type].los + e.sz / 2;
+    const cx = e.x / TS, cy = e.y / TS, r = los;
+    for (let y = Math.max(0, cy - r | 0); y <= Math.min(MH - 1, cy + r | 0); y++) for (let x = Math.max(0, cx - r | 0); x <= Math.min(MW - 1, cx + r | 0); x++) if ((x + .5 - cx) ** 2 + (y + .5 - cy) ** 2 <= r * r) { vis[y * MW + x] = 1; explored[y * MW + x] = 1; }
+  }
+  for (const e of ents) if (!e.dead && e.kind === 'bld' && e.team !== P && vis[(e.y / TS | 0) * MW + (e.x / TS | 0)]) seenB.add(e.id);
+  if (!fogC) { fogC = document.createElement('canvas'); fogC.width = MW; fogC.height = MH; }
+  const g = fogC.getContext('2d'), id = g.createImageData(MW, MH);
+  for (let i = 0; i < MW * MH; i++) id.data[i * 4 + 3] = vis[i] ? 0 : explored[i] ? 120 : 255;
+  g.putImageData(id, 0, 0);
+}
+let fogC = null;
+const isVis = e => { const tx = Math.max(0, Math.min(MW - 1, e.x / TS | 0)), ty = Math.max(0, Math.min(MH - 1, e.y / TS | 0)); return vis[ty * MW + tx]; };
+
+/* ---------- audio ---------- */
+let AC = null, master = null;
+const SN = ['wood_hollow', 'wood_drop', 'stone_push_short', 'stone_rumble', 'swipe', 'knock_soft', 'sword_clash', 'sword_draw', 'punch1', 'punch2', 'hit_muffled', 'squelch2', 'retro_throw', 'ui_select1', 'ui_select2', 'ui_confirm', 'ui_complete', 'ui_error', 'ui_warning', 'mus_brass_positive_long', 'mus_brass_defeated', 'mus_brass_complete', 'coin_jingle', 'step_grass1', 'ui_click_on', 'chips_gather'];
+function audio() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination); if (window.RWSFX) { RWSFX.use(AC, master); RWSFX.preload(SN); } } catch (e) {} }
+function sfx(n, o, x, y) {
+  if (!AC || !window.RWSFX) return; o = Object.assign({}, o || {});
+  if (x != null) { const sx = (x - cam.x) * cam.z, sy = (y - cam.y) * cam.z; const d = Math.hypot(sx, sy) / Math.max(VW, VH); if (d > .9) return; o.vol = (o.vol || .4) * Math.max(.15, 1 - d); o.pan = Math.max(-1, Math.min(1, sx / VW)); }
+  RWSFX.play(n, o);
+}
+const MUS = { peace: new Audio('../../assets/music/rpg/windless-slopes.mp3'), war: new Audio('../../assets/music/rpg/the-arrival-battle-ii.mp3') };
+for (const k in MUS) { MUS[k].loop = true; MUS[k].volume = 0; MUS[k].preload = 'none'; }
+let musicOn = true; try { musicOn = localStorage.getItem('rr2_music') !== '0'; } catch (e) {}
+let warT = 0;
+function musicTick(dt) { const war = warT > 0; for (const k in MUS) { const a = MUS[k], want = G && !G.over && !paused && musicOn ? ((k === 'war') === war ? .32 : 0) : 0; a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * .8))); if (want > 0 && a.paused) a.play().catch(() => {}); if (want === 0 && a.volume < .01 && !a.paused) a.pause(); } }
+
+/* ---------- UI ---------- */
+function msg(t, col) { const d = document.createElement('div'); d.textContent = t; if (col) d.style.color = col; $('msgs').appendChild(d); setTimeout(() => d.remove(), 4000); while ($('msgs').children.length > 4) $('msgs').firstChild.remove(); }
+let paused = false;
+function showPanel(id) { ['title', 'menuP', 'endP'].forEach(p => $(p).classList.toggle('hide', p !== id)); }
+document.querySelectorAll('#diffs [data-d]').forEach(b => b.onclick = () => { diff = +b.dataset.d; try { localStorage.setItem('rr_diff', diff); } catch (e) {} document.querySelectorAll('#diffs [data-d]').forEach(x => x.classList.toggle('sel', x === b)); });
+document.querySelectorAll('#diffs [data-d]').forEach(x => x.classList.toggle('sel', +x.dataset.d === diff));
+$('bPlay').onclick = () => { audio(); newGame(); };
+$('menuB').onclick = () => { paused = true; showPanel('menuP'); $('bMusic').textContent = musicOn ? '🎵 Music on' : '🔇 Music off'; };
+$('bResume').onclick = () => { paused = false; showPanel(null); };
+$('bMusic').onclick = () => { musicOn = !musicOn; try { localStorage.setItem('rr2_music', musicOn ? '1' : '0'); } catch (e) {} $('bMusic').textContent = musicOn ? '🎵 Music on' : '🔇 Music off'; };
+$('bQuit').onclick = () => { paused = false; endGame(false, 'You resigned.'); };
+$('bAgain').onclick = () => { showPanel('title'); ['top', 'bot', 'tools'].forEach(id => $(id).classList.add('hide')); G = null; };
+function endGame(win, why) {
+  if (G.over) return; G.over = true; sel = [];
+  const mins = G.t / 60, score = win ? Math.round(2000 + Math.max(0, 3600 - G.t) + G.kills[P] * 10 + diff * 1500) : Math.round(G.kills[P] * 10 + G.gathered[P] / 10);
+  $('endT').textContent = win ? 'VICTORY' : 'DEFEAT'; $('endT').style.color = win ? '#ffd77a' : '#ff8a7a';
+  $('endS').innerHTML = (why || '') + '<br>Time ' + fmtT(G.t) + ' · ' + DIFF[diff].n + '<br>Enemies defeated: ' + G.kills[P] + ' · Units lost: ' + G.lost[P] + '<br>Resources gathered: ' + G.gathered[P] + '<br><b>Score ' + score + '</b>';
+  setTimeout(() => showPanel('endP'), 1200);
+  sfx(win ? 'mus_brass_complete' : 'mus_brass_defeated', { vol: .6 });
+  RW.send('finish', { metric: 'score', value: score, higherBetter: true, result: win ? 'win' : 'lose' });
+  if (win) { RW.ach('rr_win'); if (diff >= 1) RW.ach('rr_win_n'); if (diff >= 2) RW.ach('rr_win_h'); if (G.t < 1500) RW.ach('rr_fast'); }
+}
+const fmtT = t => (t / 60 | 0) + ':' + String(t % 60 | 0).padStart(2, '0');
+let lastInfoKey = '';
+function hud() {
+  const R = G.res[P]; const [p, cap] = popOf(P);
+  $('rF').textContent = '🍖 ' + (R.f | 0); $('rW').textContent = '🪵 ' + (R.w | 0); $('rG').textContent = '🪙 ' + (R.g | 0); $('rS').textContent = '🪨 ' + (R.s | 0);
+  $('rP').textContent = '👥 ' + p + '/' + cap; $('rP').classList.toggle('low', p >= cap);
+  $('age').textContent = AGES[G.age[P]]; $('clock').textContent = fmtT(G.t);
+  // info + command panels
+  const key = sel.map(s => s.id).join(',') + '|' + (place ? place.type : '') + '|' + sel.map(s => (s.queue ? s.queue.map(q => q.id).join('') : '') + (s.built ?? '')).join(';') + '|' + G.age[P] + JSON.stringify(G.tech[P]) + Object.keys(G.researching[P]).join(',') + (sel[0] && sel[0].type === 'villager' && showBuild ? 'b' : '');
+  renderInfo();
+  if (key !== lastInfoKey || (hud.n = (hud.n || 0) + 1) % 5 === 0) { lastInfoKey = key; renderCmds(); }
+}
+function renderInfo() {
+  const el = $('info');
+  if (!sel.length) { el.innerHTML = '<h3>' + TEAM[P].name + '</h3><div style="opacity:.8">' + ents.filter(e => !e.dead && e.team === P && e.type === 'villager').length + ' villagers · ' + ents.filter(e => !e.dead && e.team === P && e.kind === 'unit' && e.type !== 'villager').length + ' soldiers<br>Idle villagers: ' + ents.filter(e => !e.dead && e.team === P && e.type === 'villager' && e.st === 'idle').length + '</div>'; return; }
+  const s = sel[0];
+  if (sel.length > 1) {
+    const g = {}; sel.forEach(e => g[e.type] = (g[e.type] || 0) + 1);
+    el.innerHTML = '<h3>' + sel.length + ' units</h3><div class="row">' + Object.entries(g).map(([t, n]) => '<div class="ic" data-t="' + t + '">' + U[t].i + '<b>' + n + '</b></div>').join('') + '</div>';
+    el.querySelectorAll('[data-t]').forEach(d => d.onclick = () => { sel = sel.filter(e => e.type === d.dataset.t); });
+    return;
+  }
+  const d = s.kind === 'unit' ? U[s.type] : s.kind === 'bld' ? B[s.type] : null;
+  let h = '';
+  if (s.kind === 'res') { h = '<h3>' + { tree: 'Tree', gold: 'Gold Mine', stone: 'Stone Mine', berry: 'Berry Bush', carcass: 'Fox (food)', chest: 'Kobold Treasure' }[s.type] + '</h3><div>' + (s.type === 'chest' ? (s.claimed ? 'Looted' : 'Defeat the kobold guards, then walk up to claim 200 🪙 + 100 🍖') : RICO[resKind(s)] + ' ' + Math.ceil(s.amt) + ' left') + '</div>'; }
+  else {
+    const own = s.team === P;
+    h = '<h3>' + (own ? '' : '<span style="color:' + TEAM[s.team].col + '">' + TEAM[s.team].name + '</span> ') + d.n + '</h3><div class="hp"><i style="width:' + Math.max(0, s.hp / s.max * 100) + '%"></i></div><div>❤ ' + Math.ceil(s.hp) + '/' + s.max;
+    if (s.kind === 'unit') { const t = G.tech[s.team] || {}; h += ' · ⚔ ' + (d.atk + ((s.type === 'militia' || s.type === 'spear') && t.forging ? 1 : 0) + (s.type === 'archer' && t.fletch ? 1 : 0)) + (d.heal ? ' · ✚ heals' : '') + ' · 🛡 ' + d.ma + '/' + d.pa; if (s.carry && s.carry.n >= 1) h += ' · carrying ' + RICO[s.carry.t] + (s.carry.n | 0); h += '<br><span style="opacity:.75">' + ({ idle: 'Idle', move: 'Moving', attack: 'Fighting', gather: 'Gathering ' + (RNAME[s.gtype] || ''), farm: 'Farming', return: 'Returning resources', build: 'Building', heal: 'Healing', hunt: 'Hunting' }[s.st] || '') + '</span>'; }
+    else {
+      if (s.built < 1) h += ' · 🔨 ' + Math.floor(s.built * 100) + '% built';
+      if (s.type === 'farm') h += ' · 🍖 ' + Math.ceil(s.food) + ' left';
+      if (B[s.type].drop) h += '<br><span style="opacity:.75">Drop-off: ' + B[s.type].drop.split('').map(r => RICO[r]).join(' ') + '</span>';
+      if (s.housed && own) h += '<br><span style="color:#ff8a7a">Need more houses!</span>';
+      if (s.queue.length && own) h += '<div class="q">' + s.queue.map((q, i) => '<div class="ic" data-q="' + i + '" title="Cancel">' + (U[q.id] || TECH[q.id]).i + '</div>').join('') + '<div class="bar"><i style="width:' + (s.queue[0].t / s.queue[0].T * 100) + '%"></i></div></div>';
+    }
+    h += '</div>';
+  }
+  el.innerHTML = h;
+  el.querySelectorAll('[data-q]').forEach(d2 => d2.onclick = () => { cancelQueue(P, s, +d2.dataset.q); sfx('ui_cancel', { vol: .3 }); });
+}
+let showBuild = false, buildAge = 0;
+const KEYS = ['Q', 'W', 'E', 'R', 'T', 'A', 'S', 'D', 'F', 'G', 'Z', 'X', 'C', 'V', 'B'];
+let cmdList = [];
+function renderCmds() {
+  const el = $('cmds'); el.innerHTML = ''; cmdList = [];
+  const s = sel[0]; const own = s && s.team === P;
+  const add = (ic, tip, fn, enabled, on) => cmdList.push({ ic, tip, fn, enabled: enabled !== false, on });
+  if (place) add('✖', '<b>Cancel placement</b> (Esc)', () => { place = null; });
+  else if (own && s.kind === 'unit' && sel.every(e => e.type === 'villager')) {
+    if (!showBuild) {
+      add('🏗️', '<b>Build</b> — economy and military buildings', () => { showBuild = true; });
+      add('🛑', '<b>Stop</b>', () => sel.forEach(u => { u.st = 'idle'; u.path = null; u.tgt = 0; }));
+      add('🏠', '<b>Return resources</b>', () => sel.forEach(u => { if (u.carry) goReturn(u); }));
+      add('🗑️', '<b>Delete</b> (Del)', () => sel.slice().forEach(u => die(u)));
+    } else {
+      for (const k of BUILD_ORDER) { const d = B[k]; const ok = (d.age || 0) <= G.age[P] && canPay(P, d.cost) && (!d.needs || countB(P, x => x.type === d.needs) > 0); add(d.i, '<b>' + d.n + '</b> ' + costHTML(d.cost) + '<br>' + d.d + ((d.age || 0) > G.age[P] ? '<br><span style="color:#ff8a7a">Needs ' + AGES[d.age] + '</span>' : '') + (d.needs && !countB(P, x => x.type === d.needs) ? '<br><span style="color:#ff8a7a">Needs a ' + B[d.needs].n + '</span>' : ''), () => { place = { type: k }; showBuild = false; }, ok); }
+      add('↩', '<b>Back</b>', () => { showBuild = false; });
+    }
+  } else if (own && s.kind === 'unit') {
+    add('🛑', '<b>Stop</b>', () => sel.forEach(u => { u.st = 'idle'; u.path = null; u.tgt = 0; }));
+    add('⚔️', '<b>Attack-move</b> — then click the ground', () => { place = { type: '_amove' }; });
+    add('🗑️', '<b>Delete</b> (Del)', () => sel.slice().forEach(u => die(u)));
+  } else if (own && s.kind === 'bld' && s.built >= 1) {
+    const list = (B[s.type].train || []).concat(Object.keys(TECH).filter(k => TECH[k].at === s.type));
+    for (const id of list) {
+      const d = U[id] || TECH[id]; if (TECH[id] && (G.tech[P][id] || (d.ageUp && G.age[P] !== d.age))) continue;
+      const locked = (d.age != null && !TECH[id] && G.age[P] < d.age) || (TECH[id] && !d.ageUp && d.age != null && G.age[P] < d.age);
+      let extra = locked ? '<br><span style="color:#ff8a7a">Needs ' + AGES[d.age] + '</span>' : '';
+      if (d.ageUp === 1 && countB(P, x => x.type !== 'tc' && x.type !== 'house' && x.type !== 'farm' && !B[x.type].wall) < 2) extra += '<br><span style="color:#ff8a7a">Build 2 more buildings first (e.g. mill, lumber camp, barracks)</span>';
+      if (G.researching[P][id]) extra += '<br>Researching…';
+      add(d.i, '<b>' + d.n + '</b> ' + costHTML(d.cost) + (U[id] ? ' · ' + d.t + 's' : '') + '<br>' + d.d + extra, () => { if (!queueTrain(P, s, id)) sfx('ui_error', { vol: .3 }); }, canTrain(P, s, id));
+    }
+    if (s.type === 'market') { for (const r of ['f', 'w', 's']) { add('💲' + RICO[r], '<b>Sell 100 ' + RNAME[r] + '</b> for 70 🪙', () => { if (G.res[P][r] >= 100) { G.res[P][r] -= 100; G.res[P].g += 70; sfx('coin_jingle', { vol: .3 }); } }, G.res[P][r] >= 100); add('🛒' + RICO[r], '<b>Buy 100 ' + RNAME[r] + '</b> for 130 🪙', () => { if (G.res[P].g >= 130) { G.res[P].g -= 130; G.res[P][r] += 100; sfx('coin_jingle', { vol: .3 }); } }, G.res[P].g >= 130); } }
+    if (B[s.type].train) add('🚩', '<b>Set rally point</b> — then click a spot', () => { place = { type: '_rally', b: s }; });
+    if (s.type === 'farm') add('♻️', '<b>Auto-reseed farms</b> ' + (autoReseed[P] ? 'ON' : 'OFF') + ' — spends 🪵60 when a farm runs out', () => { autoReseed[P] = !autoReseed[P]; }, true, autoReseed[P]);
+    add('🗑️', '<b>Delete building</b>', () => { die(s); });
+  } else if (own && s.kind === 'bld') add('🗑️', '<b>Cancel building</b> (refund 75%)', () => { refund(P, B[s.type].cost, .75); die(s); });
+  cmdList.slice(0, 15).forEach((c, i) => {
+    const b = document.createElement('button'); b.className = 'cb' + (c.on ? ' on' : ''); b.innerHTML = '<small>' + KEYS[i] + '</small>' + c.ic; b.disabled = !c.enabled;
+    if (c.ic.length > 2) b.style.fontSize = '13px';
+    b.onclick = e => { e.stopPropagation(); audio(); if (!c.enabled) return; c.fn(); sfx('ui_click_on', { vol: .2 }); lastInfoKey = ''; hud(); };
+    const showTip = () => { const t = $('tip'); t.innerHTML = c.tip; t.style.display = 'block'; const r = b.getBoundingClientRect(); t.style.left = Math.max(4, Math.min(innerWidth - 250, r.left - 100)) + 'px'; t.style.top = (r.top - t.offsetHeight - 8) + 'px'; };
+    b.onmouseenter = showTip; b.onmouseleave = () => $('tip').style.display = 'none';
+    if (touch) b.addEventListener('touchstart', () => { showTip(); clearTimeout(renderCmds.tt); renderCmds.tt = setTimeout(() => $('tip').style.display = 'none', 1800); }, { passive: true });
+    el.appendChild(b);
+  });
+}
+
+/* ---------- input ---------- */
+const toWorld = (sx, sy) => [(sx - VW / 2) / cam.z + cam.x, (sy - VH / 2) / cam.z + cam.y];
+function centerOn(x, y) { cam.x = x; cam.y = y; clampCam(); }
+function clampCam() { const hw = VW / 2 / cam.z, hh = VH / 2 / cam.z; cam.x = Math.max(hw - 40, Math.min(WPX - hw + 40, cam.x)); cam.y = Math.max(hh - TOP / cam.z - 20, Math.min(WPX - hh + BOT / cam.z + 20, cam.y)); }
+function entAt(wx, wy, preferOwn) {
+  let best = null, bd = 1e9;
+  for (const e of ents) {
+    if (e.dead) continue;
+    if (e.kind === 'unit') { if (e.team !== P && !isVis(e)) continue; const h = e.type === 'archer' ? 26 : 22; if (wx > e.x - 9 && wx < e.x + 9 && wy > e.y - h && wy < e.y + 4) { const d = Math.hypot(wx - e.x, wy - e.y + 8) - (preferOwn && e.team === P ? 6 : 0); if (d < bd) { bd = d; best = e; } } }
+  }
+  if (best) return best;
+  for (const e of ents) {
+    if (e.dead || e.kind === 'unit') continue;
+    if (e.kind === 'bld' && e.team !== P && !seenB.has(e.id)) continue;
+    if (e.kind === 'res' && !explored[e.ty * MW + e.tx]) continue;
+    const x0 = e.tx * TS, y0 = e.ty * TS - (e.kind === 'res' && e.type === 'tree' ? 18 : e.kind === 'bld' ? e.sz * 6 : 0), x1 = (e.tx + e.sz) * TS, y1 = (e.ty + e.sz) * TS;
+    if (wx >= x0 && wx < x1 && wy >= y0 && wy < y1) return e;
+  }
+  return null;
+}
+function selectAt(wx, wy, add, dbl) {
+  const e = entAt(wx, wy, true);
+  if (!e) { if (!add) sel = []; return; }
+  if (dbl && e.kind === 'unit' && e.team === P) { const [x0, y0] = toWorld(0, TOP), [x1, y1] = toWorld(VW, VH - BOT); sel = ents.filter(u => !u.dead && u.team === P && u.type === e.type && u.x > x0 && u.x < x1 && u.y > y0 && u.y < y1); return; }
+  if (add && e.kind === 'unit' && e.team === P) { if (sel.includes(e)) sel = sel.filter(s => s !== e); else sel = sel.filter(s => s.kind === 'unit' && s.team === P).concat(e); }
+  else sel = [e];
+  showBuild = false;
+  if (e.team === P) sfx(e.kind === 'unit' ? (e.type === 'villager' ? 'ui_select2' : 'sword_draw') : 'ui_select1', { vol: .25 });
+}
+function boxSelect(x0, y0, x1, y1, add) {
+  const [ax, ay] = toWorld(Math.min(x0, x1), Math.min(y0, y1)), [bx, by] = toWorld(Math.max(x0, x1), Math.max(y0, y1));
+  let s = ents.filter(e => !e.dead && e.kind === 'unit' && e.team === P && e.x > ax && e.x < bx && e.y > ay - 10 && e.y < by + 10);
+  if (s.some(e => e.type !== 'villager')) s = s.filter(e => e.type !== 'villager');   // armies first
+  sel = add ? [...new Set(sel.concat(s))] : s; showBuild = false; if (s.length) sfx('ui_select1', { vol: .25 });
+}
+function command(wx, wy) {
+  if (!sel.length || sel[0].team !== P) return;
+  if (sel[0].kind === 'bld') { const b = sel[0]; if (B[b.type].train) { const t = entAt(wx, wy); b.rally = t && t.kind === 'res' ? { x: t.x, y: t.y, id: t.id } : { x: wx, y: wy }; flag = { x: wx, y: wy, t: 1 }; sfx('ui_select1', { vol: .2 }); } return; }
+  const units = sel.filter(e => e.kind === 'unit');
+  const t = entAt(wx, wy);
+  if (t && t !== units[0] && (t.kind !== 'unit' || t.team !== P || units.some(u => U[u.type].heal))) { if (t.kind !== 'res' || explored[t.ty * MW + t.tx]) { cmdTarget(units, t); flag = { x: t.x, y: t.y, t: .6, col: t.team !== P && t.kind !== 'res' ? '#ff5a3c' : '#7bff8a' }; sfx(units[0].type === 'villager' ? 'ui_select2' : 'sword_draw', { vol: .2 }); return; } }
+  if (t && t.kind === 'bld' && t.team === P) { cmdTarget(units, t); flag = { x: t.x, y: t.y, t: .6, col: '#7bff8a' }; return; }
+  cmdMove(units, wx, wy); flag = { x: wx, y: wy, t: .6 }; sfx('ui_click_on', { vol: .15 });
+}
+let flag = null;
+function tryPlace(wx, wy) {
+  if (!place) return false;
+  if (place.type === '_rally') { place.b.rally = { x: wx, y: wy }; flag = { x: wx, y: wy, t: 1 }; place = null; return true; }
+  if (place.type === '_amove') { const us = sel.filter(e => e.kind === 'unit' && e.team === P); cmdMove(us, wx, wy); us.forEach(u => u.attackMove = true); flag = { x: wx, y: wy, t: .6, col: '#ff5a3c' }; place = null; return true; }
+  const d = B[place.type], tx = Math.round(wx / TS - d.sz / 2), ty = Math.round(wy / TS - d.sz / 2);
+  if (!canPay(P, d.cost)) { msg('Not enough resources'); sfx('ui_error', { vol: .3 }); place = null; return true; }
+  if (!canBuildAt(P, place.type, tx, ty)) { sfx('ui_error', { vol: .3 }); return true; }
+  const builders = sel.filter(e => e.type === 'villager' && e.team === P);
+  startBuild(P, place.type, tx, ty, builders);
+  if (!(keys.shift && canPay(P, d.cost)) && !(d.wall && canPay(P, d.cost))) place = null;
+  return true;
+}
+const keys = {};
+let mouse = { x: 0, y: 0, down: false, sx: 0, sy: 0, btn: 0, drag: false }, lastClick = 0;
+cv.addEventListener('mousedown', e => {
+  audio(); if (!G || G.over || paused) return; mouse.down = true; mouse.btn = e.button; mouse.sx = e.clientX; mouse.sy = e.clientY; mouse.drag = false;
+  if (e.button === 1) { mouse.pan = [e.clientX, e.clientY, cam.x, cam.y]; e.preventDefault(); }
+});
+addEventListener('mousemove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  if (mouse.down && mouse.btn === 0 && Math.hypot(e.clientX - mouse.sx, e.clientY - mouse.sy) > 6 && !place) mouse.drag = true;
+  if (mouse.pan) { cam.x = mouse.pan[2] - (e.clientX - mouse.pan[0]) / cam.z; cam.y = mouse.pan[3] - (e.clientY - mouse.pan[1]) / cam.z; clampCam(); }
+});
+addEventListener('mouseup', e => {
+  if (!mouse.down) return; mouse.down = false; if (mouse.pan) { mouse.pan = null; return; }
+  if (!G || G.over || paused || e.target !== cv) { mouse.drag = false; return; }
+  const [wx, wy] = toWorld(e.clientX, e.clientY);
+  if (mouse.btn === 2) { if (place) { place = null; return; } command(wx, wy); return; }
+  if (mouse.drag) { boxSelect(mouse.sx, mouse.sy, e.clientX, e.clientY, e.shiftKey); mouse.drag = false; return; }
+  if (tryPlace(wx, wy)) return;
+  const now = performance.now(); selectAt(wx, wy, e.shiftKey, now - lastClick < 300); lastClick = now;
+});
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => { if (!G) return; const [wx, wy] = toWorld(e.clientX, e.clientY); cam.z = Math.max(1, Math.min(4, cam.z * (e.deltaY > 0 ? .9 : 1.11))); const [nx, ny] = toWorld(e.clientX, e.clientY); cam.x += wx - nx; cam.y += wy - ny; clampCam(); e.preventDefault(); }, { passive: false });
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); keys[k] = 1; keys.shift = e.shiftKey; if (!G || G.over) return;
+  if (k === 'escape') { if (place) place = null; else if (showBuild) showBuild = false; else if (sel.length) sel = []; else { paused = !paused; showPanel(paused ? 'menuP' : null); } return; }
+  if (paused) return;
+  if (k === 'h') { const tc = ents.find(x => !x.dead && x.team === P && x.type === 'tc'); if (tc) { sel = [tc]; centerOn(tc.x, tc.y); } }
+  if (k === '.') nextIdle(); if (k === ',') selArmy();
+  if (k === 'delete') sel.filter(s => s.team === P).slice().forEach(s => die(s));
+  const i = KEYS.indexOf(e.key.toUpperCase()); if (i >= 0 && cmdList[i] && cmdList[i].enabled) { cmdList[i].fn(); lastInfoKey = ''; hud(); }
+  if (k.startsWith('arrow') || k === ' ') e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; keys.shift = e.shiftKey; });
+function nextIdle() { const idle = ents.filter(e => !e.dead && e.team === P && e.type === 'villager' && e.st === 'idle'); if (!idle.length) { msg('No idle villagers'); return; } nextIdle.i = ((nextIdle.i || 0) + 1) % idle.length; const v = idle[nextIdle.i]; sel = [v]; centerOn(v.x, v.y); showBuild = false; }
+function selArmy() { sel = ents.filter(e => !e.dead && e.team === P && e.kind === 'unit' && e.type !== 'villager'); if (!sel.length) msg('No army yet'); }
+// touch
+const tp = new Map(); let tGest = null;
+cv.addEventListener('touchstart', e => {
+  audio(); if (!G || G.over || paused) return; e.preventDefault();
+  for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, t0: performance.now() });
+  if (tp.size === 2) { const [a, b] = [...tp.values()]; tGest = { pinch: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, camx: cam.x, camy: cam.y }; }
+  else if (tp.size === 1) { const a = [...tp.values()][0]; tGest = { pan: true, camx: cam.x, camy: cam.y, moved: false, box: boxMode }; }
+}, { passive: false });
+cv.addEventListener('touchmove', e => {
+  e.preventDefault(); for (const t of e.changedTouches) { const p = tp.get(t.identifier); if (p) { p.x = t.clientX; p.y = t.clientY; } }
+  if (!tGest) return;
+  if (tp.size >= 2 && tGest.pinch) { const [a, b] = [...tp.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); cam.z = Math.max(1, Math.min(4, tGest.z * d / tGest.pinch)); const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2; cam.x = tGest.camx - (cx - tGest.cx) / cam.z; cam.y = tGest.camy - (cy - tGest.cy) / cam.z; clampCam(); return; }
+  const a = [...tp.values()][0]; if (!a) return;
+  if (Math.hypot(a.x - a.x0, a.y - a.y0) > 10) tGest.moved = true;
+  if (tGest.box) { boxDrag = [a.x0, a.y0, a.x, a.y]; return; }
+  if (tGest.moved && tGest.pan) { cam.x = tGest.camx - (a.x - a.x0) / cam.z; cam.y = tGest.camy - (a.y - a.y0) / cam.z; clampCam(); }
+}, { passive: false });
+let boxDrag = null;
+cv.addEventListener('touchend', e => {
+  e.preventDefault();
+  const ends = [...e.changedTouches].map(t => tp.get(t.identifier)).filter(Boolean);
+  for (const t of e.changedTouches) tp.delete(t.identifier);
+  if (!tGest) return;
+  if (tGest.pinch) { if (tp.size === 0) tGest = null; return; }
+  const a = ends[0]; if (!a) return;
+  if (tGest.box && tGest.moved) { boxSelect(a.x0, a.y0, a.x, a.y, false); boxDrag = null; boxMode = false; $('tBox').classList.remove('on'); tGest = null; return; }
+  if (!tGest.moved) {
+    const [wx, wy] = toWorld(a.x, a.y);
+    if (place && place.type[0] !== '_') { const d = B[place.type]; const same = lastTouchWorld && Math.abs(lastTouchWorld[0] - wx) < d.sz * TS * .6 && Math.abs(lastTouchWorld[1] - wy) < d.sz * TS * .6; if (!same) { lastTouchWorld = [wx, wy]; tGest = null; return; } tryPlace(lastTouchWorld[0], lastTouchWorld[1]); lastTouchWorld = null; tGest = null; return; }
+    if (!tryPlace(wx, wy)) {
+      const e2 = entAt(wx, wy, true);
+      const dbl = performance.now() - lastClick < 320; lastClick = performance.now();
+      if (e2 && e2.team === P && (e2.kind === 'unit' || e2.kind === 'bld') && !(sel.length && sel[0].team === P && sel[0].kind === 'unit' && e2.kind === 'bld' && (e2.built < 1 || e2.hp < e2.max || e2.type === 'farm') && sel.some(s => s.type === 'villager'))) selectAt(wx, wy, false, dbl);
+      else if (sel.length && sel[0].team === P) command(wx, wy);
+      else selectAt(wx, wy, false, false);
+    }
+  }
+  boxDrag = null; tGest = null;
+}, { passive: false });
+$('tBox').onclick = () => { boxMode = !boxMode; $('tBox').classList.toggle('on', boxMode); };
+$('tIdle').onclick = nextIdle; $('tArmy').onclick = selArmy;
+$('tTC').onclick = () => { const tc = ents.find(x => !x.dead && x.team === P && x.type === 'tc'); if (tc) { sel = [tc]; centerOn(tc.x, tc.y); } };
+$('tZoomIn').onclick = () => { cam.z = Math.min(4, cam.z * 1.2); clampCam(); }; $('tZoomOut').onclick = () => { cam.z = Math.max(1, cam.z / 1.2); clampCam(); };
+$('mini').addEventListener('pointerdown', e => { const r = e.target.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * WPX, y = (e.clientY - r.top) / r.height * WPX; if (e.button === 2 && sel.length) { command(x, y); return; } centerOn(x, y); });
+$('mini').addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- render ---------- */
+function drawUnit(u, t) {
+  const d = U[u.type]; const fr = u.moving ? 1 + ((u.anim * 10 | 0) % 6) : 0;
+  const x = Math.round(u.x), y = Math.round(u.y);
+  // team ring
+  if (u.team <= 1) { ctx.strokeStyle = TEAM[u.team].col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y, 7, 3, 0, 0, 7); ctx.stroke(); }
+  else { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y, 7, 3, 0, 0, 7); ctx.fill(); }
+  if (sel.includes(u)) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, y, 9, 4.5, 0, 0, 7); ctx.stroke(); }
+  ctx.save(); ctx.translate(x, y); if (u.face < 0) ctx.scale(-1, 1);
+  if (u.hit > 0) ctx.filter = 'brightness(2.2)';
+  const lunge = u.atkAnim > 0 ? Math.sin((1 - u.atkAnim / .35) * Math.PI) * 3 : 0;
+  if (u.type === 'villager') {
+    ctx.drawImage(SPRT.vil[u.team], fr * 24, 0, 24, 24, -12, -23, 24, 24);
+    if (u.working || u.atkAnim > 0) { const sw = Math.sin(t * 12) * .8; ctx.save(); ctx.translate(6, -10); ctx.rotate(-.6 + sw); ctx.fillStyle = '#7a4a20'; ctx.fillRect(0, -1, 9, 2); ctx.fillStyle = u.st === 'build' ? '#999' : u.gtype === 'w' ? '#ccc' : '#aaa'; ctx.fillRect(7, -3, 3, 5); ctx.restore(); }
+    if (u.carry && u.carry.n >= 1) { ctx.fillStyle = { w: '#8a5a2b', g: '#ffd23f', s: '#a8a0b8', f: '#e05050' }[u.carry.t]; ctx.fillRect(-9, -15, 5, 5); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.strokeRect(-9.5, -15.5, 6, 6); }
+  } else if (u.type === 'militia' || u.type === 'spear') {
+    ctx.drawImage(SPRT.sol[u.team], fr * 24, 0, 24, 24, -12 + lunge, -23, 24, 24);
+    ctx.fillStyle = '#c8ccd4'; ctx.fillRect(-5 + lunge, -23, 10, 4); ctx.fillStyle = '#8a8e96'; ctx.fillRect(-5 + lunge, -20, 10, 1);   // helmet
+    if (u.type === 'militia') { ctx.fillStyle = '#e8ecf2'; ctx.save(); ctx.translate(6 + lunge, -10); ctx.rotate(u.atkAnim > 0 ? -1.2 + lunge * .5 : -.5); ctx.fillRect(0, -1, 11, 2); ctx.fillStyle = '#7a4a20'; ctx.fillRect(-2, -2, 3, 4); ctx.restore(); ctx.fillStyle = TEAM[u.team].col; ctx.fillRect(-9 + lunge, -15, 5, 8); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(-8 + lunge, -14, 1, 6); }
+    else { ctx.fillStyle = '#7a4a20'; ctx.fillRect(-4 + lunge * 2, -11, 22, 2); ctx.fillStyle = '#e8ecf2'; ctx.fillRect(18 + lunge * 2, -12, 4, 4); ctx.fillStyle = TEAM[u.team].col; ctx.fillRect(-2, -19, 3, 3); }
+  } else if (u.type === 'archer') {
+    const im = u.team === P ? IMG.archerB : IMG.archerR; let row = 0, col = 0;
+    if (u.atkAnim > 0) { row = 1; col = Math.min(10, (1 - u.atkAnim / .35) * 10 | 0); } else if (u.moving) { row = 2; col = (u.anim * 10 | 0) % 8; } else { row = 0; col = (t * 6 | 0) % 5; }
+    ctx.drawImage(im, col * 64, row * 64, 64, 64, -22, -40, 44, 44);
+  } else if (u.type === 'monk') {
+    ctx.drawImage(SPRT.monk[u.team], 0, 0, 16, 23, -8, -23 - (u.moving ? Math.abs(Math.sin(u.anim * 10)) * 2 : 0), 16, 23);
+    ctx.fillStyle = '#7a4a20'; ctx.fillRect(7, -22, 2, 22); ctx.fillStyle = '#ffd77a'; ctx.fillRect(6, -24, 4, 3);
+  } else if (u.type === 'ram') {
+    ctx.fillStyle = '#5a3a1a'; ctx.fillRect(-12, -14, 24, 10); ctx.fillStyle = '#7a5530'; ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(0, -24); ctx.lineTo(14, -14); ctx.fill(); ctx.fillStyle = TEAM[u.team].col; ctx.fillRect(-10, -18, 20, 3);
+    ctx.fillStyle = '#4a3020'; ctx.fillRect(10 + lunge * 2, -11, 8, 4); ctx.fillStyle = '#888'; ctx.fillRect(17 + lunge * 2, -12, 3, 6);
+    ctx.fillStyle = '#2a1a0a'; for (const wx of [-9, 6]) { ctx.beginPath(); ctx.arc(wx, -3, 3.5, 0, 7); ctx.fill(); }
+  } else if (u.type === 'kobold') {
+    const f2 = (t * 8 + u.id) % 15 | 0; ctx.drawImage(IMG.kobold, f2 * 24, 0, 24, 24, -12 + lunge, -23 - (u.moving ? Math.abs(Math.sin(u.anim * 10)) * 2 : 0), 24, 24);
+  } else if (u.type === 'fox') { ctx.drawImage(IMG.fox, (u.moving ? (u.anim * 12 | 0) % 6 : 0) * 24, 0, 24, 24, -12, -18, 24, 24); }
+  ctx.restore();
+  if (u.moving) u.anim += 1 / 60;
+  if (u.hp < u.max && u.type !== 'fox') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 8, y - 30, 16, 3); ctx.fillStyle = u.team === P ? '#6fe07a' : '#ff5a4a'; ctx.fillRect(x - 8, y - 30, 16 * Math.max(0, u.hp / u.max), 3); }
+}
+function drawRes(r, t) {
+  const x = r.tx * TS, y = r.ty * TS, cx = x + TS / 2, by = y + TS;
+  const sh = r.shake > 0 ? Math.sin(t * 50) * 1.5 : 0;
+  if (r.type === 'tree') { const im = SPRT.tree[r.v % 4]; ctx.drawImage(im, 0, 0, 53, 74, cx - 18 + sh, by - 46, 36, 50); return; }
+  if (r.type === 'gold' || r.type === 'stone') { if (r.type === 'gold') ctx.drawImage(IMG.ores, 4, 88, 57, 40, x - 4 + sh, y - 4, 32, 23); else ctx.drawImage(IMG['rock' + (1 + r.v % 4)], 0, 0, IMG['rock' + (1 + r.v % 4)].width, IMG['rock' + (1 + r.v % 4)].height, x + sh, y + 2, TS, TS * IMG['rock' + (1 + r.v % 4)].height / IMG['rock' + (1 + r.v % 4)].width); const k = r.amt / r.max; if (k < .5) { ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x, y, TS, TS); } return; }
+  if (r.type === 'berry') { ctx.drawImage(IMG.decor, 0, 418, 62, 32, x - 4, y + 2, 32, 17); if (r.amt > 0) { ctx.fillStyle = '#e0304a'; for (let i = 0; i < Math.ceil(r.amt / 20); i++) ctx.fillRect(x + 2 + hash(r.tx, i) * 18 | 0, y + 5 + hash(i, r.ty) * 9 | 0, 2, 2); } return; }
+  if (r.type === 'carcass') { ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(1.57); ctx.globalAlpha = .8; ctx.drawImage(IMG.fox, 0, 0, 24, 24, -12, -12, 24, 24); ctx.restore(); return; }
+  if (r.type === 'chest') { ctx.drawImage(r.claimed ? IMG.chestO : IMG.chest, 0, 0, IMG.chest.width, IMG.chest.height, x, y, TS, TS); if (!r.claimed) { ctx.fillStyle = 'rgba(255,230,120,' + (.4 + Math.sin(t * 4) * .3) + ')'; ctx.fillRect(cx - 1, y - 6, 2, 4); } return; }
+}
+function drawBld(b, t) {
+  const x = b.tx * TS, y = b.ty * TS, W = b.sz * TS, cx = x + W / 2, by = y + W, team = b.team;
+  const tc = TEAM[team].col;
+  ctx.save();
+  if (b.hit > 0) ctx.filter = 'brightness(1.6)';
+  if (sel.includes(b)) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(x + .5, y + .5, W - 1, W - 1); }
+  if (b.type !== 'farm' && !B[b.type].wall) { ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(cx + 2, by - 3, W * .48, Math.max(4, W * .14), 0, 0, 7); ctx.fill(); }
+  if (b.built < 1) {
+    ctx.globalAlpha = .35 + b.built * .55;
+  }
+  const flagAt = (fx, fy) => { ctx.fillStyle = '#4a3020'; ctx.fillRect(fx, fy, 1, 12); ctx.fillStyle = tc; const w = Math.sin(t * 5 + b.id) * 1.5; ctx.beginPath(); ctx.moveTo(fx + 1, fy); ctx.lineTo(fx + 8 + w, fy + 2); ctx.lineTo(fx + 1, fy + 5); ctx.fill(); };
+  switch (b.type) {
+    case 'house': ctx.drawImage(SPRT.house[team === P ? 0 : 1], 0, 0, 70, 88, cx - 35, by - 86, 70, 88); if (team === AI) { ctx.fillStyle = tc; ctx.fillRect(cx - 4, by - 84, 8, 4); } break;
+    case 'tc': {
+      ctx.fillStyle = '#8a8296'; ctx.fillRect(x + 2, by - 30, W - 4, 28); ctx.fillStyle = '#6a6276'; for (let i = 0; i < W - 4; i += 8) ctx.fillRect(x + 2 + i, by - 30 + ((i / 8) % 2) * 7, 7, 1);
+      ctx.fillStyle = '#9a92a6'; ctx.fillRect(x + 2, by - 32, W - 4, 3);
+      ctx.drawImage(SPRT.house[team === P ? 0 : 1], 0, 0, 70, 88, cx - 52, by - 120, 104, 120 * .9);
+      ctx.fillStyle = '#4a3020'; ctx.fillRect(cx - 8, by - 20, 16, 20); ctx.fillStyle = '#2a1a0a'; ctx.fillRect(cx - 6, by - 18, 12, 18);
+      flagAt(x + 6, by - 54); flagAt(x + W - 14, by - 54); flagAt(cx - 1, by - 132);
+      break;
+    }
+    case 'mill': {
+      ctx.fillStyle = '#c8a878'; ctx.fillRect(x + 8, by - 34, W - 16, 32); ctx.fillStyle = '#a8885a'; ctx.fillRect(x + 8, by - 34, 4, 32);
+      ctx.fillStyle = '#b85a3a'; ctx.beginPath(); ctx.moveTo(x + 4, by - 34); ctx.lineTo(cx, by - 50); ctx.lineTo(x + W - 4, by - 34); ctx.fill();
+      ctx.fillStyle = '#5a3a1a'; ctx.fillRect(cx - 4, by - 14, 8, 12);
+      if (b.built >= 1) { ctx.save(); ctx.translate(cx, by - 38); ctx.rotate(t * 1.2); ctx.fillStyle = '#e8dcc0'; for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.fillRect(1, -2, 20, 4); ctx.fillStyle = '#7a5530'; ctx.fillRect(1, -.5, 20, 1); ctx.fillStyle = '#e8dcc0'; } ctx.restore(); }
+      flagAt(x + W - 6, by - 50); break;
+    }
+    case 'lumber': ctx.drawImage(IMG.decor, 199, 73, 51, 25, x - 2, by - 22, 52, 25); ctx.drawImage(IMG.bench, 0, 0, 64, 64, x + 14, by - 44, 40, 40); flagAt(x + 2, by - 40); break;
+    case 'mine': { ctx.fillStyle = '#8a6a44'; ctx.fillRect(x + 4, by - 26, W - 8, 24); ctx.fillStyle = '#6a4a24'; for (let i = 0; i < 5; i++) ctx.fillRect(x + 4, by - 24 + i * 5, W - 8, 1); ctx.fillStyle = '#7a7480'; ctx.beginPath(); ctx.moveTo(x, by - 26); ctx.lineTo(cx, by - 40); ctx.lineTo(x + W, by - 26); ctx.fill(); ctx.fillStyle = '#3a2a1a'; ctx.fillRect(cx - 5, by - 14, 10, 12); ctx.fillStyle = '#5a5a60'; ctx.fillRect(x + W - 16, by - 8, 14, 6); ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + W - 14, by - 11, 4, 3); ctx.fillStyle = '#b0a8c0'; ctx.fillRect(x + W - 9, by - 11, 4, 3); flagAt(x + 2, by - 42); break; }
+    case 'farm': {
+      const k = b.built < 1 ? 0 : Math.max(0, b.food / (B.farm.food + (G.tech[team].collar ? 100 : 0)));
+      ctx.fillStyle = '#9a6a3a'; ctx.fillRect(x + 1, y + 1, W - 2, W - 2); ctx.fillStyle = '#7a4a24'; for (let i = 0; i < W; i += 6) ctx.fillRect(x + 1, y + 2 + i, W - 2, 2);
+      if (b.built >= 1) { const stage = Math.min(7, Math.floor(k * 8)); for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) ctx.drawImage(IMG.wheat, stage * 32, 0, 32, 32, x + xx * TS, y + yy * TS - 6, TS, TS); }
+      ctx.strokeStyle = '#6a4a24'; ctx.strokeRect(x + .5, y + .5, W - 1, W - 1); break;
+    }
+    case 'barracks': ctx.drawImage(IMG.tent, 0, 0, 96, 128, cx - 42, by - 108, 84, 112); ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x + W - 14, by - 22, 2, 20); ctx.fillStyle = '#ccc'; ctx.fillRect(x + W - 18, by - 20, 10, 1); ctx.fillRect(x + W - 18, by - 14, 10, 1); flagAt(x + 4, by - 40); flagAt(cx, by - 112); break;
+    case 'range': { ctx.drawImage(IMG.smallTent, 0, 0, 64, 64, x - 2, by - 66, 64, 64); for (const tx of [x + W - 26, x + W - 12]) { ctx.fillStyle = '#5a3a1a'; ctx.fillRect(tx + 4, by - 16, 2, 14); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(tx + 5, by - 20, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#e03030'; ctx.beginPath(); ctx.arc(tx + 5, by - 20, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(tx + 5, by - 20, 2, 0, 7); ctx.fill(); } flagAt(x + W - 8, by - 60); break; }
+    case 'smith': { const f = (t * 8 | 0) % 6; ctx.drawImage(IMG.furnace, f * 64, 0, 64, 64, x - 4, by - 66, 56, 56); ctx.fillStyle = '#3a3a42'; ctx.fillRect(x + W - 22, by - 14, 16, 6); ctx.fillRect(x + W - 18, by - 8, 8, 6); ctx.fillStyle = '#6a6a72'; ctx.fillRect(x + W - 22, by - 15, 16, 2); flagAt(x + W - 6, by - 46); break; }
+    case 'market': ctx.drawImage(IMG.stall, 0, 0, 48, 50, x + 4, by - 64, 60, 62); ctx.drawImage(IMG.crate, 0, 0, IMG.crate.width, IMG.crate.height, x + W - 18, by - 18, 16, 16); ctx.drawImage(IMG.barrel, 0, 0, IMG.barrel.width, IMG.barrel.height, x + 1, by - 16, 12, 14); flagAt(x + W - 6, by - 56); break;
+    case 'tower': {
+      ctx.fillStyle = '#8a8296'; ctx.fillRect(x + 8, by - 70, W - 16, 68); ctx.fillStyle = '#6a6276'; for (let i = 0; i < 68; i += 6) ctx.fillRect(x + 8, by - 70 + i, W - 16, 1); for (let i = 0; i < 68; i += 12) { ctx.fillRect(x + 18, by - 70 + i, 1, 6); ctx.fillRect(x + 26, by - 64 + i, 1, 6); }
+      ctx.fillStyle = '#9a92a6'; ctx.fillRect(x + 4, by - 76, W - 8, 8); ctx.fillStyle = '#6a6276'; for (let i = 0; i < 5; i++) ctx.fillRect(x + 4 + i * 8, by - 82, 5, 6);
+      ctx.fillStyle = '#1a1420'; ctx.fillRect(cx - 2, by - 52, 4, 8); ctx.fillRect(cx - 4, by - 14, 8, 12); flagAt(cx - 1, by - 96); break;
+    }
+    case 'castle': {
+      ctx.fillStyle = '#8a8296'; ctx.fillRect(x + 4, by - 60, W - 8, 58);
+      ctx.fillStyle = '#6a6276'; for (let i = 0; i < 58; i += 6) ctx.fillRect(x + 4, by - 60 + i, W - 8, 1);
+      for (const tx of [x, x + W - 26]) { ctx.fillStyle = '#9a92a6'; ctx.fillRect(tx, by - 88, 26, 86); ctx.fillStyle = '#6a6276'; for (let i = 0; i < 86; i += 6) ctx.fillRect(tx, by - 88 + i, 26, 1); for (let i = 0; i < 4; i++) ctx.fillRect(tx + i * 7, by - 94, 5, 6); ctx.fillStyle = '#1a1420'; ctx.fillRect(tx + 11, by - 70, 4, 10); }
+      ctx.fillStyle = '#9a92a6'; ctx.fillRect(cx - 22, by - 104, 44, 50); ctx.fillStyle = '#6a6276'; for (let i = 0; i < 6; i++) ctx.fillRect(cx - 22 + i * 8, by - 110, 5, 6); for (let i = 0; i < 50; i += 6) ctx.fillRect(cx - 22, by - 104 + i, 44, 1);
+      ctx.fillStyle = '#2a1a0a'; ctx.beginPath(); ctx.moveTo(cx - 12, by - 2); ctx.lineTo(cx - 12, by - 22); ctx.arc(cx, by - 22, 12, Math.PI, 0); ctx.lineTo(cx + 12, by - 2); ctx.fill();
+      ctx.fillStyle = tc; ctx.fillRect(cx - 14, by - 90, 8, 18); ctx.fillRect(cx + 6, by - 90, 8, 18);
+      flagAt(x + 12, by - 108); flagAt(x + W - 14, by - 108); flagAt(cx - 1, by - 126); break;
+    }
+    case 'palisade': { ctx.fillStyle = '#8a5a2b'; for (let i = 0; i < 4; i++) { ctx.fillRect(x + i * 6, by - 22, 5, 20); ctx.fillStyle = '#a8743c'; ctx.fillRect(x + i * 6 + 1, by - 24, 3, 3); ctx.fillStyle = '#8a5a2b'; } ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x, by - 14, TS, 2); break; }
+    case 'wall': { ctx.fillStyle = '#9a92a6'; ctx.fillRect(x, by - 28, TS, 26); ctx.fillStyle = '#6a6276'; for (let i = 0; i < 26; i += 6) ctx.fillRect(x, by - 28 + i, TS, 1); ctx.fillRect(x + 11, by - 22, 1, 6); ctx.fillStyle = '#aaa2b6'; ctx.fillRect(x, by - 32, TS, 4); break; }
+  }
+  if (b.built < 1) { ctx.globalAlpha = 1; ctx.strokeStyle = '#a8743c'; ctx.lineWidth = 1.5; for (let i = 0; i <= b.sz; i++) { ctx.beginPath(); ctx.moveTo(x + i * TS, by); ctx.lineTo(x + i * TS, by - 10 - b.sz * 8); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(x, by - 10 - b.sz * 4); ctx.lineTo(x + W, by - 10 - b.sz * 4); ctx.stroke(); }
+  ctx.restore();
+  if (b.hp < b.max && b.built >= 1 || b.built < 1) { const w = Math.min(60, W), k = b.built < 1 ? b.built : b.hp / b.max; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(cx - w / 2, by - Math.min(130, W * 1.6 + 30) - 2, w, 4); ctx.fillStyle = b.built < 1 ? '#ffd77a' : team === P ? '#6fe07a' : '#ff5a4a'; ctx.fillRect(cx - w / 2, by - Math.min(130, W * 1.6 + 30) - 2, w * Math.max(0, k), 4); }
+  if (b.built >= 1 && b.hp < b.max * .5) { if (Math.random() < .08) parts.push({ x: cx + rnd(-W / 3, W / 3), y: by - W * .8, vx: rnd(-5, 5), vy: -25, t: 0, life: 1.5, col: 'rgba(60,60,60,.5)', size: 4 }); }
+}
+function drawGhost(t) {
+  if (!place || place.type[0] === '_') return;
+  const d = B[place.type]; const [wx, wy] = touch ? (lastTouchWorld || [cam.x, cam.y]) : toWorld(mouse.x, mouse.y);
+  const tx = Math.round(wx / TS - d.sz / 2), ty = Math.round(wy / TS - d.sz / 2);
+  const ok = canBuildAt(P, place.type, tx, ty);
+  ctx.globalAlpha = .55; drawBld({ type: place.type, team: P, tx, ty, sz: d.sz, built: 1, hp: 1, max: 1, id: 0, anim: t, food: B.farm.food }, t); ctx.globalAlpha = 1;
+  ctx.fillStyle = ok ? 'rgba(80,255,120,.25)' : 'rgba(255,60,60,.35)'; ctx.fillRect(tx * TS, ty * TS, d.sz * TS, d.sz * TS);
+}
+let lastTouchWorld = null;
+function render(t, dt) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#0d120e'; ctx.fillRect(0, 0, VW, VH);
+  if (!G) return;
+  ctx.setTransform(cam.z * DPR, 0, 0, cam.z * DPR, (VW / 2 - cam.x * cam.z) * DPR, (VH / 2 - cam.y * cam.z) * DPR);
+  ctx.imageSmoothingEnabled = false;
+  const [vx0, vy0] = toWorld(0, 0), [vx1, vy1] = toWorld(VW, VH);
+  ctx.drawImage(terrCanvas, 0, 0);
+  // water shimmer
+  ctx.fillStyle = 'rgba(255,255,255,.25)';
+  for (let y = Math.max(0, vy0 / TS | 0); y < Math.min(MH, vy1 / TS + 1); y++) for (let x = Math.max(0, vx0 / TS | 0); x < Math.min(MW, vx1 / TS + 1); x++) if (terr[y * MW + x] === 1 && hash(x, y) < .25) ctx.fillRect(x * TS + 4 + Math.sin(t * 1.5 + x) * 3, y * TS + 10 + hash(y, x) * 8, 5, 1);
+  for (const s of stumps) { ctx.fillStyle = '#6a4424'; ctx.fillRect(s.x - 3, s.y - 2, 6, 4); ctx.fillStyle = '#c8a070'; ctx.fillRect(s.x - 2, s.y - 3, 4, 2); }
+  for (const r of rubble) { r.t += dt; ctx.fillStyle = 'rgba(80,70,60,' + Math.max(0, .7 - r.t / 60) + ')'; ctx.fillRect(r.x - r.sz * 10, r.y - r.sz * 8, r.sz * 20, r.sz * 16); }
+  for (const c of corpses) { c.t += dt; if (c.t > 25) continue; ctx.globalAlpha = Math.max(0, 1 - c.t / 25); ctx.fillStyle = c.team <= 1 ? TEAM[c.team].col : '#7a6aa0'; ctx.fillRect(c.x - 7, c.y - 3, 14, 4); ctx.fillStyle = '#e0c8a0'; ctx.fillRect(c.x + (c.face > 0 ? 5 : -9), c.y - 4, 4, 4); ctx.fillStyle = 'rgba(120,20,20,.6)'; ctx.fillRect(c.x - 4, c.y + 1, 8, 2); ctx.globalAlpha = 1; }
+  // farms under everything
+  for (const e of ents) if (!e.dead && e.type === 'farm' && (e.team === P || seenB.has(e.id))) drawBld(e, t);
+  // y-sorted world
+  const L = [];
+  for (const e of ents) {
+    if (e.dead || e.type === 'farm') continue;
+    if (e.x < vx0 - 80 || e.x > vx1 + 80 || e.y < vy0 - 40 || e.y > vy1 + 160) continue;
+    if (e.kind === 'unit' && e.team !== P && !isVis(e)) continue;
+    if (e.kind === 'bld' && e.team !== P && !seenB.has(e.id)) continue;
+    if (e.kind === 'res' && !explored[e.ty * MW + e.tx]) continue;
+    L.push(e);
+  }
+  L.sort((a, b) => (a.kind === 'bld' ? (a.ty + a.sz) * TS : a.kind === 'res' ? (a.ty + 1) * TS - 2 : a.y) - (b.kind === 'bld' ? (b.ty + b.sz) * TS : b.kind === 'res' ? (b.ty + 1) * TS - 2 : b.y));
+  for (const e of L) { if (e.kind === 'unit') drawUnit(e, t); else if (e.kind === 'res') drawRes(e, t); else drawBld(e, t); }
+  // projectiles
+  for (const p of projs) { const k = p.t / p.T, x = p.sx + (p.tx - p.sx) * k, y = p.sy + (p.ty - p.sy) * k - Math.sin(k * Math.PI) * Math.min(30, p.T * 40); const a = Math.atan2(p.ty - p.sy - Math.cos(k * Math.PI) * 40 * p.T, p.tx - p.sx); ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.drawImage(IMG.arrow, 0, 0, 30, 5, -9, -1.5, 18, 3); ctx.restore(); }
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.size || 2, p.size || 2); } ctx.globalAlpha = 1;
+  if (flag) { flag.t -= dt; if (flag.t <= 0) flag = null; else { ctx.strokeStyle = flag.col || '#7bff8a'; ctx.lineWidth = 1.5; const r = 4 + (1 - flag.t) * 6; ctx.beginPath(); ctx.ellipse(flag.x, flag.y, r, r * .5, 0, 0, 7); ctx.stroke(); } }
+  if (touch && place && place.type[0] !== '_') { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.font = 'bold 13px Trebuchet MS'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(VW / 2 - 150, TOP + 44, 300, 22); ctx.fillStyle = '#ffd77a'; ctx.fillText(lastTouchWorld ? 'Tap the same spot again to build' : 'Tap where to build', VW / 2, TOP + 59); ctx.setTransform(cam.z * DPR, 0, 0, cam.z * DPR, (VW / 2 - cam.x * cam.z) * DPR, (VH / 2 - cam.y * cam.z) * DPR); }
+  for (const s of sel) if (s.kind === 'bld' && s.rally && s.team === P) { ctx.fillStyle = '#4a3020'; ctx.fillRect(s.rally.x, s.rally.y - 12, 1, 12); ctx.fillStyle = TEAM[P].col; ctx.fillRect(s.rally.x + 1, s.rally.y - 12, 6, 4); }
+  drawGhost(t);
+  // fog
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(fogC, 0, 0, MW, MH, -TS * .5, -TS * .5, WPX + TS, WPX + TS); ctx.imageSmoothingEnabled = false;
+  // box select
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const bx = mouse.drag && mouse.down ? [mouse.sx, mouse.sy, mouse.x, mouse.y] : boxDrag;
+  if (bx) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(Math.min(bx[0], bx[2]) + .5, Math.min(bx[1], bx[3]) + .5, Math.abs(bx[2] - bx[0]), Math.abs(bx[3] - bx[1])); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(Math.min(bx[0], bx[2]), Math.min(bx[1], bx[3]), Math.abs(bx[2] - bx[0]), Math.abs(bx[3] - bx[1])); }
+}
+function drawMini() {
+  const m = $('mini'), g = m.getContext('2d'), s = m.width / MW;
+  if (!drawMini.base) { const c = document.createElement('canvas'); c.width = MW; c.height = MH; drawMini.base = c; }
+  const bc = drawMini.base.getContext('2d'), id = bc.createImageData(MW, MH);
+  for (let i = 0; i < MW * MH; i++) { let c = terr[i] === 1 ? [43, 127, 224] : terr[i] === 2 ? [217, 138, 94] : [111, 216, 160]; const e = blk[i] && byId.get(blk[i]); if (e && e.kind === 'res') c = e.type === 'tree' ? [40, 120, 60] : e.type === 'gold' ? [255, 210, 63] : e.type === 'stone' ? [170, 160, 190] : [224, 48, 74]; if (!explored[i]) c = [0, 0, 0]; else if (!vis[i]) c = c.map(v => v * .6); id.data.set([c[0], c[1], c[2], 255], i * 4); }
+  bc.putImageData(id, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(drawMini.base, 0, 0, m.width, m.height);
+  for (const e of ents) { if (e.dead || e.kind === 'res') continue; if (e.team === WILD) continue; if (e.kind === 'unit' && e.team !== P && !isVis(e)) continue; if (e.kind === 'bld' && e.team !== P && !seenB.has(e.id)) continue; g.fillStyle = TEAM[e.team].col; if (e.kind === 'bld') g.fillRect(e.tx * s, e.ty * s, e.sz * s, e.sz * s); else g.fillRect(e.x / TS * s - 1, e.y / TS * s - 1, 2.5, 2.5); }
+  if (G.ping && G.ping.t > 0) { G.ping.t -= .2; g.strokeStyle = '#ff3030'; g.lineWidth = 2; g.beginPath(); g.arc(G.ping.x / TS * s, G.ping.y / TS * s, 6 + (3 - G.ping.t) * 4, 0, 7); g.stroke(); }
+  const [x0, y0] = toWorld(0, TOP), [x1, y1] = toWorld(VW, VH - BOT); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(x0 / TS * s, y0 / TS * s, (x1 - x0) / TS * s, (y1 - y0) / TS * s);
+}
+
+/* ---------- main loop ---------- */
+function update(dt) {
+  G.t += dt; if (G.alertT > 0) G.alertT -= dt; if (warT > 0) warT -= dt;
+  for (const e of ents) { if (e.dead) continue; if (e.kind === 'unit') { updateUnit(e, dt); if (e.atkAnim > 0) e.atkAnim -= dt; if (e.st === 'attack' && e.team === P && isVis(e)) warT = 10; } else if (e.kind === 'bld') updateBld(e, dt); else if (e.shake > 0) e.shake -= dt; }
+  separate(dt);
+  for (let i = projs.length - 1; i >= 0; i--) { const p = projs[i]; const tg = byId.get(p.tid); if (tg) { p.tx = tg.x; p.ty = tg.y - 8; } p.t += dt; if (p.t >= p.T) { if (tg && !tg.dead) hurt(tg, p.dmg, p.from); projs.splice(i, 1); } }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > p.life) parts.splice(i, 1); }
+  if ((update.fogT = (update.fogT || 0) - dt) <= 0) { update.fogT = .25; updateFog(); }
+  if ((update.aiT = (update.aiT || 0) - dt) <= 0) { update.aiT = 1; aiTick(); updateChests(); checkEnd(); }
+  ents = ents.filter(e => !e.dead);
+  if (corpses.length > 120) corpses.splice(0, 40);
+  sel = sel.filter(e => !e.dead);
+  // edge scroll + keys
+  const sp = 600 / cam.z * dt;
+  if (keys.arrowleft) cam.x -= sp; if (keys.arrowright) cam.x += sp; if (keys.arrowup) cam.y -= sp; if (keys.arrowdown) cam.y += sp;
+  if (!touch && document.hasFocus() && mouse.x !== 0) { const m = 6; if (mouse.x < m) cam.x -= sp; if (mouse.x > VW - m) cam.x += sp; if (mouse.y < m && mouse.y > 0) cam.y -= sp; if (mouse.y > VH - m) cam.y += sp; }
+  clampCam();
+}
+function checkEnd() {
+  if (G.over) return;
+  const alive = t => ents.some(e => !e.dead && e.team === t && (e.kind === 'unit' || (e.kind === 'bld' && !B[e.type].wall && e.type !== 'farm')));
+  const core = t => ents.some(e => !e.dead && e.team === t && e.kind === 'bld' && !B[e.type].wall && e.type !== 'farm');
+  if (!alive(AI) || G.ai.resigned) endGame(true, G.ai.resigned ? 'The Red Kingdom resigned!' : 'The Red Kingdom has fallen!');
+  else if (!alive(P) || (!core(P) && !ents.some(e => !e.dead && e.team === P && e.type === 'villager'))) endGame(false, 'Your kingdom has fallen.');
+  // AI resigns when it has no buildings left that matter and only a few units
+  if (!core(AI) && ents.filter(e => !e.dead && e.team === AI && e.kind === 'unit').length < 4) G.ai.resigned = true;
+}
+function resize() {
+  VW = innerWidth; VH = innerHeight; DPR = Math.min(2, devicePixelRatio || 1); cv.width = VW * DPR | 0; cv.height = VH * DPR | 0;
+  BOT = $('bot').offsetHeight || 150; TOP = $('top').offsetHeight || 34; if (G) clampCam();
+}
+addEventListener('resize', resize);
+let last = performance.now(), tAll = 0, hudT = 0, miniT = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt;
+  if (G && !G.over && !paused) update(dt);
+  if (G) { render(tAll, dt); musicTick(dt); if ((hudT -= dt) <= 0) { hudT = .2; hud(); } if ((miniT -= dt) <= 0) { miniT = .3; drawMini(); } }
+  else titleBg(tAll);
+}
+// title backdrop: a simple scrolling field
+function titleBg(t) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#2a4a30'; ctx.fillRect(0, 0, VW, VH); if (!SPRT.tree) return; ctx.imageSmoothingEnabled = false; const s = 3; for (let i = 0; i < 30; i++) { const x = (hash(i, 1) * VW * 1.4 - t * 12 * (1 + hash(i, 2))) % (VW + 200); ctx.globalAlpha = .5; ctx.drawImage(SPRT.tree[i % 4], 0, 0, 53, 74, (x + VW + 200) % (VW + 200) - 100, hash(i, 3) * VH, 53 * s * .6, 74 * s * .6); } ctx.globalAlpha = 1; }
+loadAll(() => {
+  prepSprites(); resize(); requestAnimationFrame(frame);
+  if (/[?&]autostart=1/.test(location.search)) { newGame(); }
+});
+window.__rr2 = { findSpot, get G() { return G; }, get ents() { return ents; }, U, B, TECH, newGame, update, aiTick, cmdTarget, cmdMove, startBuild, queueTrain, addUnit, addBld, get sel() { return sel; }, set sel(v) { sel = v; }, cam, P, AI, get explored() { return explored; }, get vis() { return vis; }, updateFog, centerOn, setDiff(d) { diff = d; } };
+</script>
+</body></html>

@@ -99,7 +99,7 @@ const lvlOf=p=>levelInfo(totalXp(p)).level;
 const ACH=(p,id,k)=>{const s=st(p,id);return !!(s&&s.achievements&&s.achievements[k])};
 const GF='gun-fu.html',SF='stick-fury.html',SP='shadow-protocol.html',LS='last-stand.html',BK='breakout-45.html',STICKG=[GF,SF,SP];
 const NEWG=['neon-survivors.html','grid-guardians.html','bubble-pop.html','sky-hop.html','neon-sudoku.html'];
-const RR='rail-rush.html',DG='dead-ground.html',KC='kitty-climb.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html';
+const RLM='realm-rise.html',RR='rail-rush.html',DG='dead-ground.html',KC='kitty-climb.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html';
 
 /* ---------- new trophies ---------- */
 const N=(id,icon,name,desc,tier,cat,test,prog,hidden)=>({id,icon,name,desc,tier,cat,test,prog,hidden:!!hidden,fresh:true});
@@ -174,6 +174,19 @@ const NEW_DEFS=[
   N('bk_ghost','👻','NEVER CAUGHT','Make the home run without ever being caught.','gold','BREAKOUT \'45',(a,p)=>ACH(p,BK,'clean'),null),
   N('bk_win','⛵','HOME RUN','Escape Stalag Waldheim and reach Sweden.','platinum','BREAKOUT \'45',(a,p)=>ACH(p,BK,'escaped'),null),
   // kitty climb
+  N('rl_play','🏰','FOUNDER','Play Realm Rise.','bronze','REALM RISE',(a,p)=>playedN(p,RLM)>=1,null),
+  N('rl_army','⚔️','CALL TO ARMS','Train a soldier in Realm Rise.','bronze','REALM RISE',(a,p)=>ACH(p,RLM,'rr_army'),null),
+  N('rl_kill','🗡️','FIRST BATTLE','Defeat an enemy unit in Realm Rise.','bronze','REALM RISE',(a,p)=>ACH(p,RLM,'rr_kill'),null),
+  N('rl_feudal','📜','FEUDAL LORD','Reach the Feudal Age in Realm Rise.','bronze','REALM RISE',(a,p)=>ACH(p,RLM,'rr_feudal'),null),
+  N('rl_treasure','💰','TREASURE HUNTER','Loot a kobold treasure in Realm Rise.','silver','REALM RISE',(a,p)=>ACH(p,RLM,'rr_treasure'),null),
+  N('rl_eco','🌾','THRIVING ECONOMY','Gather 2,000 resources in one Realm Rise game.','silver','REALM RISE',(a,p)=>ACH(p,RLM,'rr_eco'),null),
+  N('rl_castleage','👑','CASTLE AGE','Reach the Castle Age in Realm Rise.','silver','REALM RISE',(a,p)=>ACH(p,RLM,'rr_castleage'),null),
+  N('rl_castle','🏯','STRONGHOLD','Build a castle in Realm Rise.','silver','REALM RISE',(a,p)=>ACH(p,RLM,'rr_castle'),null),
+  N('rl_win','🏆','CONQUEROR','Defeat the Red Kingdom in Realm Rise.','gold','REALM RISE',(a,p)=>ACH(p,RLM,'rr_win'),null),
+  N('rl_kill50','💀','WARLORD','Defeat 50 enemies in one Realm Rise game.','gold','REALM RISE',(a,p)=>ACH(p,RLM,'rr_kill50'),null),
+  N('rl_win_n','🛡️','KINGSLAYER','Win Realm Rise on Normal or Hard.','gold','REALM RISE',(a,p)=>ACH(p,RLM,'rr_win_n'),null),
+  N('rl_fast','⏱️','BLITZKRIEG','Win Realm Rise in under 25 minutes.','platinum','REALM RISE',(a,p)=>ACH(p,RLM,'rr_fast'),null),
+  N('rl_win_h','🔥','EMPEROR','Win Realm Rise on Hard.','platinum','REALM RISE',(a,p)=>ACH(p,RLM,'rr_win_h'),null),
   N('rr_play','🚇','ALL ABOARD','Play Rail Rush.','bronze','RAIL RUSH',(a,p)=>playedN(p,RR)>=1,null),
   N('rr_1k','🏃','YARD DASHER','Run 1,000 m in one Rail Rush run.','bronze','RAIL RUSH',(a,p)=>ACH(p,RR,'m1000'),null),
   N('rr_coins','🪙','COIN COLLECTOR','Grab 100 coins in one Rail Rush run.','bronze','RAIL RUSH',(a,p)=>ACH(p,RR,'coin100'),null),
