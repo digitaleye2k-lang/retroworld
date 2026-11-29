@@ -46,14 +46,18 @@
     'px-felspell': [100, 100, 91, 10, 'png', ''],
     'px-magicspell': [100, 100, 75, 10, 'png', '']
   };
+  /* retired sheets -> replacement [name, size scale]. boom-huge's middle frames are a solid square block. */
+  var ALIAS = { 'boom-huge': ['pixel-blast', 0.62] };
   var img = {}, list = [], last = 0, MAX = 160;
   function load(n) {
+    if (ALIAS[n]) n = ALIAS[n][0];
     if (img[n] || !META[n]) return img[n];
     var im = new Image(); im.decoding = 'async'; var m = META[n]; im.src = base + n + '.' + (m[4] || 'png'); img[n] = im; return im;
   }
   function ready(n) { var i = load(n); return !!(i && i.complete && i.naturalWidth); }
   function spawn(n, x, y, o) {
-    o = o || {}; var m = META[n]; if (!m) return null; load(n);
+    o = o || {}; if (ALIAS[n]) { var a = ALIAS[n]; n = a[0]; if (o.size) { o = Object.assign({}, o, { size: o.size * a[1] }); } }
+    var m = META[n]; if (!m) return null; load(n);
     if (list.length >= MAX) list.shift();
     var e = { n: n, x: x, y: y, t: -(o.delay || 0), fps: o.fps || 18, size: o.size || m[0], rot: o.rot || 0,
       alpha: o.alpha == null ? 1 : o.alpha, below: !!o.below, flip: !!o.flip, vx: o.vx || 0, vy: o.vy || 0, blend: o.blend || META[n][5] || '' };
