@@ -80,6 +80,19 @@ footer a{color:inherit}
 #lb .prev{left:8px;right:auto}#lb .next{right:8px}
 @media(max-width:780px){.app{padding:18px}.app-top{grid-template-columns:84px 1fr;gap:14px}.app-icon{width:84px;height:84px;border-radius:19px}.grid{grid-template-columns:1fr}.actions .btn{flex:1 1 100%;justify-content:center}}
 @media(max-width:520px){header nav{margin-left:0;gap:12px}header nav a{font-size:12px}}
+.ad-panel{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:22px;border:2px solid var(--mag);background:linear-gradient(135deg,#20123c,#0a0a18);padding:16px}
+.ad-thumb{position:relative;width:150px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:3px solid #2a2950;cursor:pointer;padding:0;background:#000}
+.ad-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ad-thumb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;text-shadow:0 3px 10px #000;background:rgba(0,0,0,.25)}
+.ad-panel h3{margin:0 0 6px;color:var(--mag);font-size:16px;letter-spacing:1px}
+.ad-panel p{margin:0 0 12px;color:#c3c6e0;font-size:13.5px;line-height:1.6}
+.btn.ad{border-color:var(--mag);color:var(--mag);background:#1a0818;box-shadow:4px 4px 0 #4a1040;cursor:pointer}
+.btn.ad:hover{background:var(--mag);color:#1a0010}
+#adbox{position:fixed;inset:0;z-index:210;background:rgba(2,2,8,.94);display:none;align-items:center;justify-content:center;padding:16px}
+#adbox.on{display:flex}
+#adbox video{max-height:90vh;max-width:92vw;width:auto;height:auto;aspect-ratio:9/16;border-radius:16px;border:3px solid #2a2950;background:#000}
+#adbox button{position:absolute;top:14px;right:16px;font:900 26px monospace;background:none;border:0;color:#fff;cursor:pointer}
+@media(max-width:520px){.ad-panel{grid-template-columns:1fr;justify-items:center;text-align:center}}
 </style></head><body>
 <header><div class="shell"><a class="logo" href="index.html">RETRO WORLD</a><nav><a href="index.html#games">GAMES</a><a href="index.html#epic">EPIC &amp; 3D</a><a href="apps.html" aria-current="page">APPS</a><a href="news.html">NEWS &amp; UPDATES</a><a href="index.html#about">ABOUT</a></nav></div></header>
 <main class="shell">
@@ -103,10 +116,14 @@ footer a{color:inherit}
  <div class="actions">
   <a class="btn" href="https://github.com/digitaleye2k-lang/first_rep_public_release/releases/latest/download/FirstRep.apk" rel="noopener"><span class="ico">⬇</span><span>DOWNLOAD FOR ANDROID<small>FirstRep.apk · latest version</small></span></a>
   <a class="btn web" href="https://digitaleye2k-lang.github.io/first_rep_public_release/" target="_blank" rel="noopener"><span class="ico">📱</span><span>OPEN ON IPHONE / ANY PHONE<small>Web app · add to home screen</small></span></a>
+  <button class="btn ad" type="button" data-ad><span class="ico">▶</span><span>WATCH THE AD<small>41 seconds</small></span></button>
   <a class="btn src" href="https://github.com/digitaleye2k-lang/first_rep_public_release" target="_blank" rel="noopener"><span class="ico">↗</span><span>VIEW ON GITHUB<small>Release page &amp; notes</small></span></a>
  </div>
  <p class="fine">Free with occasional ads (Unity Ads) after you finish a workout. Your workouts stay on your phone. <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a></p>
 
+
+ <div class="ad-panel"><button class="ad-thumb" type="button" data-ad aria-label="Play the First Rep ad"><img src="assets/apps/first-rep/ad-poster.jpg" alt="" loading="lazy"><span>▶</span></button>
+  <div><h3>▶ WATCH THE FIRST REP AD</h3><p>See First Rep in the gym: a real workout, step by step, with the app guiding every move.</p><button class="btn ad" type="button" data-ad><span class="ico">▶</span><span>PLAY THE AD<small>41 seconds · sound on</small></span></button></div></div>
  <div class="shots-wrap"><div class="shots" id="shots">
   <figure class="shot"><img src="assets/apps/first-rep/today.jpg" alt="First Rep Today screen: Upper Body A workout with a start button and progress" loading="lazy" width="540" height="1169"><figcaption>TODAY'S WORKOUT</figcaption></figure>
   <figure class="shot"><img src="assets/apps/first-rep/workout.jpg" alt="First Rep exercise card: chest press with sets, weight, reps and done buttons" loading="lazy" width="540" height="1169"><figcaption>LOG SETS &amp; REPS</figcaption></figure>
@@ -164,6 +181,7 @@ footer a{color:inherit}
 <div class="soon"><b>MORE APPS COMING SOON</b><br>Got an idea for a useful app? Tell us on the <a href="news.html" style="color:var(--cyan)">news page</a>.</div>
 </main>
 <footer>RETRO WORLD © DIGITAL EYE • <a href="index.html">HOME</a> • <a href="apps.html">APPS</a> • <a href="privacy.html">PRIVACY POLICY</a> • <a href="advertising.html">ADVERTISING POLICY</a></footer>
+<div id="adbox" role="dialog" aria-label="First Rep ad"><video src="assets/apps/first-rep/first-rep-ad.mp4" poster="assets/apps/first-rep/ad-poster.jpg" controls playsinline preload="none" width="720" height="1280"></video><button aria-label="Close">✕</button></div>
 <div id="lb" role="dialog" aria-label="Screenshot viewer"><button class="nav prev" aria-label="Previous">‹</button><img alt=""><button class="nav next" aria-label="Next">›</button><button class="x" aria-label="Close">✕</button></div>
 <script>
 try{var t=localStorage.getItem('retroWorldTheme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
@@ -173,5 +191,8 @@ imgs.forEach(function(e,n){e.addEventListener('click',function(){show(n)})});
 lb.querySelector('.x').onclick=function(){lb.classList.remove('on')};lb.querySelector('.prev').onclick=function(e){e.stopPropagation();show(i-1)};lb.querySelector('.next').onclick=function(e){e.stopPropagation();show(i+1)};
 lb.addEventListener('click',function(e){if(e.target===lb)lb.classList.remove('on')});
 addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});})();
+(function(){var b=document.getElementById('adbox'),v=b.querySelector('video');function close(){b.classList.remove('on');v.pause()}
+[].forEach.call(document.querySelectorAll('[data-ad]'),function(e){e.addEventListener('click',function(){b.classList.add('on');try{v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(x){}})});
+b.querySelector('button').onclick=close;b.addEventListener('click',function(e){if(e.target===b)close()});addEventListener('keydown',function(e){if(e.key==='Escape'&&b.classList.contains('on'))close()});})();
 </script>
 </body></html>
