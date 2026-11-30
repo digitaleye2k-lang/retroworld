@@ -93,6 +93,19 @@ footer a{color:inherit}
 #adbox video{max-height:90vh;max-width:92vw;width:auto;height:auto;aspect-ratio:9/16;border-radius:16px;border:3px solid #2a2950;background:#000}
 #adbox button{position:absolute;top:14px;right:16px;font:900 26px monospace;background:none;border:0;color:#fff;cursor:pointer}
 @media(max-width:520px){.ad-panel{grid-template-columns:1fr;justify-items:center;text-align:center}}
+#guide,#first-rep{scroll-margin-top:84px}
+.guide{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:start;margin-top:22px;border:2px solid var(--yellow);background:linear-gradient(135deg,#221b06,#0a0a18);padding:18px}
+.guide-cover{display:block;border:3px solid #2a2950;box-shadow:5px 5px 0 #05050b;transition:transform .12s}
+.guide-cover:hover{transform:translate(-2px,-2px)}
+.guide-cover img{width:100%;height:auto;display:block}
+.guide h3{margin:0 0 6px;color:var(--yellow);font-size:17px;letter-spacing:1px}
+.guide p{margin:0 0 12px;color:#c3c6e0;font-size:13.5px;line-height:1.6}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:0 0 14px;padding:0;list-style:none;counter-reset:ch}
+.toc li{color:#c9cbe6;font-size:12.5px;line-height:1.5;counter-increment:ch}
+.toc li::before{content:counter(ch);display:inline-block;width:22px;color:var(--red);font-weight:900}
+.btn.guidebtn{border-color:var(--yellow);color:var(--yellow);background:#1a1606;box-shadow:4px 4px 0 #4a3a08}
+.btn.guidebtn:hover{background:var(--yellow);color:#1a1400}
+@media(max-width:700px){.guide{grid-template-columns:1fr}.guide-cover{max-width:200px;margin:0 auto}.toc{grid-template-columns:1fr}}
 </style></head><body>
 <header><div class="shell"><a class="logo" href="index.html">RETRO WORLD</a><nav><a href="index.html#games">GAMES</a><a href="index.html#epic">EPIC &amp; 3D</a><a href="apps.html" aria-current="page">APPS</a><a href="news.html">NEWS &amp; UPDATES</a><a href="index.html#about">ABOUT</a></nav></div></header>
 <main class="shell">
@@ -117,6 +130,7 @@ footer a{color:inherit}
   <a class="btn" href="https://github.com/digitaleye2k-lang/first_rep_public_release/releases/latest/download/FirstRep.apk" rel="noopener"><span class="ico">⬇</span><span>DOWNLOAD FOR ANDROID<small>FirstRep.apk · latest version</small></span></a>
   <a class="btn web" href="https://digitaleye2k-lang.github.io/first_rep_public_release/" target="_blank" rel="noopener"><span class="ico">📱</span><span>OPEN ON IPHONE / ANY PHONE<small>Web app · add to home screen</small></span></a>
   <button class="btn ad" type="button" data-ad><span class="ico">▶</span><span>WATCH THE AD<small>41 seconds</small></span></button>
+  <a class="btn guidebtn" href="#guide"><span class="ico">📘</span><span>READ THE GUIDE<small>Complete guide · PDF</small></span></a>
   <a class="btn src" href="https://github.com/digitaleye2k-lang/first_rep_public_release" target="_blank" rel="noopener"><span class="ico">↗</span><span>VIEW ON GITHUB<small>Release page &amp; notes</small></span></a>
  </div>
  <p class="fine">Free with occasional ads (Unity Ads) after you finish a workout. Your workouts stay on your phone. <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a></p>
@@ -124,6 +138,11 @@ footer a{color:inherit}
 
  <div class="ad-panel"><button class="ad-thumb" type="button" data-ad aria-label="Play the First Rep ad"><img src="assets/apps/first-rep/ad-poster.jpg" alt="" loading="lazy"><span>▶</span></button>
   <div><h3>▶ WATCH THE FIRST REP AD</h3><p>See First Rep in the gym: a real workout, step by step, with the app guiding every move.</p><button class="btn ad" type="button" data-ad><span class="ico">▶</span><span>PLAY THE AD<small>41 seconds · sound on</small></span></button></div></div>
+
+ <div class="guide" id="guide"><a class="guide-cover" href="assets/apps/first-rep/First-Rep-Guide.pdf" target="_blank" rel="noopener" aria-label="Open the First Rep complete guide (PDF)"><img src="assets/apps/first-rep/guide-cover.jpg" alt="First Rep: The Complete Guide cover" width="496" height="702" loading="lazy"></a>
+  <div><h3>📘 THE COMPLETE GUIDE</h3><p>Everything First Rep can do, in plain English: 17 illustrated pages from installing the app to your first workout, food, stats, backups and staying safe. New to the gym? Read chapters 1–3 before your first visit, then chapter 5 at the gym.</p>
+  <ol class="toc"><li>Welcome and quick start</li><li>Install the app</li><li>Build your plan</li><li>Find your way around</li><li>Do a workout</li><li>Your week</li><li>Popular moves</li><li>Food</li><li>Stats and your coach</li><li>Save and settings</li><li>Stay safe</li><li>Questions and fixes</li></ol>
+  <div class="actions" style="margin:0"><a class="btn guidebtn" href="assets/apps/first-rep/First-Rep-Guide.pdf" target="_blank" rel="noopener"><span class="ico">📖</span><span>READ THE GUIDE<small>Opens the PDF · 17 pages</small></span></a><a class="btn src" href="assets/apps/first-rep/First-Rep-Guide.pdf" download="First-Rep-Guide.pdf"><span class="ico">⬇</span><span>DOWNLOAD PDF<small>3.3 MB · version 3.6</small></span></a></div></div></div>
  <div class="shots-wrap"><div class="shots" id="shots">
   <figure class="shot"><img src="assets/apps/first-rep/today.jpg" alt="First Rep Today screen: Upper Body A workout with a start button and progress" loading="lazy" width="540" height="1169"><figcaption>TODAY'S WORKOUT</figcaption></figure>
   <figure class="shot"><img src="assets/apps/first-rep/workout.jpg" alt="First Rep exercise card: chest press with sets, weight, reps and done buttons" loading="lazy" width="540" height="1169"><figcaption>LOG SETS &amp; REPS</figcaption></figure>
