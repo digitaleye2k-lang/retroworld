@@ -2,13 +2,13 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apps &amp; Software | Retro World — Digital Eye</title>
-<meta name="description" content="Useful apps and software from Digital Eye. Download First Rep, a free beginner gym coach for Android and iPhone, with weekly plans, exercise guides, timers and progress tracking.">
+<meta name="description" content="Useful apps and software from Digital Eye. Download First Rep 3.7, a free beginner gym coach for Android and iPhone: weekly plans, exercise guides, your own workouts, Gym Games, timers and progress tracking.">
 <link rel="canonical" href="https://retroworld.eu.cc/apps.html">
 <meta name="theme-color" content="#090713"><link rel="icon" href="favicon.ico">
 <meta property="og:title" content="Apps & Software | Retro World">
 <meta property="og:description" content="Free useful apps from Digital Eye — starting with First Rep, a simple gym coach for beginners.">
 <meta property="og:image" content="https://retroworld.eu.cc/assets/apps/first-rep/today.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"First Rep","operatingSystem":"Android, iOS (web app)","applicationCategory":"HealthApplication","softwareVersion":"3.6.1","description":"A free, simple gym coach for beginners: weekly plans, step-by-step exercise guides with stick-figure animations, set timers, food tips and progress tracking.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"downloadUrl":"https://github.com/digitaleye2k-lang/first_rep_public_release/releases/latest/download/FirstRep.apk","image":"https://retroworld.eu.cc/assets/apps/first-rep/icon-192.png","author":{"@type":"Organization","name":"DIGITALE EYE Softwares"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"First Rep","operatingSystem":"Android, iOS (web app)","applicationCategory":"HealthApplication","softwareVersion":"3.7","description":"A free, simple gym coach for beginners: weekly plans, step-by-step exercise guides with stick-figure animations, set timers with custom sounds, your own workouts, Gym Games, food tips and progress tracking.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"downloadUrl":"https://github.com/digitaleye2k-lang/first_rep_public_release/releases/latest/download/FirstRep.apk","image":"https://retroworld.eu.cc/assets/apps/first-rep/icon-192.png","author":{"@type":"Organization","name":"DIGITALE EYE Softwares"}}</script>
 <style>
 :root{--ink:#f8f8ff;--cyan:#00ffff;--mag:#ff2bd6;--yellow:#ffe85c;--green:#67ff67;--red:#ff4b64;--muted:#9aa0c9;--theme-glow:#24164f;--theme-deep:#090713}
 html[data-theme="matrix"]{--cyan:#59ff59;--mag:#a7ff35;--yellow:#e5ff75;--green:#00ff88;--red:#ff6b6b;--theme-glow:#123516;--theme-deep:#031006}
@@ -55,7 +55,7 @@ h1{margin:8px 0 10px;color:var(--cyan);font-size:clamp(32px,5vw,54px);letter-spa
 .shots-wrap{position:relative;margin:24px -8px 4px}
 .shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 8px 16px;scrollbar-width:thin}
 .shot{flex:none;width:clamp(170px,22vw,230px);scroll-snap-align:start;margin:0;cursor:zoom-in}
-.shot img{width:100%;height:auto;aspect-ratio:540/1169;object-fit:cover;display:block;border-radius:18px;border:3px solid #23224a;box-shadow:0 10px 24px rgba(0,0,0,.45);background:#f3efe8}
+.shot img{width:100%;height:auto;aspect-ratio:540/1168;object-fit:cover;display:block;border-radius:18px;border:3px solid #23224a;box-shadow:0 10px 24px rgba(0,0,0,.45);background:#f3efe8}
 .shot figcaption{font-size:11px;color:var(--muted);text-align:center;margin-top:7px;letter-spacing:1px}
 .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:22px}
 .box{border:1px solid #34365c;background:#090a18;padding:18px}
@@ -102,10 +102,20 @@ footer a{color:inherit}
 .guide p{margin:0 0 12px;color:#c3c6e0;font-size:13.5px;line-height:1.6}
 .toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:0 0 14px;padding:0;list-style:none;counter-reset:ch}
 .toc li{color:#c9cbe6;font-size:12.5px;line-height:1.5;counter-increment:ch}
+.toc em{font-style:normal;color:var(--green);font-size:10px;font-weight:700;letter-spacing:1px;margin-left:4px}
 .toc li::before{content:counter(ch);display:inline-block;width:22px;color:var(--red);font-weight:900}
 .btn.guidebtn{border-color:var(--yellow);color:var(--yellow);background:#1a1606;box-shadow:4px 4px 0 #4a3a08}
 .btn.guidebtn:hover{background:var(--yellow);color:#1a1400}
 @media(max-width:700px){.guide{grid-template-columns:1fr}.guide-cover{max-width:200px;margin:0 auto}.toc{grid-template-columns:1fr}}
+.chip.new37{border-color:var(--mag);color:var(--mag)}
+.whatsnew{margin-top:20px;border:2px solid var(--green);background:linear-gradient(135deg,#0a1f10,#0a0a18);padding:16px}
+.whatsnew h3{margin:0 0 12px;color:var(--green);font-size:16px;letter-spacing:1px}
+.wn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wn-grid div{background:#0b1512;border:1px solid #1f3a2a;padding:10px 12px;color:#bfc6d8;font-size:12.5px;line-height:1.5}
+.wn-grid i{font-style:normal;font-size:20px;display:block;margin-bottom:4px}
+.wn-grid b{display:block;color:#fff;font-size:13.5px;margin-bottom:2px}
+@media(max-width:900px){.wn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.wn-grid{grid-template-columns:1fr}}
 </style></head><body>
 <header><div class="shell"><a class="logo" href="index.html">RETRO WORLD</a><nav><a href="index.html#games">GAMES</a><a href="index.html#epic">EPIC &amp; 3D</a><a href="apps.html" aria-current="page">APPS</a><a href="news.html">NEWS &amp; UPDATES</a><a href="index.html#about">ABOUT</a></nav></div></header>
 <main class="shell">
@@ -121,36 +131,44 @@ footer a{color:inherit}
   <img class="app-icon" src="assets/apps/first-rep/icon-192.png" alt="First Rep app icon" width="132" height="132">
   <div>
    <h2>First Rep</h2>
-   <div class="by">by DIGITALE EYE Softwares · version 3.6.1</div>
+   <div class="by">by DIGITALE EYE Softwares · version 3.7 · updated 3 December 2026</div>
    <p class="tagline">All-in-one gym coach for beginners. It tells you what to do, how to do it and in what order.</p>
-   <div class="chips"><span class="chip free">FREE</span><span class="chip">ANDROID APK · 8.1 MB</span><span class="chip">IPHONE &amp; ANY PHONE (WEB APP)</span><span class="chip">WORKS OFFLINE</span><span class="chip">NO ACCOUNT</span></div>
+   <div class="chips"><span class="chip free">FREE</span><span class="chip">ANDROID APK · 8.1 MB</span><span class="chip">IPHONE &amp; ANY PHONE (WEB APP)</span><span class="chip">WORKS OFFLINE</span><span class="chip new37">NEW: VERSION 3.7</span><span class="chip">NO ACCOUNT</span></div>
   </div>
  </div>
  <div class="actions">
   <a class="btn" href="https://github.com/digitaleye2k-lang/first_rep_public_release/releases/latest/download/FirstRep.apk" rel="noopener"><span class="ico">⬇</span><span>DOWNLOAD FOR ANDROID<small>FirstRep.apk · latest version</small></span></a>
   <a class="btn web" href="https://digitaleye2k-lang.github.io/first_rep_public_release/" target="_blank" rel="noopener"><span class="ico">📱</span><span>OPEN ON IPHONE / ANY PHONE<small>Web app · add to home screen</small></span></a>
   <button class="btn ad" type="button" data-ad><span class="ico">▶</span><span>WATCH THE AD<small>41 seconds</small></span></button>
-  <a class="btn guidebtn" href="#guide"><span class="ico">📘</span><span>READ THE GUIDE<small>Complete guide · PDF</small></span></a>
+  <a class="btn guidebtn" href="#guide"><span class="ico">📘</span><span>READ THE GUIDE<small>Updated for 3.7 · PDF</small></span></a>
   <a class="btn src" href="https://github.com/digitaleye2k-lang/first_rep_public_release" target="_blank" rel="noopener"><span class="ico">↗</span><span>VIEW ON GITHUB<small>Release page &amp; notes</small></span></a>
  </div>
- <p class="fine">Free with occasional ads (Unity Ads) after you finish a workout. Your workouts stay on your phone. <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a></p>
+ <p class="fine">Free. The Android app shows an occasional ad (Unity Ads) after every 3rd finished workout or when you win a Gym Game, never mid-set. The iPhone / web version has no ads. Your workouts stay on your phone. <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a> · <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/changelog.html" target="_blank" rel="noopener" style="color:inherit">Full update history</a></p>
+ <div class="whatsnew"><h3>✨ NEW IN 3.7</h3><div class="wn-grid"><div><i>🔔</i><b>Timer sounds</b>Calm, Normal, Alert, Vibrate only or your own sound file, plus volume.</div><div><i>🏋️</i><b>Your own workouts</b>Build a leg day, chest day, arms day and more, with "Make it better" tips.</div><div><i>↻</i><b>Swap workouts</b>Put any workout on any day, just once or every week, even rest days.</div><div><i>🔑</i><b>Gym door code</b>Your entry PIN in big numbers, one tap away on Today. Never in backups.</div><div><i>🎵</i><b>Music controls</b>Play, pause and skip Spotify, YouTube Music or YouTube without leaving the workout (Android).</div><div><i>🎲</i><b>Gym Games (beta)</b>Dice Duel, Spin the Wheel, Deck of Cards, Gym Bingo and Boss Battle.</div></div></div>
 
 
  <div class="ad-panel"><button class="ad-thumb" type="button" data-ad aria-label="Play the First Rep ad"><img src="assets/apps/first-rep/ad-poster.jpg" alt="" loading="lazy"><span>▶</span></button>
   <div><h3>▶ WATCH THE FIRST REP AD</h3><p>See First Rep in the gym: a real workout, step by step, with the app guiding every move.</p><button class="btn ad" type="button" data-ad><span class="ico">▶</span><span>PLAY THE AD<small>41 seconds · sound on</small></span></button></div></div>
 
  <div class="guide" id="guide"><a class="guide-cover" href="assets/apps/first-rep/First-Rep-Guide.pdf" target="_blank" rel="noopener" aria-label="Open the First Rep complete guide (PDF)"><img src="assets/apps/first-rep/guide-cover.jpg" alt="First Rep: The Complete Guide cover" width="496" height="702" loading="lazy"></a>
-  <div><h3>📘 THE COMPLETE GUIDE</h3><p>Everything First Rep can do, in plain English: 17 illustrated pages from installing the app to your first workout, food, stats, backups and staying safe. New to the gym? Read chapters 1–3 before your first visit, then chapter 5 at the gym.</p>
-  <ol class="toc"><li>Welcome and quick start</li><li>Install the app</li><li>Build your plan</li><li>Find your way around</li><li>Do a workout</li><li>Your week</li><li>Popular moves</li><li>Food</li><li>Stats and your coach</li><li>Save and settings</li><li>Stay safe</li><li>Questions and fixes</li></ol>
-  <div class="actions" style="margin:0"><a class="btn guidebtn" href="assets/apps/first-rep/First-Rep-Guide.pdf" target="_blank" rel="noopener"><span class="ico">📖</span><span>READ THE GUIDE<small>Opens the PDF · 17 pages</small></span></a><a class="btn src" href="assets/apps/first-rep/First-Rep-Guide.pdf" download="First-Rep-Guide.pdf"><span class="ico">⬇</span><span>DOWNLOAD PDF<small>3.3 MB · version 3.6</small></span></a></div></div></div>
+  <div><h3>📘 THE COMPLETE GUIDE</h3><p>Updated for version 3.7: 24 illustrated pages covering everything First Rep can do, from installing the app and your first workout to building your own workouts, Gym Games, food, stats, timer sounds, your door code and staying safe. New to the gym? Read chapters 1–3 before your first visit, then chapter 5 at the gym.</p>
+  <ol class="toc"><li>Welcome and quick start</li><li>Install the app</li><li>Build your plan</li><li>Find your way around</li><li>Do a workout</li><li>Your week</li><li>Popular moves</li><li>Your own workouts <em>new</em></li><li>Gym Games (beta) <em>new</em></li><li>Food</li><li>Stats and your coach</li><li>Save and settings</li><li>Stay safe</li><li>Questions and fixes</li></ol>
+  <div class="actions" style="margin:0"><a class="btn guidebtn" href="assets/apps/first-rep/First-Rep-Guide.pdf" target="_blank" rel="noopener"><span class="ico">📖</span><span>READ THE GUIDE<small>Opens the PDF · 24 pages</small></span></a><a class="btn src" href="assets/apps/first-rep/First-Rep-Guide.pdf" download="First-Rep-Guide.pdf"><span class="ico">⬇</span><span>DOWNLOAD PDF<small>4.2 MB · version 3.7</small></span></a></div></div></div>
  <div class="shots-wrap"><div class="shots" id="shots">
-  <figure class="shot"><img src="assets/apps/first-rep/today.jpg" alt="First Rep Today screen: Upper Body A workout with a start button and progress" loading="lazy" width="540" height="1169"><figcaption>TODAY'S WORKOUT</figcaption></figure>
-  <figure class="shot"><img src="assets/apps/first-rep/workout.jpg" alt="First Rep exercise card: chest press with sets, weight, reps and done buttons" loading="lazy" width="540" height="1169"><figcaption>LOG SETS &amp; REPS</figcaption></figure>
-  <figure class="shot"><img src="assets/apps/first-rep/week.jpg" alt="First Rep week plan showing gym days and rest days" loading="lazy" width="540" height="1169"><figcaption>YOUR WEEKLY PLAN</figcaption></figure>
-  <figure class="shot"><img src="assets/apps/first-rep/moves.jpg" alt="First Rep popular moves with a science check for each" loading="lazy" width="540" height="1169"><figcaption>POPULAR MOVES</figcaption></figure>
-  <figure class="shot"><img src="assets/apps/first-rep/food.jpg" alt="First Rep food guide with a daily food check list" loading="lazy" width="540" height="1169"><figcaption>SIMPLE FOOD GUIDE</figcaption></figure>
-  <figure class="shot"><img src="assets/apps/first-rep/stats.jpg" alt="First Rep progress screen with active minutes, coach review and weight log" loading="lazy" width="540" height="1169"><figcaption>PROGRESS &amp; COACH</figcaption></figure>
-  <figure class="shot"><img src="assets/apps/first-rep/basics.jpg" alt="First Rep gym basics explaining what the science says" loading="lazy" width="540" height="1169"><figcaption>GYM BASICS</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/today.jpg" alt="First Rep: Today screen with the door code button and today's full-body workout" loading="lazy" width="540" height="1168"><figcaption>TODAY'S WORKOUT</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/door-code.jpg" alt="First Rep: Gym door code shown in big numbers at the entrance" loading="lazy" width="540" height="1168"><figcaption>GYM DOOR CODE · NEW</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/workout.jpg" alt="First Rep: Exercise card with sets, weight, reps and a step-by-step guide" loading="lazy" width="540" height="1168"><figcaption>LOG SETS &amp; REPS</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/swap.jpg" alt="First Rep: Swap workout sheet: just this Friday or every Friday" loading="lazy" width="540" height="1168"><figcaption>SWAP WORKOUTS · NEW</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/builder.jpg" alt="First Rep: Workout builder making a leg day with sets and reps" loading="lazy" width="540" height="1168"><figcaption>YOUR OWN WORKOUTS · NEW</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/make-better.jpg" alt="First Rep: Make it better tips suggesting core, hamstring and lunge moves" loading="lazy" width="540" height="1168"><figcaption>MAKE IT BETTER · NEW</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/games.jpg" alt="First Rep: Gym Games list: Dice Duel, Spin the Wheel, Deck of Cards, Gym Bingo, Boss Battle" loading="lazy" width="540" height="1168"><figcaption>GYM GAMES · NEW</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/dice-duel.jpg" alt="First Rep: Dice Duel rolled two sixes: 18 reps of hip thrust" loading="lazy" width="540" height="1168"><figcaption>DICE DUEL · NEW</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/boss-battle.jpg" alt="First Rep: Boss Battle: every push-up rep damages the boss" loading="lazy" width="540" height="1168"><figcaption>BOSS BATTLE · NEW</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/timer-sounds.jpg" alt="First Rep: Timer sounds: Calm, Normal, Alert, Vibrate only or your own sound" loading="lazy" width="540" height="1168"><figcaption>TIMER SOUNDS · NEW</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/week.jpg" alt="First Rep: Weekly plan with gym days and rest days" loading="lazy" width="540" height="1168"><figcaption>YOUR WEEKLY PLAN</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/moves.jpg" alt="First Rep: Popular moves with the best order for a gym day" loading="lazy" width="540" height="1168"><figcaption>POPULAR MOVES</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/food.jpg" alt="First Rep: Food guide with a daily food check list" loading="lazy" width="540" height="1168"><figcaption>SIMPLE FOOD GUIDE</figcaption></figure>
+  <figure class="shot"><img src="assets/apps/first-rep/stats.jpg" alt="First Rep: Progress screen with active minutes, coach review and weight log" loading="lazy" width="540" height="1168"><figcaption>PROGRESS &amp; COACH</figcaption></figure>
  </div></div>
 
  <div class="grid">
@@ -160,8 +178,11 @@ footer a{color:inherit}
     <ul>
      <li><b>Weekly plans</b> for losing weight, building muscle, getting stronger, staying in shape or boosting stamina, built around 2 to 5 gym days.</li>
      <li><b>Step-by-step guides</b> and stick-figure animations for every exercise, plus "my gym doesn't have this" swaps.</li>
+     <li><b>Your own workouts</b>: build a leg day, chest day or anything else from templates, with "Make it better" tips, then swap it into any day.</li>
+     <li><b>Gym Games (beta)</b>: Dice Duel, Spin the Wheel, Deck of Cards, Gym Bingo and Boss Battle, for the gym or at home with no kit.</li>
      <li><b>Popular moves</b> from well-known fitness creators, each with a science check.</li>
-     <li><b>Set timers and logging</b>: weight, reps and sets, with a running workout progress bar.</li>
+     <li><b>Set timers and logging</b>: weight, reps and sets, with your choice of timer sound and volume.</li>
+     <li><b>Handy extras</b>: your gym door code one tap away, and music controls for Spotify, YouTube Music and YouTube (Android).</li>
      <li><b>Stats</b>: active minutes, gym sessions, weight tracking and a coach review of your week.</li>
      <li><b>Simple food guide</b>: a daily checklist, no counting or weighing.</li>
      <li><b>5 colour themes</b> (First Rep, Classic, Ocean, Sunset, Forest) with light and dark mode.</li>
@@ -169,7 +190,7 @@ footer a{color:inherit}
    </div>
    <div class="box">
     <h3>PRIVACY</h3>
-    <p>No accounts and no servers of its own: your workouts, body weight and notes are stored only on your phone. The free version shows occasional ads from Unity Ads, which collects some device data to show them; in the UK and EU you are asked first and can change your choice in the app. <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html" target="_blank" rel="noopener">Read the full privacy policy</a>.</p>
+    <p>No accounts and no servers of its own: your workouts, body weight, notes, custom workouts and timer sound stay only on your phone. Your gym door code is never included in backups. The free Android version shows occasional ads from Unity Ads, which collects some device data to show them; in the UK and EU you are asked first and can change your choice in the app. <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html" target="_blank" rel="noopener">Read the full privacy policy</a>.</p>
    </div>
   </div>
   <div class="stack">
@@ -179,6 +200,7 @@ footer a{color:inherit}
      <li>Tap <b>Download for Android</b> above.</li>
      <li>Open <b>FirstRep.apk</b> from your downloads.</li>
      <li>If your phone asks, allow <b>Install unknown apps</b> for your browser, then tap <b>Install</b>.</li>
+     <li>Updating? Install the new APK over the old one: all your workouts are kept.</li>
     </ol>
    </div>
    <div class="box">
@@ -190,8 +212,8 @@ footer a{color:inherit}
     </ol>
    </div>
    <div class="box new">
-    <h3>NEW IN 3.6.1</h3>
-    <p>The bottom menu no longer hides behind Android's navigation buttons.</p>
+    <h3>UPDATE HISTORY</h3>
+    <p><b>3.7</b> (3 Dec): timer sounds, your own workouts, swap workouts, gym door code, music controls, Gym Games (beta), new guide.<br><b>3.6.2</b>: guide linked inside the app.<br><b>3.6.1</b>: bottom menu fixed on newer Android phones.<br><b>3.6</b>: five colour themes, light and dark mode.<br><a href="https://digitaleye2k-lang.github.io/first_rep_public_release/changelog.html" target="_blank" rel="noopener">See every update →</a></p>
    </div>
   </div>
  </div>
