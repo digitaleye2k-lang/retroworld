@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private static final Pattern RANGE = Pattern.compile("bytes=(\\d*)-(\\d*)");
 
     private WebView web;
+    private Ads ads;
     private long lastBack = 0;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -66,7 +67,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
-        s.setUserAgentString(s.getUserAgentString() + " ShadowProtocolApp/1.0.0");
+        s.setUserAgentString(s.getUserAgentString() + " ShadowProtocolApp/" + BuildConfig.VERSION_NAME);
         web.addJavascriptInterface(new Bridge(), "SPNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -88,6 +89,8 @@ public class MainActivity extends Activity {
         setContentView(web);
         immersive();
         if (b != null) web.restoreState(b); else web.loadUrl(HOME);
+        ads = new Ads(this, web, getSharedPreferences("sp_app", MODE_PRIVATE));
+        ads.start();
     }
 
     /** Serves a file from the APK's assets, with Range support so the intro video can seek. */
@@ -165,7 +168,13 @@ public class MainActivity extends Activity {
 
     /** Small bridge the game can use: window.SPNative.vibrate(ms). */
     private class Bridge {
-        @JavascriptInterface public String getVersion() { return "1.0.0"; }
+        @JavascriptInterface public String getVersion() { return BuildConfig.VERSION_NAME; }
+        // ---- ads (see Ads.java and the game's js/ads.js) ----
+        @JavascriptInterface public boolean adsEnabled() { return ads != null && ads.enabled(); }
+        @JavascriptInterface public boolean rewardedReady() { return ads != null && ads.rewardedReady(); }
+        @JavascriptInterface public boolean maybeInterstitial() { return ads != null && ads.maybeInterstitial(); }
+        @JavascriptInterface public boolean showRewarded() { return ads != null && ads.showRewarded(); }
+        @JavascriptInterface public void adPrivacy() { if (ads != null) ads.askConsent(false); }
         @JavascriptInterface public void vibrate(int ms) {
             try {
                 Vibrator vb = (Vibrator) getSystemService(VIBRATOR_SERVICE);

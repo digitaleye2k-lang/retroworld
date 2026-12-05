@@ -140,7 +140,7 @@ const UI = {
   },
   settings(back) {
     const s = Save.data.settings; this.back = back || this.back; const tg = (k, l) => `<button data-a="toggle:${k}">${l} <small>${s[k] ? 'ON' : 'OFF'}</small></button>`;
-    this.show(`<h2>SETTINGS</h2><div class="menu"><button data-a="diff">DIFFICULTY <small>${DIFF().name} — ${s.diff === 'hard' ? 'enemies hit harder and react faster' : s.diff === 'normal' ? 'balanced; slow health recovery' : 'enemies deal less than half damage, aim worse, react slower; health recovers out of combat'}</small></button><label>MASTER VOLUME <input type="range" min="0" max="100" value="${Math.round(s.vol * 100)}" id="vol"></label>${tg('music', 'MUSIC')}${tg('shake', 'SCREEN SHAKE')}${tg('fx', 'CHROMATIC SLOW-MO FX')}${tg('fps', 'FPS COUNTER')}<button data-a="fs">FULLSCREEN <small>${document.fullscreenElement ? 'ON' : 'OFF'}</small></button><button data-a="reset" class="danger">RESET ALL PROGRESS</button></div><button class="back" data-a="${this.back === 'pause' ? 'pausemenu' : 'main'}">BACK</button>`);
+    this.show(`<h2>SETTINGS</h2><div class="menu"><button data-a="diff">DIFFICULTY <small>${DIFF().name} — ${s.diff === 'hard' ? 'enemies hit harder and react faster' : s.diff === 'normal' ? 'balanced; slow health recovery' : 'enemies deal less than half damage, aim worse, react slower; health recovers out of combat'}</small></button><label>MASTER VOLUME <input type="range" min="0" max="100" value="${Math.round(s.vol * 100)}" id="vol"></label>${tg('music', 'MUSIC')}${tg('shake', 'SCREEN SHAKE')}${tg('fx', 'CHROMATIC SLOW-MO FX')}${tg('fps', 'FPS COUNTER')}<button data-a="fs">FULLSCREEN <small>${document.fullscreenElement ? 'ON' : 'OFF'}</small></button><button data-a="reset" class="danger">RESET ALL PROGRESS</button>${SPAds.on ? '<button data-a="adprivacy">AD PRIVACY <small>CHOOSE PERSONALISED OR NON-PERSONALISED ADS</small></button>' : ''}</div><button class="back" data-a="${this.back === 'pause' ? 'pausemenu' : 'main'}">BACK</button>`);
     document.getElementById('vol').oninput = e => { s.vol = e.target.value / 100; Snd.setVol(s.vol); Save.write(); };
   },
   pause() { this.show(`<h2>PAUSED</h2><div class="menu"><button data-a="resume">RESUME</button><button data-a="restart">RESTART MISSION</button><button data-a="settings:pause">SETTINGS</button><button data-a="fs">FULLSCREEN</button><button data-a="quit">QUIT TO MENU</button></div><div class="keys">${this.keys()}</div>`, 'dim'); },
@@ -150,10 +150,19 @@ const UI = {
     this.show(`<h2>${MISSIONS[G.mi].zombie ? 'OUTBREAK SURVIVED' : 'MISSION COMPLETE'}</h2><p class="sub">${MISSIONS[G.mi].name}</p><div class="res"><div class="stats">
       ${row('TOTAL KILLS', s.kills)}${row('ACCURACY', Math.round(r.acc * 100) + '%')}${row('HEADSHOTS', s.heads)}${row('HIGHEST COMBO', Style.best)}${row('PERFECT DODGES', s.dodges)}${row('ENVIRONMENTAL KILLS', s.env)}${s.burned ? row('ROASTED', s.burned) : ''}${row('DAMAGE RECEIVED', Math.round(s.dmg))}${row('TIME TAKEN', Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'))}${row('STYLE SCORE', Style.score.toLocaleString() + (r.newBest ? ' ★' : ''))}${row('CREDITS EARNED', '+' + r.credits)}</div>
       <div class="rank r${r.rank}"><small>OVERALL RANK</small>${RANKS[r.rank]}</div></div>${r.newW.length ? `<p class="unl">NEW WEAPON UNLOCKED: ${r.newW.map(id => WEAPONS[id].name).join(', ')} — equip it in WEAPON LOADOUT</p>` : ''}
-      <div class="menu row">${MISSIONS[G.mi].zombie ? (G.mi + 1 < MISSIONS.length ? `<button data-a="play:${G.mi + 1}">NEXT OUTBREAK</button>` : '<button data-a="zending">EPILOGUE</button>') : G.mi + 1 < CAMPAIGN ? `<button data-a="play:${G.mi + 1}">NEXT MISSION</button>` : '<button data-a="ending">EPILOGUE</button>'}<button data-a="restart">REPLAY</button><button data-a="quit">MENU</button></div>`, 'dim');
+      <div class="menu row">${MISSIONS[G.mi].zombie ? (G.mi + 1 < MISSIONS.length ? `<button data-a="play:${G.mi + 1}">NEXT OUTBREAK</button>` : '<button data-a="zending">EPILOGUE</button>') : G.mi + 1 < CAMPAIGN ? `<button data-a="play:${G.mi + 1}">NEXT MISSION</button>` : '<button data-a="ending">EPILOGUE</button>'}<button data-a="restart">REPLAY</button><button data-a="quit">MENU</button></div>${r.credits > 0 && SPAds.rewardedReady() ? `<div class="menu row"><button data-a="dbl:${r.credits}" class="adbtn">▶ WATCH AN AD: DOUBLE CREDITS <small>+${r.credits} CREDITS</small></button></div>` : ''}`, 'dim');
   },
   act(a) {
     const [cmd, arg] = a.split(':'), d = Save.data; Snd.init(); Snd.play('uiOk');
+    // Android app: an ad may play between missions, only when leaving the results / defeat screen
+    if (this.adPass) this.adPass = false;
+    else if (SPAds.on && (G.state === 'results' || G.state === 'dead') && /^(play|restart|quit|ending|zending)$/.test(cmd)) { SPAds.gate(() => { this.adPass = true; this.act(a); }); return; }
+    if (cmd === 'adprivacy') { SPAds.privacy(); return; }
+    if (cmd === 'dbl') {
+      const b = document.querySelector('[data-a^="dbl"]'); if (b) b.disabled = true;
+      SPAds.reward(ok => { if (ok) { d.credits += +arg; Save.write(); } if (b) b.innerHTML = ok ? 'CREDITS DOUBLED ✓ <small>+' + arg + ' ADDED</small>' : 'AD NOT FINISHED <small>NO REWARD</small>'; });
+      return;
+    }
     if (cmd === 'play') Story.show(briefing(+arg), () => startMission(+arg)); // comic briefing panel, then the mission
     else if (cmd === 'story') Story.show(PROLOGUE, () => this.main());
     else if (cmd === 'intro') Intro.start(() => { G.state = 'menu'; this.main(); }, false);
