@@ -11,14 +11,15 @@ const HINTS = ['WASD to move — the mouse aims independently — LEFT CLICK to 
   'E near an enemy: takedown. Slide into them first to knock them down', 'V: jump over desks and crates. SPACE next to a wall mid-air or mid-slide: wall kick', 'Shoot barrels, glass, lights and fuse boxes. F flips desks into cover and opens doors', 'R reloads — tap R again in the green zone for a PERFECT RELOAD. RIGHT CLICK: slow-motion dive, shoot while you fly. Hold C to steady your aim'];
 
 function newStats() { return { kills: 0, shots: 0, hits: 0, heads: 0, dmg: 0, time: 0, dodges: 0, glass: 0, lights: 0, flips: 0, explosions: 0, env: 0, moves: 0, bt: 0, takedowns: 0, deadeye: 0 }; }
-function clearScene() { Enemies.length = 0; Bullets.length = 0; FX.parts.length = 0; FX.flashes.length = 0; FX.texts.length = 0; G.glows = []; G.timers = []; G.time = 0; G.ws = 1; G.bt = false; G.flash = 0; G.hitstop = 0; G.pdT = 0; G.shock = null; }
+function clearScene() { Enemies.length = 0; Bullets.length = 0; FX.parts.length = 0; FX.flashes.length = 0; FX.texts.length = 0; G.glows = []; G.timers = []; G.time = 0; G.ws = 1; G.bt = false; G.flash = 0; G.hitstop = 0; G.pdT = 0; G.shock = null; Zombies.clear(); }
 function startMission(i) {
   RWB.send('start');
   const m = MISSIONS[i]; G.mi = i; G.state = 'load'; clearScene(); G.stats = newStats();
   Save.data.loadout = Save.data.loadout.filter(id => WEAPONS[id] && WEAPONS[id].unlock < Save.data.unlocked); if (!Save.data.loadout.length) Save.data.loadout = ['pistol'];
-  buildLevel(m); resetPlayer(World.start.x, World.start.y);
+  buildLevel(m); resetPlayer(World.start.x, World.start.y); Snd.init(); Zombies.start(m);
   for (const s of World.spawnPlan) spawnEnemy(s.type, s.x, s.y, { patrol: s.patrol, face: s.face });
   G.total = Enemies.length; for (const w of m.waves || []) for (const k in w) G.total += w[k];
+  if (m.zombie) G.total = m.horde.par || m.horde.n;
   Style.reset(); Cam.x = P.x; Cam.y = P.y; Cam.zoom = 1.25; Cam.trauma = 0;
   G.phase = 'fight'; G.wave = 0; G.waveT = 14; G.surviveT = m.survive || 0; G.introT = 3.4; G.deathT = 0; G.plight = lightAt(P.x, P.y);
   UI.hide(); G.state = 'play'; Input.clear(); Touch.reset(); Snd.init();
@@ -30,6 +31,7 @@ function spawnWave(def) {
   Style.note('REINFORCEMENTS', null, 2);
 }
 function updateObjective(dt) {
+  if (MISSIONS[G.mi].zombie) return Zombies.objective(dt);
   const m = MISSIONS[G.mi]; let alive = 0; for (const e of Enemies) if (e.alive) alive++;
   const waves = m.waves || [];
   if (G.phase === 'fight') {
@@ -49,14 +51,14 @@ function updateObjective(dt) {
   G.hint = m.tutorial && G.stats.time < HINTS.length * 8 ? (Input.touch ? TOUCH_HINTS : HINTS)[Math.floor(G.stats.time / 8) % HINTS.length] : '';
 }
 function finishMission() {
-  const s = G.stats, acc = s.shots ? s.hits / s.shots : 0, par = Math.max(G.total, s.kills) * 330;
+  const s = G.stats, acc = s.shots ? s.hits / s.shots : 0, par = Math.max(G.total, s.kills) * (MISSIONS[G.mi].zombie ? 210 : 330);
   const q = Style.score / par + acc * .35 - s.dmg / 350;
   const rank = q >= 2.2 ? 4 : q >= 1.6 ? 3 : q >= 1.1 ? 2 : q >= .65 ? 1 : 0, credits = Math.floor(Style.score / 40) + rank * 60;
   const d = Save.data, prev = d.best[G.mi]; const newBest = !prev || Style.score > prev.score;
   if (newBest) d.best[G.mi] = { score: Style.score, rank: Math.max(rank, prev ? prev.rank : 0) }; else if (rank > prev.rank) prev.rank = rank;
-  d.credits += credits; const before = d.unlocked; d.unlocked = Math.min(MISSIONS.length, Math.max(d.unlocked, G.mi + 2));
+  d.credits += credits; const before = d.unlocked; if (MISSIONS[G.mi].zombie) d.zUnlocked = Math.min(MISSIONS.length - CAMPAIGN, Math.max(d.zUnlocked || 1, G.mi - CAMPAIGN + 2)); else d.unlocked = Math.min(CAMPAIGN, Math.max(d.unlocked, G.mi + 2));
   const newW = WEAPON_ORDER.filter(id => WEAPONS[id].unlock >= before && WEAPONS[id].unlock < d.unlocked);
-  RWB.send('finish', { metric: 'score', value: Math.round(Style.score), higherBetter: true, result: 'win' }); RWB.ach('m1'); if (G.mi >= 4) RWB.ach('m5'); if (G.mi >= MISSIONS.length - 1) RWB.ach('m10'); if (rank >= 3) RWB.ach('rankS'); if (s.takedowns >= 5) RWB.ach('td5');
+  RWB.send('finish', { metric: 'score', value: Math.round(Style.score), higherBetter: true, result: 'win' }); if (!MISSIONS[G.mi].zombie) { RWB.ach('m1'); if (G.mi >= 4) RWB.ach('m5'); if (G.mi >= CAMPAIGN - 1) RWB.ach('m10'); } if (rank >= 3) RWB.ach('rankS'); if (s.takedowns >= 5) RWB.ach('td5');
   Save.write(); if (G.bt) endBT(); G.state = 'results'; Snd.play('rank'); Snd.setSlow(0);
   UI.results({ rank, credits, acc, newBest, newW });
 }
@@ -86,7 +88,7 @@ G.tick = function (rdt) {
   updatePlayer(rdt * ps, rdt);
   for (const e of Enemies) e.update(dt);
   for (let i = Enemies.length - 1; i >= 0; i--) if (Enemies[i].remove) Enemies.splice(i, 1);
-  updateBullets(dt); FX.update(dt, rdt); updateWorld(dt);
+  updateBullets(dt); Zombies.update(dt); FX.update(dt, rdt); updateWorld(dt);
   for (let i = G.timers.length - 1; i >= 0; i--) if (G.timers[i].t <= G.time) { const t = G.timers.splice(i, 1)[0]; t.fn(); }
   for (const g of G.glows) g.t -= rdt; G.glows = G.glows.filter(g => g.t > 0);
   if (G.shock) { G.shock.t += rdt; if (G.shock.t > .6) G.shock = null; }
@@ -111,16 +113,20 @@ const UI = {
   hide() { this.el.className = ''; this.el.innerHTML = ''; document.body.classList.add('playing'); },
   title: `<div class="logo"><span>SHADOW</span><b>PROTOCOL</b></div>`,
   main() {
-    const d = Save.data, next = Math.min(d.unlocked, MISSIONS.length) - 1;
+    const d = Save.data, next = Math.min(d.unlocked, CAMPAIGN) - 1;
     this.show(`${this.title}<div class="tag">CINEMATIC TOP-DOWN STICKMAN SHOOTER</div>
       <div class="menu"><button data-a="play:${next}">PLAY <small>${d.unlocked > 1 ? 'CONTINUE — ' : ''}MISSION ${next + 1}: ${MISSIONS[next].name}</small></button>
-      <button data-a="levels">LEVEL SELECT</button><button data-a="loadout">WEAPON LOADOUT</button><button data-a="upgrades">UPGRADES <small>${d.credits} CREDITS</small></button><button data-a="settings:main">SETTINGS</button><button data-a="fs">FULLSCREEN <small>${document.fullscreenElement ? 'ON' : 'OFF'} · F11 ALSO WORKS</small></button><button data-a="story">STORY <small>READ THE COMIC · <u data-a="intro">REPLAY INTRO VIDEO</u></small></button></div>
+      <button data-a="levels">LEVEL SELECT</button><button data-a="zombies" class="zbtn">ZOMBIE OUTBREAK <small>EXPANSION · 5 HORDE LEVELS · ${Math.min(d.zUnlocked || 1, MISSIONS.length - CAMPAIGN)}/${MISSIONS.length - CAMPAIGN} OPEN</small></button><button data-a="loadout">WEAPON LOADOUT</button><button data-a="upgrades">UPGRADES <small>${d.credits} CREDITS</small></button><button data-a="settings:main">SETTINGS</button><button data-a="fs">FULLSCREEN <small>${document.fullscreenElement ? 'ON' : 'OFF'} · F11 ALSO WORKS</small></button><button data-a="story">STORY <small>READ THE COMIC · <u data-a="intro">REPLAY INTRO VIDEO</u></small></button></div>
       <div class="keys">${this.keys()}</div>`, 'main');
   },
   keys() { return [['WASD', 'Move'], ['MOUSE', 'Aim'], ['LMB', 'Shoot'], ['RMB', 'Slow-mo dive'], ['SHIFT', 'Slide'], ['SPACE', 'Roll / wall kick'], ['C', 'Focus aim (hold)'], ['V', 'Jump'], ['Q', 'Bullet time'], ['E', 'Takedown'], ['R', 'Reload'], ['F', 'Interact'], ['X', 'Dead Eye'], ['1-3', 'Weapons'], ['ESC', 'Pause']].map(k => `<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join(''); },
   levels() {
     const d = Save.data;
-    this.show(`<h2>LEVEL SELECT</h2><div class="grid">${MISSIONS.map((m, i) => { const open = i < d.unlocked, b = d.best[i]; return `<button class="card ${open ? '' : 'locked'}" ${open ? `data-a="play:${i}"` : 'disabled'}><i>${String(i + 1).padStart(2, '0')}</i><b>${m.name}</b><small>${open ? m.sub : 'LOCKED'}</small>${b ? `<em class="r${b.rank}">${RANKS[b.rank]}</em><u>${b.score.toLocaleString()}</u>` : ''}</button>`; }).join('')}</div><button class="back" data-a="main">BACK</button>`);
+    this.show(`<h2>LEVEL SELECT</h2><div class="grid">${MISSIONS.slice(0, CAMPAIGN).map((m, i) => { const open = i < d.unlocked, b = d.best[i]; return `<button class="card ${open ? '' : 'locked'}" ${open ? `data-a="play:${i}"` : 'disabled'}><i>${String(i + 1).padStart(2, '0')}</i><b>${m.name}</b><small>${open ? m.sub : 'LOCKED'}</small>${b ? `<em class="r${b.rank}">${RANKS[b.rank]}</em><u>${b.score.toLocaleString()}</u>` : ''}</button>`; }).join('')}</div><div class="menu row"><button data-a="zombies" class="zbtn">ZOMBIE OUTBREAK LEVELS</button><button data-a="main">BACK</button></div>`);
+  },
+  zombies() {
+    const d = Save.data, zu = d.zUnlocked || 1;
+    this.show(`<div class="logo zlogo"><span>SHADOW PROTOCOL</span><b>ZOMBIE OUTBREAK</b></div><div class="tag ztag">EXPANSION · 5 HORDE LEVELS · NEW INFECTED · ACID · BOSS</div><div class="grid">${MISSIONS.slice(CAMPAIGN).map((m, j) => { const i = CAMPAIGN + j, open = j < zu, b = d.best[i]; return `<button class="card zc ${open ? '' : 'locked'}" ${open ? `data-a="play:${i}"` : 'disabled'}><i>OUTBREAK ${j + 1}</i><b>${m.name}</b><small>${open ? m.sub : 'Survive outbreak ' + j + ' to unlock'}</small><u>${m.threat}</u>${b ? `<em class="r${b.rank}">${RANKS[b.rank]}</em>` : ''}</button>`; }).join('')}</div><h3 class="zh">THE INFECTED</h3><div class="zroster">${ZROSTER.map(z => `<div><b>${z[0]}</b>${z[1]}</div>`).join('')}</div><p class="sub">OUTBREAK ARMORY: your loadout is topped up to three guns with extra ammo. Gunfire draws the horde — fire spreads through it.</p><div class="menu row"><button data-a="zstory">READ THE OUTBREAK COMIC</button><button data-a="main">BACK</button></div>`, 'zom');
   },
   loadout() {
     const d = Save.data;
@@ -141,10 +147,10 @@ const UI = {
   dead() { this.show(`<h2 class="red">OPERATIVE DOWN</h2><p class="sub">Style ${Style.score.toLocaleString()} · ${G.stats.kills} kills</p><div class="menu"><button data-a="restart">RETRY</button><button data-a="quit">QUIT TO MENU</button></div>`, 'dim'); },
   results(r) {
     const s = G.stats, t = s.time, row = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
-    this.show(`<h2>MISSION COMPLETE</h2><p class="sub">${MISSIONS[G.mi].name}</p><div class="res"><div class="stats">
+    this.show(`<h2>${MISSIONS[G.mi].zombie ? 'OUTBREAK SURVIVED' : 'MISSION COMPLETE'}</h2><p class="sub">${MISSIONS[G.mi].name}</p><div class="res"><div class="stats">
       ${row('TOTAL KILLS', s.kills)}${row('ACCURACY', Math.round(r.acc * 100) + '%')}${row('HEADSHOTS', s.heads)}${row('HIGHEST COMBO', Style.best)}${row('PERFECT DODGES', s.dodges)}${row('ENVIRONMENTAL KILLS', s.env)}${s.burned ? row('ROASTED', s.burned) : ''}${row('DAMAGE RECEIVED', Math.round(s.dmg))}${row('TIME TAKEN', Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'))}${row('STYLE SCORE', Style.score.toLocaleString() + (r.newBest ? ' ★' : ''))}${row('CREDITS EARNED', '+' + r.credits)}</div>
       <div class="rank r${r.rank}"><small>OVERALL RANK</small>${RANKS[r.rank]}</div></div>${r.newW.length ? `<p class="unl">NEW WEAPON UNLOCKED: ${r.newW.map(id => WEAPONS[id].name).join(', ')} — equip it in WEAPON LOADOUT</p>` : ''}
-      <div class="menu row">${G.mi + 1 < MISSIONS.length ? `<button data-a="play:${G.mi + 1}">NEXT MISSION</button>` : '<button data-a="ending">EPILOGUE</button>'}<button data-a="restart">REPLAY</button><button data-a="quit">MENU</button></div>`, 'dim');
+      <div class="menu row">${MISSIONS[G.mi].zombie ? (G.mi + 1 < MISSIONS.length ? `<button data-a="play:${G.mi + 1}">NEXT OUTBREAK</button>` : '<button data-a="zending">EPILOGUE</button>') : G.mi + 1 < CAMPAIGN ? `<button data-a="play:${G.mi + 1}">NEXT MISSION</button>` : '<button data-a="ending">EPILOGUE</button>'}<button data-a="restart">REPLAY</button><button data-a="quit">MENU</button></div>`, 'dim');
   },
   act(a) {
     const [cmd, arg] = a.split(':'), d = Save.data; Snd.init(); Snd.play('uiOk');
@@ -152,6 +158,9 @@ const UI = {
     else if (cmd === 'story') Story.show(PROLOGUE, () => this.main());
     else if (cmd === 'intro') Intro.start(() => { G.state = 'menu'; this.main(); }, false);
     else if (cmd === 'ending') Story.show(ENDING, () => { G.state = 'menu'; menuBackdrop(); this.main(); });
+    else if (cmd === 'zombies') { if (!d.seenZStory) Story.show(ZPROLOGUE, () => { d.seenZStory = true; Save.write(); G.state = 'menu'; this.zombies(); }); else this.zombies(); }
+    else if (cmd === 'zstory') Story.show(ZPROLOGUE, () => { G.state = 'menu'; this.zombies(); });
+    else if (cmd === 'zending') Story.show(ZENDING, () => { G.state = 'menu'; menuBackdrop(); this.zombies(); });
     else if (cmd === 'main') this.main(); else if (cmd === 'levels') this.levels(); else if (cmd === 'loadout') this.loadout(); else if (cmd === 'upgrades') this.upgrades();
     else if (cmd === 'settings') this.settings(arg); else if (cmd === 'pausemenu') this.pause();
     else if (cmd === 'equip') { const i = d.loadout.indexOf(arg); if (i >= 0) { if (d.loadout.length > 1) d.loadout.splice(i, 1); } else if (d.loadout.length < 3) d.loadout.push(arg); else Snd.play('deny'); Save.write(); this.loadout(); }

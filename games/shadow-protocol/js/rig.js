@@ -54,7 +54,7 @@ function computeJoints(c) {
   const sw = 6.2 * (1 - .3 * tk) * k;
   const shR = { x: chest.x + px * sw, y: chest.y + py * sw }, shL = { x: chest.x - px * sw, y: chest.y - py * sw };
   // ---- arms + weapon attachment ----
-  const wd = c.gun || WEAPONS[c.weapon] || { len: 9 };
+  const wd = c.zombie ? { len: 0 } : (c.gun || WEAPONS[c.weapon] || { len: 9 });
   const rl = Math.sin(Math.PI * g.reload);
   const reach = (wd.two ? 10 : 13.5) * (1 - .65 * g.swap) * (1 - .35 * g.low) * k;
   const ga = aim + .6 * rl + .7 * g.low + .9 * g.swap, gx = Math.cos(ga), gy = Math.sin(ga);
@@ -77,6 +77,12 @@ function computeJoints(c) {
     else { sx = haR.x - apx * 2.4 * k; sy = haR.y - apy * 2.4 * k; }
     haL = { x: lerp(sx, hip.x - px * 6 * k, rl), y: lerp(sy, hip.y - py * 6 * k, rl) };
     gun = { x0: haR.x - gx * 2, y0: haR.y - gy * 2, x1: haR.x + gx * wd.len * k, y1: haR.y + gy * wd.len * k };
+  }
+  if (c.zombie) { // the infected reach for you, arms swaying; claws lunge on an attack
+    const sw = Math.sin(g.phase * .5 + g.seed) * 2.6 * k, st = g.strike ? Math.sin(Math.PI * g.strike) : 0, rch = (11.5 + st * 9) * k;
+    haR = { x: chest.x + ax * rch + apx * (4.5 * k + sw), y: chest.y + ay * rch + apy * (4.5 * k + sw) };
+    haL = { x: chest.x + ax * (rch - 1.5 * k) - apx * (4.5 * k - sw), y: chest.y + ay * (rch - 1.5 * k) - apy * (4.5 * k - sw) };
+    gun = null; gun2 = null;
   }
   if (D > 0) { // ragdoll arms splay out
     const s1 = Math.sin(g.seed * 3), s2 = Math.cos(g.seed * 5);
@@ -106,6 +112,7 @@ function computeJoints(c) {
   const mix = (a, b) => ({ x: lerp(a.x, b.x, L), y: lerp(a.y, b.y, L) });
   const J = { hip, chest, head, shR, shL, elR, elL, haR, haL, hipR, hipL, knR: mix(kRu, kRp), knL: mix(kLu, kLp), ftR: mix(fRu, fRp), ftL: mix(fLu, fLp), gun, gun2, k, aim };
   if (tk > .01) { const t = 1 - .5 * tk; for (const n of ['elR', 'elL', 'haR', 'haL', 'knR', 'knL', 'ftR', 'ftL']) { J[n].x = ox + (J[n].x - ox) * t; J[n].y = oy + (J[n].y - oy) * t; } if (J.gun) { J.gun = { x0: J.haR.x, y0: J.haR.y, x1: J.haR.x + gx * wd.len * k, y1: J.haR.y + gy * wd.len * k }; if (J.gun2) J.gun2 = { x0: J.haL.x, y0: J.haL.y, x1: J.haL.x + gx * wd.len * k, y1: J.haL.y + gy * wd.len * k }; } }
+  if (c.zombie) { const l = Math.sin(g.phase * .35 + g.seed) * 1.8 * k; J.head.x -= ay * l; J.head.y += ax * l; } // lolling head
   return J;
 }
 function drawRig(x, c, col, J) {

@@ -180,6 +180,10 @@ function fireShot(ang, opt = {}) {
   const ca = Math.cos(ang), sa = Math.sin(ang), L = wd.len + 13;
   let mx = P.x + ca * L - sa * side, my = P.y + sa * L + ca * side;
   if (solidCode(tileOf(mx), tileOf(my), true)) { mx = P.x; my = P.y; }
+  else for (const e of Enemies) { // point-blank: an enemy between your chest and the muzzle still gets hit
+    if (!e.alive) continue; const ex = e.x - P.x, ey = e.y - P.y, al = clamp(ex * ca + ey * sa, 0, L);
+    if (Math.hypot(ex - ca * al, ey - sa * al) < e.r + 2) { mx = P.x + ca * 4; my = P.y + sa * 4; break; }
+  }
   let sp = wd.spread * (1 + P.bloom * 3);
   const st = P.state, moving = Math.hypot(P.vx, P.vy) > 120;
   sp *= st === 'roll' ? (P.stT / P.stDur > .65 ? 1 : 2.2) : st === 'dive' || st === 'jump' ? 1.15 : st === 'slide' ? 1.05 : moving ? 1.3 : 1;

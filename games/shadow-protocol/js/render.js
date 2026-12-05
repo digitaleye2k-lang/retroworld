@@ -82,6 +82,7 @@ function render() {
   x.fillStyle = W.exitOpen ? 'rgba(82,255,143,.9)' : 'rgba(140,140,150,.3)'; x.font = '700 11px Segoe UI, Arial'; x.textAlign = 'center'; x.fillText('EXTRACTION', ex.x, ex.y + 4);
   // pickups
   for (const p of W.pickups) if (!p.dead && on(p.x, p.y, 20)) { const b = Math.sin(p.t * 4) * 1.5; if (p.type === 'health') { x.fillStyle = '#12301d'; x.fillRect(p.x - 8, p.y - 8 + b, 16, 16); x.fillStyle = '#52ff8f'; x.fillRect(p.x - 2, p.y - 6 + b, 4, 12); x.fillRect(p.x - 6, p.y - 2 + b, 12, 4); } else { x.fillStyle = '#3b2f12'; x.fillRect(p.x - 8, p.y - 6 + b, 16, 12); x.fillStyle = '#ffc94a'; for (let i = 0; i < 3; i++) x.fillRect(p.x - 6 + i * 5, p.y - 4 + b, 3, 8); } }
+  Zombies.drawGround(x, on);
   // furniture, chairs, doors
   for (const c of W.chairs) if (on(c.x, c.y, 20)) { x.save(); x.translate(c.x, c.y); x.rotate(c.ang); x.fillStyle = c.down ? '#23262b' : '#30343b'; x.fillRect(-6, -6, 12, 12); x.fillStyle = c.down ? '#3a3f47' : '#565d68'; x.fillRect(-6, c.down ? -2 : -7, 12, 3); x.restore(); }
   for (const p of W.props) if (!p.dead && on(p.x + p.w / 2, p.y + p.h / 2, 90)) drawProp(x, p);
@@ -95,7 +96,7 @@ function render() {
   x.fillStyle = 'rgba(0,0,0,.4)';
   for (const e of Enemies) if (on(e.x, e.y, 40)) { x.beginPath(); x.ellipse(e.x + 2, e.y + 3, 10 * e.scale, 8 * e.scale, 0, 0, TAU); x.fill(); }
   { const sc = 1 - P.z * .012; x.beginPath(); x.ellipse(P.x + 2, P.y + 3, 10 * sc, 8 * sc, 0, 0, TAU); x.fill(); }
-  for (const e of Enemies) if (on(e.x, e.y, 40)) { if (e.hitT > 1.38 && e.alive) drawRig(x, e, { limb: '#fff', head: '#fff', gun: '#fff', accent: '#fff' }); else drawRig(x, e, e.def.col); }
+  for (const e of Enemies) if (on(e.x, e.y, 40)) { if (e.hitT > 1.38 && e.alive) drawRig(x, e, { limb: '#fff', head: '#fff', gun: '#fff', accent: '#fff' }); else drawRig(x, e, e.def.col); if (e.zombie) Zombies.drawExtra(x, e); }
   for (const t of P.trail) { x.globalAlpha = (1 - t.t / .3) * .28; drawRig(x, P, { limb: '#4fe3ff', head: '#4fe3ff', gun: '#4fe3ff', accent: '#4fe3ff' }, t.J); }
   x.globalAlpha = P.iframes > 0 && P.alive ? .75 : 1;
   drawRig(x, P, P.lastStandT > 0 ? { limb: '#ffd0d0', head: '#fff', gun: '#8d949e', accent: '#ff2d3d' } : PCOL); x.globalAlpha = 1;
@@ -143,11 +144,12 @@ function render() {
     x.fillStyle = pl ? '#fff' : '#ffd0c8'; x.beginPath(); x.arc(b.x, b.y, pl ? 1.8 : 2.4, 0, TAU); x.fill();
     if (!pl) { x.fillStyle = 'rgba(255,60,50,.25)'; x.beginPath(); x.arc(b.x, b.y, 7, 0, TAU); x.fill(); }
   }
+  Zombies.drawAir(x, on);
   // enemy overlays: visor glow, sniper lasers, awareness, health, barks
   for (const e of Enemies) {
     if (!e.alive || !on(e.x, e.y, 60)) continue; const J = e.rig.J; if (!J) continue;
     if (e.burnT > 0) { const fl = .5 + .5 * Math.sin(G.time * 30 + e.id); x.fillStyle = `rgba(255,${130 + fl * 70 | 0},40,.35)`; x.beginPath(); x.arc(e.x, e.y, (13 + fl * 4) * e.scale, 0, TAU); x.fill(); }
-    if (e.alert) { x.fillStyle = 'rgba(255,45,61,.55)'; x.beginPath(); x.arc(J.head.x, J.head.y, 4, 0, TAU); x.fill(); }
+    if (e.alert && !e.zombie) { x.fillStyle = 'rgba(255,45,61,.55)'; x.beginPath(); x.arc(J.head.x, J.head.y, 4, 0, TAU); x.fill(); }
     if (e.def.sniper && e.aimT > 0) { const k = e.aimT / 1.25; x.strokeStyle = `rgba(255,40,50,${.25 + k * .7})`; x.lineWidth = .8 + k * 1.4; x.beginPath(); x.moveTo(e.x, e.y); x.lineTo(e.x + Math.cos(e.aim) * 1200, e.y + Math.sin(e.aim) * 1200); x.stroke(); }
   }
   if (G.shock) { const u = G.shock.t / .6; x.strokeStyle = `rgba(140,225,255,${(1 - u) * .7})`; x.lineWidth = 10 * (1 - u) + 1; x.beginPath(); x.arc(G.shock.x, G.shock.y, 20 + u * 520, 0, TAU); x.stroke(); }
@@ -158,7 +160,7 @@ function render() {
     if (!e.alert && e.aware > 0) { x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 3; x.beginPath(); x.arc(e.x, e.y - 26, 6, 0, TAU); x.stroke(); x.strokeStyle = '#ffd23d'; x.beginPath(); x.arc(e.x, e.y - 26, 6, -Math.PI / 2, -Math.PI / 2 + TAU * e.aware); x.stroke(); }
     if (e.barkT > 0) { x.font = '900 17px Segoe UI, Arial'; x.fillStyle = e.bark[0] === '!' ? '#ff2d3d' : '#ffd23d'; x.globalAlpha = Math.min(1, e.barkT * 2); x.fillText(e.bark, e.x, e.y - 30 - (1.1 - e.barkT) * 8); x.globalAlpha = 1; }
     if (e.reloadT > 0) { x.font = '700 9px Segoe UI, Arial'; x.fillStyle = 'rgba(255,255,255,.6)'; x.fillText('RELOADING', e.x, e.y + 26); }
-    if (e.def.boss) { x.font = '800 10px Segoe UI, Arial'; x.fillStyle = '#ffd76a'; x.fillText('THE DIRECTOR', e.x, e.y - 30); }
+    if (e.def.boss) { x.font = '800 10px Segoe UI, Arial'; x.fillStyle = '#ffd76a'; x.fillText(e.def.title || 'THE DIRECTOR', e.x, e.y - 30 * e.scale); }
   }
   for (const t of FX.texts) { x.font = `${t.big ? 900 : 700} ${t.big ? 16 : 12}px Segoe UI, Arial`; x.fillStyle = t.col; x.globalAlpha = 1 - t.t / .8; x.fillText(t.s, t.x, t.y - t.t * 30); }
   x.globalAlpha = 1;
@@ -191,7 +193,7 @@ function drawHUD(x, w, h, S, camx, camy) {
   const toScr = (px, py) => [w / 2 + (px - camx) * S, h / 2 + (py - camy) * S];
   const hintY = Input.touch ? 150 : h - 128;
   // offscreen threat indicators + damage direction
-  for (const e of Enemies) if (e.alive && e.alert) { const [sx, sy] = toScr(e.x, e.y); if (sx < 0 || sy < 0 || sx > w || sy > h) { const a = Math.atan2(sy - h / 2, sx - w / 2), r = Math.min(w, h) / 2 - 30; x.save(); x.translate(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); x.rotate(a); x.fillStyle = 'rgba(255,45,61,.85)'; x.beginPath(); x.moveTo(10, 0); x.lineTo(-6, -7); x.lineTo(-6, 7); x.fill(); x.restore(); } }
+  for (const e of Enemies) if (e.alive && e.alert && (!e.zombie || e.def.arrow)) { const [sx, sy] = toScr(e.x, e.y); if (sx < 0 || sy < 0 || sx > w || sy > h) { const a = Math.atan2(sy - h / 2, sx - w / 2), r = Math.min(w, h) / 2 - 30; x.save(); x.translate(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); x.rotate(a); x.fillStyle = 'rgba(255,45,61,.85)'; x.beginPath(); x.moveTo(10, 0); x.lineTo(-6, -7); x.lineTo(-6, 7); x.fill(); x.restore(); } }
   if (P.hurtT > 0) { x.save(); x.translate(w / 2, h / 2); x.rotate(P.hurtDir); x.strokeStyle = `rgba(255,45,61,${P.hurtT / .6})`; x.lineWidth = 6; x.beginPath(); x.arc(0, 0, 90, -.35, .35); x.stroke(); x.restore(); }
   if (W_exitArrow()) { const [sx, sy] = toScr(World.exit.x, World.exit.y); if (sx < 0 || sy < 0 || sx > w || sy > h) { const a = Math.atan2(sy - h / 2, sx - w / 2), r = Math.min(w, h) / 2 - 60; x.save(); x.translate(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); x.rotate(a); x.fillStyle = '#52ff8f'; x.beginPath(); x.moveTo(14, 0); x.lineTo(-8, -9); x.lineTo(-8, 9); x.fill(); x.restore(); } }
   // health
@@ -211,7 +213,7 @@ function drawHUD(x, w, h, S, camx, camy) {
   F(40, 900); x.fillStyle = wp.mag === 0 ? '#ff2d3d' : wp.mag <= wd.mag * .25 ? '#ffd23d' : '#fff'; x.fillText(wp.mag, w - pad - 70, h - 22); F(18, 700); x.fillStyle = 'rgba(255,255,255,.55)'; x.fillText('/ ' + wp.reserve, w - pad, h - 24);
   F(10, 700); P.slots.forEach((s, i) => { x.fillStyle = i === P.cur ? '#4fe3ff' : 'rgba(255,255,255,.35)'; x.fillText(`${i + 1} ${WEAPONS[s.id].name}`, w - pad, h - 82 - (P.slots.length - 1 - i) * 14); });
   // objective + timer
-  x.textAlign = 'left'; F(11, 800); x.fillStyle = '#ff2d3d'; x.fillText(`MISSION ${G.mi + 1} — ${MISSIONS[G.mi].name}`, pad, 34);
+  x.textAlign = 'left'; F(11, 800); x.fillStyle = '#ff2d3d'; x.fillText(`${MISSIONS[G.mi].zombie ? 'OUTBREAK ' + (G.mi - CAMPAIGN + 1) : 'MISSION ' + (G.mi + 1)} — ${MISSIONS[G.mi].name}`, pad, 34);
   F(15, 700); x.fillStyle = '#fff'; x.fillText(G.objective, pad, 56);
   const tm = G.stats.time; F(12, 600); x.fillStyle = 'rgba(255,255,255,.5)'; x.fillText(`${Math.floor(tm / 60)}:${String(Math.floor(tm % 60)).padStart(2, '0')}`, pad, 76);
   // score + combo
@@ -229,6 +231,7 @@ function drawHUD(x, w, h, S, camx, camy) {
   if (G.hint) { F(15, 700); const tw = x.measureText(G.hint).width + 36; x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(w / 2 - tw / 2, hintY, tw, 32); x.fillStyle = '#4fe3ff'; x.fillRect(w / 2 - tw / 2, hintY, 3, 32); x.fillStyle = '#fff'; x.fillText(G.hint, w / 2, hintY + 21); }
   if (P.de.mode === 1) { F(16, 900); x.fillStyle = '#ff2d3d'; x.fillText(`DEAD EYE — MARK TARGETS (${P.de.marks.length}) — RELEASE X TO EXECUTE`, w / 2, h * .82); }
   if (Save.data.settings.fps) { x.textAlign = 'left'; F(11); x.fillStyle = '#52ff8f'; x.fillText(G.fps.toFixed(0) + ' FPS', pad, 96); x.textAlign = 'center'; }
+  Zombies.drawHUD(x, w, h, S, camx, camy);
   // crosshair + reload ring
   const mx = Input.mx / hk, my = Input.my / hk, sp = 7 + P.bloom * 26 + (P.focus ? -3 : 0) + (Math.hypot(P.vx, P.vy) > 120 ? 4 : 0);
   x.strokeStyle = P.de.mode ? '#ff2d3d' : '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(mx - sp - 7, my); x.lineTo(mx - sp, my); x.moveTo(mx + sp, my); x.lineTo(mx + sp + 7, my); x.moveTo(mx, my - sp - 7); x.lineTo(mx, my - sp); x.moveTo(mx, my + sp); x.lineTo(mx, my + sp + 7); x.stroke();

@@ -85,6 +85,15 @@
   @media (orientation: portrait) { #rot { display: block; } }
   body.touch .keys { display: none; }
   @media (max-height: 520px) { .logo { font-size: 56px; } .tag { margin: 8px 0 12px; } button, label { padding: 8px 14px; font-size: 12px; } h2 { font-size: 26px; } #ui { justify-content: flex-start; } .rank { font-size: 90px; } .stats div { padding: 3px 0; font-size: 11px; } }
+
+  /* zombie outbreak expansion */
+  .zbtn { border-left-color: #b6ff00 !important; } .zbtn small { color: #b6ff00 !important; }
+  #ui.zom { background: radial-gradient(ellipse at center, rgba(12,34,10,.8), rgba(2,5,2,.96)); }
+  .zlogo { font-size: clamp(34px, 6.6vw, 86px); } .zlogo b { color: #d8ff70; text-shadow: 3px 0 0 rgba(182,255,0,.4), -3px 0 0 rgba(80,140,20,.5); } .zlogo::after { background: #b6ff00; box-shadow: 0 0 18px #b6ff00; }
+  .ztag { color: #b6ff00; } .zc i { color: #b6ff00; } .zc u { color: #d8ff70; } .zc:hover:not(:disabled) { background: rgba(182,255,0,.12); border-left-color: #b6ff00; }
+  .zh { color: #b6ff00; }
+  .zroster { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; width: min(1180px, 94vw); font-size: 11px; color: #9aa3ad; letter-spacing: .04em; }
+  .zroster div { background: rgba(182,255,0,.05); border-left: 3px solid rgba(182,255,0,.5); padding: 8px 10px; } .zroster b { display: block; color: #d8ff70; letter-spacing: .14em; font-size: 12px; margin-bottom: 3px; }
 </style>
 </head>
 <body>
@@ -93,16 +102,17 @@
 <div id="touch"><div class="stick l"><i></i></div><div class="stick r"><i></i></div><div class="tb " data-k="Space" style="right:calc(12px + 0 * calc(var(--b) + 10px));bottom:calc(42vh + 0 * calc(var(--b) + 10px))">ROLL</div><div class="tb " data-k="ShiftLeft" style="right:calc(12px + 1 * calc(var(--b) + 10px));bottom:calc(42vh + 0 * calc(var(--b) + 10px))">SLIDE</div><div class="tb " data-k="M2" style="right:calc(12px + 2 * calc(var(--b) + 10px));bottom:calc(42vh + 0 * calc(var(--b) + 10px))">DIVE</div><div class="tb cy" data-k="KeyQ" style="right:calc(12px + 0 * calc(var(--b) + 10px));bottom:calc(42vh + 1 * calc(var(--b) + 10px))">BT</div><div class="tb " data-k="KeyV" style="right:calc(12px + 1 * calc(var(--b) + 10px));bottom:calc(42vh + 1 * calc(var(--b) + 10px))">JUMP</div><div class="tb red" data-k="KeyE,KeyF" style="right:calc(12px + 2 * calc(var(--b) + 10px));bottom:calc(42vh + 1 * calc(var(--b) + 10px))">ACT</div><div class="tb " data-k="KeyR" style="left:calc(12px + 0 * calc(var(--b) + 10px));bottom:calc(42vh + 0 * calc(var(--b) + 10px))">RLD</div><div class="tb " data-k="wheel" style="left:calc(12px + 1 * calc(var(--b) + 10px));bottom:calc(42vh + 0 * calc(var(--b) + 10px))">SWAP</div><div class="tb red de" data-k="KeyX" style="left:calc(12px + 2 * calc(var(--b) + 10px));bottom:calc(42vh + 0 * calc(var(--b) + 10px))">DEAD<br>EYE</div><div class="tb pause" data-k="pause">II</div><div id="rot">ROTATE YOUR PHONE SIDEWAYS FOR A WIDER VIEW</div></div>
 <div id="story"></div>
 <div id="intro"><video src="video/intro.mp4" preload="auto" playsinline></video><div class="begin"><div class="logo"><span>SHADOW</span><b>PROTOCOL</b></div><p>CLICK OR PRESS ANY KEY TO BEGIN</p></div><div class="skip">CLICK / ESC — SKIP</div></div>
-<script src="js/core.js?v=14"></script>
-<script src="js/data.js?v=12"></script>
-<script src="js/world.js?v=12"></script>
-<script src="js/rig.js?v=12"></script>
-<script src="js/player.js?v=12"></script>
-<script src="js/combat.js?v=12"></script>
-<script src="js/enemy.js?v=12"></script>
-<script src="js/render.js?v=12"></script>
-<script src="js/story.js?v=12"></script>
-<script src="js/touch.js?v=12"></script>
-<script src="js/game.js?v=14"></script>
+<script src="js/core.js?v=18"></script>
+<script src="js/data.js?v=18"></script>
+<script src="js/world.js?v=18"></script>
+<script src="js/rig.js?v=18"></script>
+<script src="js/player.js?v=18"></script>
+<script src="js/combat.js?v=18"></script>
+<script src="js/enemy.js?v=18"></script>
+<script src="js/render.js?v=18"></script>
+<script src="js/story.js?v=18"></script>
+<script src="js/touch.js?v=18"></script>
+<script src="js/zombie.js?v=18"></script>
+<script src="js/game.js?v=18"></script>
 </body>
 </html>

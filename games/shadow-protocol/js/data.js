@@ -49,6 +49,7 @@ const MISSIONS = [
   { name: 'THE SYNDICATE', sub: 'Their best people. All of them.', theme: 'penthouse', w: 48, h: 30, seed: 97, enemies: { elite: 6, tactical: 6, sniper: 3, heavy: 2 } },
   { name: 'FINAL PROTOCOL', sub: 'The Director is waiting at the top.', theme: 'penthouse', w: 44, h: 28, seed: 113, enemies: { elite: 5, tactical: 4, heavy: 2, boss: 1 }, boss: true }
 ];
+const CAMPAIGN = MISSIONS.length; // the ZOMBIE OUTBREAK expansion appends its missions after these
 
 const UPGRADES = {
   health:  { name: 'KEVLAR WEAVE', desc: '+25 max health per level', max: 3, cost: [300, 600, 1000] },

@@ -167,7 +167,7 @@ const Style = {
     if (this.engaged >= 3 && !Enemies.some(o => o.alive && o !== e && o.alert)) { tags.push(['CLEAN SWEEP', 300, 2]); this.engaged = 0; }
     this.bump(1 + tags.length); const m = this.mult(); let total = e.def.pts; for (const t of tags) total += t[1];
     this.score += Math.round(total * m);
-    if (!tags.length) this.note(e.def.name.toUpperCase() + ' DOWN', Math.round(e.def.pts * m), 0);
+    if (!tags.length && !e.zombie) this.note(e.def.name.toUpperCase() + ' DOWN', Math.round(e.def.pts * m), 0);
     else tags.forEach((t, i) => this.note(t[0], Math.round((t[1] + (i ? 0 : e.def.pts)) * m), t[2]));
     P.energy = Math.min(P.maxE, P.energy + 5);
   }

@@ -78,10 +78,10 @@ class Enemy {
     if (!this.alive) return;
     this.hp -= dmg; this.hitT = 1.5; const dir = info.dir ?? this.aim + Math.PI;
     this.rig.fx += Math.cos(dir) * 5; this.rig.fy += Math.sin(dir) * 5;
-    if (!info.burn) { FX.blood(this.x, this.y, dir, info.head ? 12 : 6); Snd.play(info.head ? 'head' : 'hit'); }
+    if (!info.burn && !info.acid) { FX.blood(this.x, this.y, dir, info.head ? 12 : 6, this.blood); Snd.play(info.head ? 'head' : 'hit'); }
     if (dmg < 9000 && !info.quiet) FX.text(this.x, this.y - 18, Math.round(dmg), info.head ? '#ffd23d' : '#fff', info.head);
     if (this.hp <= 0) return this.die(info, dir);
-    if (info.burn) return;
+    if (info.burn || info.acid) return;
     if (!this.def.heavy && (dmg > 24 || info.head) && this.state !== 'dodge') this.stagger(.16 + Math.min(.4, dmg * .004), info.kx || 0, info.ky || 0);
     if (!this.alert) this.alertTo(P.x, P.y, false);
     this.supp = Math.min(2, this.supp + .7);
@@ -90,9 +90,9 @@ class Enemy {
     this.alive = false; this.state = 'dead'; this.deathDir = dir; this.vx += info.kx || Math.cos(dir) * 120; this.vy += info.ky || Math.sin(dir) * 120;
     Snd.play('kill'); if (info.head || info.takedown) G.hitstop = Math.max(G.hitstop, .045); Cam.addShake(info.head ? .22 : .12);
     if (this.burnT > 0 || info.burn) { info.burn = true; this.charred = true; for (let i = 0; i < 10; i++) FX.add({ type: 'fire', x: this.x + rand(-8, 8), y: this.y + rand(-8, 8), vx: rand(-40, 40), vy: rand(-40, 40), t: 0, max: rand(.4, .9), size: rand(6, 14), drag: 2 }); const sd = World.dx; sd.fillStyle = 'rgba(0,0,0,.5)'; sd.beginPath(); sd.arc(this.x, this.y, 20, 0, TAU); sd.fill(); }
-    else FX.blood(this.x, this.y, dir, 14);
-    const d = World.dx; d.fillStyle = 'rgba(120,8,18,.55)'; d.beginPath(); d.ellipse(this.x + Math.cos(dir) * 14, this.y + Math.sin(dir) * 14, rand(9, 15), rand(6, 10), dir, 0, TAU); d.fill();
-    const q = Math.random(); if (q < .5) World.pickups.push({ x: this.x, y: this.y, type: 'ammo', t: 0 }); else if (q < .66) World.pickups.push({ x: this.x, y: this.y, type: 'health', t: 0 });
+    else FX.blood(this.x, this.y, dir, 14, this.blood);
+    const d = World.dx; d.fillStyle = this.decal || 'rgba(120,8,18,.55)'; d.beginPath(); d.ellipse(this.x + Math.cos(dir) * 14, this.y + Math.sin(dir) * 14, rand(9, 15), rand(6, 10), dir, 0, TAU); d.fill();
+    const q = Math.random(); if (q < (this.dropA ?? .5)) World.pickups.push({ x: this.x, y: this.y, type: 'ammo', t: 0 }); else if (q < (this.dropA ?? .5) + (this.dropH ?? .16)) World.pickups.push({ x: this.x, y: this.y, type: 'health', t: 0 });
     Style.kill(this, info);
   }
   moveTo(gx, gy, speed, dt) {
@@ -140,7 +140,7 @@ class Enemy {
     if (!this.alive) {
       this.deadT += dt; moveCircle(this, this.vx * dt, this.vy * dt, false); const f = Math.exp(-5 * dt); this.vx *= f; this.vy *= f; updateRig(this, dt);
       if (this.deadT > 1.3) { // bake the body into the floor — persists for the mission
-        const d = World.dx; d.globalAlpha = .8; drawRig(d, this, this.charred ? { limb: '#0b0a0a', head: '#141111', gun: '#111', accent: '#0b0a0a' } : { limb: '#3a1218', head: '#571a22', gun: '#222', accent: '#3a1218' }); d.globalAlpha = 1;
+        const d = World.dx; d.globalAlpha = .8; drawRig(d, this, this.charred ? { limb: '#0b0a0a', head: '#141111', gun: '#111', accent: '#0b0a0a' } : this.corpse || { limb: '#3a1218', head: '#571a22', gun: '#222', accent: '#3a1218' }); d.globalAlpha = 1;
         d.strokeStyle = '#2b2e33'; d.lineWidth = 3; const a = this.rig.seed; d.beginPath(); d.moveTo(this.x + Math.cos(a) * 16, this.y + Math.sin(a) * 16); d.lineTo(this.x + Math.cos(a) * 16 + Math.cos(a * 3) * this.def.gun.len, this.y + Math.sin(a) * 16 + Math.sin(a * 3) * this.def.gun.len); d.stroke();
         this.remove = true;
       }
@@ -240,4 +240,4 @@ class Enemy {
     updateRig(this, dt);
   }
 }
-function spawnEnemy(type, x, y, o) { const e = new Enemy(type, x, y, o); Enemies.push(e); return e; }
+function spawnEnemy(type, x, y, o) { const e = ENEMY[type].zombie ? new Zombie(type, x, y, o) : new Enemy(type, x, y, o); Enemies.push(e); return e; }
