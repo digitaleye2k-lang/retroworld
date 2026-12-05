@@ -1848,8 +1848,18 @@ html[data-vault="rainbow"] .hero h1,html[data-vault="rainbow"] .section-title{an
 </script>
 <canvas aria-hidden="true" id="arcadeBg"></canvas>
 <script src="assets/rw-bgfx.js"></script>
+<style>
+.zx-badge{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 10px;background:linear-gradient(90deg,rgba(40,70,8,.92),rgba(8,14,4,.92));border:2px solid #b6ff00;border-radius:4px;color:#e9ffd0;cursor:pointer;font:inherit;text-align:left;box-shadow:0 0 14px rgba(182,255,0,.35),inset 0 0 12px rgba(182,255,0,.12);transition:transform .15s,box-shadow .15s;flex:0 0 auto}
+.zx-badge:hover,.zx-badge:focus-visible{transform:translateY(-1px);box-shadow:0 0 24px rgba(182,255,0,.65),inset 0 0 14px rgba(182,255,0,.2)}
+.zx-badge .zx-new{background:#b6ff00;color:#071000;font-weight:900;font-size:10px;letter-spacing:2px;padding:3px 6px;border-radius:2px;animation:zxPulse 1.4s ease-in-out infinite}
+.zx-badge b{display:block;font-size:12px;letter-spacing:2px;color:#fff;line-height:1.1}
+.zx-badge i{display:block;font-style:normal;font-size:10px;letter-spacing:1.5px;color:#b6ff00;margin-top:2px;line-height:1.1}
+@keyframes zxPulse{50%{box-shadow:0 0 10px #b6ff00;opacity:.75}}
+@media(max-width:900px){.zx-badge{margin:2px auto}}
+</style>
 <header><div class="shell nav">
 <div class="brand">RETRO WORLD<small>BY DIGITAL EYE</small></div>
+<button type="button" class="zx-badge" data-game="shadow-protocol.html" aria-label="Play Shadow Protocol, now with the Zombie Outbreak expansion"><span class="zx-new">NEW</span><span><b>SHADOW PROTOCOL</b><i>&#9763; NOW WITH ZOMBIE EXPANSION</i></span></button>
 <nav><a href="#games">GAMES</a><a href="#epic">EPIC &amp; 3D</a><a href="apps.html">APPS</a><a href="news.html">NEWS &amp; UPDATES</a><a href="#about">ABOUT</a></nav>
 <div class="music-panel top-settings-panel">
   <div class="settings-group music-settings-group">
