@@ -19,8 +19,8 @@ android {
         applicationId 'eu.cc.retroworld.shadowprotocol'
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName '1.2.0'
+        versionCode 4
+        versionName '1.2.1'
         // Unity LevelPlay (ironSource) ads. Leave an ID empty to switch that ad type off.
         manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
         buildConfigField 'String', 'LP_APP_KEY', '"' + LP_APP_KEY + '"'
