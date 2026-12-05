@@ -178,8 +178,8 @@ const Music = {
   ensure() {
     const ctx = Snd.ctx; if (this.tr || !ctx) return;
     this.tr = {};
-    for (const k of ['menu', 'game', 'game2']) {
-      const a = new Audio('audio/' + k + '.mp3'); a.loop = true; a.preload = 'auto'; a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
+    for (const k of ['menu', 'game', 'game2', 'zombie']) { // zombie = Dead Sprint, the ZOMBIE OUTBREAK theme
+      const a = new Audio('audio/' + k + '.mp3'); a.loop = true; a.preload = k === 'zombie' ? 'none' : 'auto'; a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
       const t = this.tr[k] = { a, f: null, g: null, vol: 0 };
       if (this.web) { // route through the WebAudio graph so filters apply
         try { const src = ctx.createMediaElementSource(a); t.f = ctx.createBiquadFilter(); t.f.type = 'lowpass'; t.f.frequency.value = 20000; t.f.Q.value = .4; t.g = ctx.createGain(); t.g.gain.value = 0; src.connect(t.f); t.f.connect(t.g); t.g.connect(Snd.musicGain); } catch (e) { t.f = t.g = null; }
@@ -191,7 +191,8 @@ const Music = {
   update(rdt, target, mode = 'game') {
     const ctx = Snd.ctx; if (!ctx) return; this.ensure();
     const on = Save.data.settings.music, now = ctx.currentTime; this.mode = mode;
-    if (mode === 'game' && (G.mi || 0) % 2 === 1) mode = 'game2'; // odd missions play Iron Pulse Circuit
+    if (mode === 'game' && MISSIONS[G.mi || 0] && MISSIONS[G.mi || 0].zombie) mode = 'zombie';
+    else if (mode === 'game' && (G.mi || 0) % 2 === 1) mode = 'game2'; // odd missions play Iron Pulse Circuit
     Snd.musicGain.gain.setTargetAtTime(on ? .85 : 0, now, .2);
     this.intensity = lerp(this.intensity, target, damp(target > this.intensity ? 2.2 : .7, rdt)); // swells fast, relaxes slowly
     const I = this.intensity, slow = Snd.slowK || 0;

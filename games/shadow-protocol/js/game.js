@@ -65,7 +65,7 @@ function finishMission() {
 
 G.tick = function (rdt) {
   if (G.state === 'intro' || G.state === 'story') { G.rt += rdt; Snd.slowK = 0; Music.update(rdt, 0, G.state === 'story' ? 'menu' : 'none'); return; }
-  if (G.state === 'menu') { G.rt += rdt; if (World.bg) { Cam.x = World.W * TS / 2 + Math.cos(G.rt * .07) * World.W * TS * .25; Cam.y = World.H * TS / 2 + Math.sin(G.rt * .09) * World.H * TS * .25; Cam.zoom = 1; Cam.sx = Cam.sy = 0; updateWorld(rdt); G.time += rdt; } Music.update(rdt, 1, 'menu'); return; }
+  if (G.state === 'menu') { G.rt += rdt; if (World.bg) { Cam.x = World.W * TS / 2 + Math.cos(G.rt * .07) * World.W * TS * .25; Cam.y = World.H * TS / 2 + Math.sin(G.rt * .09) * World.H * TS * .25; Cam.zoom = 1; Cam.sx = Cam.sy = 0; updateWorld(rdt); G.time += rdt; } Music.update(rdt, 1, UI.el && UI.el.classList.contains('zom') ? 'zombie' : 'menu'); return; }
   if (G.state !== 'play') { Snd.slowK = 0; Music.update(rdt, G.state === 'results' ? .55 : G.state === 'dead' ? 0 : .08, 'game'); return; } // paused / dead: the track sinks under a low-pass
   // ---- time dilation: world scale vs. player scale ----
   let target = 1;

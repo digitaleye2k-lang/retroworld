@@ -19,15 +19,15 @@ Object.assign(ENEMY, {
 const ZROSTER = [['WALKER', 'Slow and relentless. Packs bash through doors and glass.'], ['RUNNER', 'Sprints and lunges. Fast, fragile, comes in numbers.'], ['SPITTER', 'Lobs acid from range. The green pools keep burning.'], ['BLOATER', 'Bursts into an acid cloud — that melts other infected too.'], ['BRUTE', 'Telegraphs, then charges in a line. Sidestep and it hits the wall.'], ['PATIENT ZERO', 'The source. Slams, acid barrages, screams up the horde.']];
 
 const ZMISSIONS = [
-  { name: 'OUTBREAK', sub: 'The first floor is already lost. Clear a path through the infected.', threat: 'WALKERS · RUNNERS', theme: 'office', w: 36, h: 24, seed: 211, zombie: true, zl: 1, ambient: .8, enemies: { walker: 10 },
+  { name: 'OUTBREAK', sub: 'The first floor is already lost. Clear a path through the infected.', threat: 'WALKERS · RUNNERS', theme: 'office', w: 36, h: 24, seed: 211, zombie: true, zl: 1, lurk: 2, ambient: .93, enemies: { walker: 10 },
     horde: { goal: 'kills', n: 35, rate: [.45, .9], cap: [8, 14], surge: 32, surgeN: [5, 8], mix: { walker: [1, .65], runner: [0, .35] } } },
-  { name: 'QUARANTINE', sub: 'Sealed in the research lab. Survive until the locks cycle.', threat: '+ SPITTERS · ACID', theme: 'lab', w: 38, h: 26, seed: 223, zombie: true, zl: 2, ambient: .86, enemies: { walker: 8, spitter: 2 },
+  { name: 'QUARANTINE', sub: 'Sealed in the research lab. Survive until the locks cycle.', threat: '+ SPITTERS · ACID', theme: 'lab', w: 38, h: 26, seed: 223, zombie: true, zl: 2, lurk: 3, ambient: .95, enemies: { walker: 8, spitter: 2 },
     horde: { goal: 'survive', n: 100, par: 55, rate: [.6, 1.2], cap: [10, 18], surge: 26, surgeN: [6, 10], mix: { walker: [1, .5], runner: [.2, .4], spitter: [.12, .25] } } },
-  { name: 'THE NEST', sub: 'Below the tower, they are nesting. Bring fire.', threat: '+ BLOATERS · DARK', theme: 'bunker', w: 42, h: 28, seed: 239, zombie: true, zl: 3, ambient: .92, enemies: { walker: 10, bloater: 3, spitter: 2 },
+  { name: 'THE NEST', sub: 'Below the tower, they are nesting. Bring fire.', threat: '+ BLOATERS · DARK', theme: 'bunker', w: 42, h: 28, seed: 239, zombie: true, zl: 3, lurk: 4, ambient: .975, enemies: { walker: 10, bloater: 3, spitter: 2 },
     horde: { goal: 'kills', n: 65, rate: [.8, 1.5], cap: [12, 22], surge: 24, surgeN: [8, 12], mix: { walker: [1, .45], runner: [.3, .45], spitter: [.15, .3], bloater: [.1, .22] } } },
-  { name: 'LAST LIGHT', sub: 'The garage roof is the only way out. They are coming up every ramp.', threat: '+ BRUTES · BIG HORDES', theme: 'parking', w: 44, h: 28, seed: 251, zombie: true, zl: 4, ambient: .84, enemies: { walker: 8, runner: 4, brute: 1 },
+  { name: 'LAST LIGHT', sub: 'The garage roof is the only way out. They are coming up every ramp.', threat: '+ BRUTES · BIG HORDES', theme: 'parking', w: 44, h: 28, seed: 251, zombie: true, zl: 4, lurk: 3, ambient: .93, enemies: { walker: 8, runner: 4, brute: 1 },
     horde: { goal: 'survive', n: 140, par: 95, rate: [1, 1.9], cap: [14, 26], surge: 22, surgeN: [9, 14], mix: { walker: [1, .4], runner: [.35, .5], spitter: [.2, .3], bloater: [.15, .22], brute: [.04, .1] } } },
-  { name: 'PATIENT ZERO', sub: 'Kill the source and the rest go quiet.', threat: 'EVERYTHING · BOSS', theme: 'warehouse', w: 42, h: 28, seed: 263, zombie: true, zl: 5, ambient: .86, enemies: { walker: 8, spitter: 2, bloater: 2 },
+  { name: 'PATIENT ZERO', sub: 'Kill the source and the rest go quiet.', threat: 'EVERYTHING · BOSS', theme: 'warehouse', w: 42, h: 28, seed: 263, zombie: true, zl: 5, lurk: 5, ambient: .95, enemies: { walker: 8, spitter: 2, bloater: 2 },
     horde: { goal: 'boss', n: 40, par: 70, rate: [1, 1.6], cap: [14, 22], surge: 26, surgeN: [8, 12], mix: { walker: [1, .45], runner: [.35, .45], spitter: [.2, .3], bloater: [.15, .2], brute: [.05, .08] } } }
 ];
 MISSIONS.push(...ZMISSIONS);
@@ -98,22 +98,29 @@ class Zombie extends Enemy {
       wander: Math.random() * TAU, wanderT: 0, groanT: rand(1, 6), emerge: o.emerge ? (d.boss ? 1.6 : .7) : 0, baseScale: this.scale, acidAcc: 0, bashT: 0, side: Math.random() < .5 ? 1 : -1,
       blood: '#6f9a1c', decal: 'rgba(70,95,20,.55)', corpse: { limb: '#1f2a12', head: '#2c3a18', gun: '#000', accent: '#1f2a12' }, dropA: d.kind === 'bloater' ? .25 : .12, dropH: .05 });
     if (d.boss) Object.assign(this, { phase2: false, barrageCd: 4, summonCd: 9 });
+    if (d.kind === 'walker' || d.kind === 'runner') this.skin = Object.assign({ gun: '#000', accent: d.col.accent }, pick(ZSKIN)); // they were people once
+    if (d.kind !== 'spitter' && d.kind !== 'bloater') { this.blood = '#7a0c12'; this.decal = 'rgba(80,5,10,.6)'; this.corpse = { limb: '#2a1614', head: '#3a2220', gun: '#000', accent: '#2a1614' }; }
+    if (o.lurk) { this.mode = 'lurk'; this.lurk = true; Object.assign(this.rig, { lean: 1, dead: 1, bd: rand(TAU), flip: 1 }); this.rig.J = computeJoints(this); } // playing dead among the victims
   }
-  wake() { if (this.mode === 'hunt' || !this.alive) return; this.mode = 'hunt'; this.alert = this.wasAlert = true; this.reactT = rand(.15, .5); this.groanT = 0; this.say(this.def.boss ? '!!' : '!'); }
+  wake() {
+    if (!this.alive) return;
+    if (this.mode === 'lurk') { this.lurk = false; this.mode = 'hunt'; this.alert = this.wasAlert = true; this.reactT = .5; if (this.skin) this.skin.accent = this.def.col.accent; Snd.play('sting'); Snd.play('zscreech'); Cam.addShake(.25); this.say('!!'); return; }
+    if (this.mode === 'hunt') return; this.mode = 'hunt'; this.alert = this.wasAlert = true; this.reactT = rand(.15, .5); this.groanT = 0; this.say(this.def.boss ? '!!' : '!'); }
   alertTo() { this.wake(); }
-  hear() { this.wake(); }
+  hear(x, y) { if (this.mode === 'lurk' && dist(x, y, this.x, this.y) > 170) return; this.wake(); }
   suppressed() { this.wake(); }
   onBulletTime() { }
   tryEvade() { return false; }
   onExplosion(x, y) { this.wake(); if (!this.def.heavy) this.stagger(.5, (this.x - x) * 1.5, (this.y - y) * 1.5); }
   ignite(t) { super.ignite(t); this.panicT = 0; } // the dead do not panic: they keep coming, on fire
   die(info, dir) {
-    super.die(info, dir); Snd.play('zdie');
+    super.die(info, dir); Snd.play('zdie'); if (info.head) FX.debris(this.x, this.y, 10, '#5a0a0e', Math.cos(dir), Math.sin(dir));
     if (this.def.kind === 'bloater' && !this.popped) { this.popped = true; const x = this.x, y = this.y; G.after(.06, () => acidBurst(x, y, 95, 34 * this.dmgK, this)); }
     if (this.def.boss) Zombies.onBossDead(this);
   }
   update(dt) {
     if (!this.alive) return super.update(dt);
+    if (this.mode === 'lurk') { this.dP = dist(this.x, this.y, P.x, P.y); if (P.alive && this.dP < 105) this.wake(); return; }
     const d = this.def;
     this.barkT -= dt; this.hitT -= dt; this.confT -= dt; this.reactT -= dt; this.atkCd -= dt; this.spitCd -= dt; this.chargeCd -= dt; this.groanT -= dt; this.lungeCd -= dt; this.lungeT -= dt;
     this.strikeT = Math.max(0, this.strikeT - dt);
@@ -246,6 +253,7 @@ const Zombies = {
     if (!this.sfx && Snd.ctx) { this.sfx = true; for (const k of ZSFX) Snd.loadSmp(k); }
     // OUTBREAK ARMORY: your loadout, topped up to three guns, with deeper reserves for horde fighting
     const kit = Save.data.loadout.slice(); for (const id of ['shotgun', 'smg', 'flame']) if (kit.length < 3 && !kit.includes(id)) kit.push(id);
+    this.dress(m); this.beatT = 0; this.scareT = rand(8, 14); this.flkT = 0;
     P.slots = kit.map(id => ({ id, mag: WEAPONS[id].mag, reserve: Math.round(WEAPONS[id].reserve * (1 + .35 * upg('ammo')) * 1.6) })); P.cur = 0; P.weapon = kit[0];
   },
   count() { let n = 0; for (const e of Enemies) if (e.alive && e.zombie) n++; return n; },
@@ -293,7 +301,7 @@ const Zombies = {
   },
   update(dt) {
     if (!(MISSIONS[G.mi] || {}).zombie) return;
-    Flow.update(dt);
+    Flow.update(dt); this.atmosphere(dt);
     if (this.surgeMark && (this.surgeMark.t -= dt) <= 0) this.surgeMark = null;
     for (const g of this.globs) {
       g.t += dt; const u = Math.min(1, g.t / g.T); g.x = lerp(g.x0, g.x1, u); g.y = lerp(g.y0, g.y1, u); g.z = Math.sin(Math.PI * u) * g.H;
@@ -333,6 +341,7 @@ const Zombies = {
   },
   drawExtra(x, e) {
     const J = e.rig.J; if (!J || !e.alive) return; const k = J.k, d = e.def;
+    { const r = RNG(e.id * 97 + 3); x.fillStyle = 'rgba(105,6,10,.85)'; for (let i = 0; i < 3; i++) { const t = r(); x.beginPath(); x.arc(lerp(J.hip.x, J.chest.x, t) + (r() - .5) * 4 * k, lerp(J.hip.y, J.chest.y, t) + (r() - .5) * 4 * k, (1.2 + r() * 1.6) * k, 0, TAU); x.fill(); } } // bite wounds
     if (e.emerge > 0) { x.fillStyle = 'rgba(30,40,20,.7)'; x.beginPath(); x.ellipse(e.x, e.y + 2, 18 * e.baseScale, 12 * e.baseScale, 0, 0, TAU); x.fill(); }
     if (d.kind === 'bloater') {
       const sw = 1 + Math.sin(G.time * 6 + e.id) * .06 + (e.atkT > 0 ? (1 - e.atkT / d.windup) * .7 : 0), bx = lerp(J.hip.x, J.chest.x, .55), by = lerp(J.hip.y, J.chest.y, .55);
@@ -343,6 +352,7 @@ const Zombies = {
     if (d.boss) { x.strokeStyle = `rgba(${ACID},${.35 + .2 * Math.sin(G.time * 4)})`; x.lineWidth = 2; x.beginPath(); x.arc(e.x, e.y, 26 * k, 0, TAU); x.stroke(); }
   },
   drawAir(x, on) {
+    if (this.dark()) this.drawBeam(x);
     for (const p of this.pools) if (on(p.x, p.y, p.r)) { const a = clamp(Math.min(p.t * 4, p.life - p.t), 0, 1); const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 1.3); g.addColorStop(0, `rgba(${ACID},${.16 * a})`); g.addColorStop(1, `rgba(${ACID},0)`); x.fillStyle = g; x.fillRect(p.x - p.r * 1.3, p.y - p.r * 1.3, p.r * 2.6, p.r * 2.6); }
     for (const g of this.globs) {
       const u = Math.min(1, g.t / g.T), R = g.big ? 46 : 34; // landing telegraph
@@ -448,3 +458,114 @@ const ZENDING = [[
   { s: 'zboss', span: 3, h: 250, cap: [['tl', 'Patient Zero went down screaming.'], ['br', 'Across the tower, the infected dropped where they stood.']] },
   { s: 'zend', span: 3, h: 250, cap: [['tl', 'By sunrise the vats were ash.'], ['br', 'Protocol complete. Again.']] }
 ]];
+
+/* ---------- survival horror layer: flashlight darkness, victims, lurking corpses, gore, grain, heartbeat, ambient scares ---------- */
+const VICTIM = [{ limb: '#5c5f66', head: '#b9ada0' }, { limb: '#9a9a96', head: '#c4b6a6' }, { limb: '#2f3e5c', head: '#b9ada0' }, { limb: '#d8d8d4', head: '#c4b6a6' }, { limb: '#5a3a30', head: '#b0a090' }];
+const ZSKIN = [{ limb: '#6d6a62', head: '#9a9488' }, { limb: '#4c5566', head: '#948c80' }, { limb: '#8a8a86', head: '#a8a294' }, { limb: '#5a3a32', head: '#8e8578' }, { limb: '#6f7a5a', head: '#8f9a78' }];
+const SCRAWL = ['HELP', 'THEY GET UP', 'DONT LET THEM BITE', 'RUN', 'NOT DEAD', 'GOD HELP US'];
+ZSFX.push('heart', 'metal_clang');
+Object.assign(SFX, {
+  heart() { if (!Snd.sample('heart', .8, 1)) { Snd.tone(.12, { f: 62, f2: 40, g: .5, dest: Snd.master }); Snd.tone(.12, { f: 58, f2: 38, g: .38, delay: .16, dest: Snd.master }); } },
+  scream() { Snd.tone(1.3, { f: rand(700, 900), f2: rand(300, 420), type: 'sawtooth', g: .025 }); Snd.noise(1.2, { f: 1500, type: 'bandpass', q: 6, g: .05 }); },
+  bang() { if (!Snd.sample('door_break', .22, .6 + Math.random() * .2)) Snd.noise(.3, { f: 300, g: .3 }); },
+  clang() { if (!Snd.sample('metal_clang', .2, .7 + Math.random() * .2)) Snd.tone(.8, { f: 420, f2: 380, type: 'triangle', g: .05 }); }
+});
+// a dead body pressed into the floor decal: blood pool, drag trail, handprints, articulated corpse
+function bakeCorpse(x, y, pal, o = {}) {
+  const d = World.dx, dir = o.dir ?? rand(TAU), r = rand(20, 32);
+  let g = d.createRadialGradient(x, y, 2, x, y, r * 1.3); g.addColorStop(0, 'rgba(95,4,8,.88)'); g.addColorStop(.65, 'rgba(70,3,6,.6)'); g.addColorStop(1, 'rgba(45,2,4,0)');
+  d.fillStyle = g; d.beginPath(); d.ellipse(x, y, r * 1.3, r, dir, 0, TAU); d.fill();
+  if (o.trail !== false && Math.random() < .65) { // dragged here
+    const a = rand(TAU), len = rand(70, 170); d.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      d.strokeStyle = `rgba(80,4,8,${rand(.18, .35)})`; d.lineWidth = rand(3, 10); d.beginPath(); d.moveTo(x, y); let px = x, py = y;
+      for (let s = 0; s < 8; s++) { const nx = px + Math.cos(a) * len / 8 + rand(-3, 3), ny = py + Math.sin(a) * len / 8 + rand(-3, 3); if (solidCode(tileOf(nx), tileOf(ny), true)) break; px = nx; py = ny; d.lineTo(px, py); }
+      d.stroke();
+    }
+    d.fillStyle = 'rgba(90,5,9,.6)';
+    for (let s = 1; s < 4; s++) { const hx = x + Math.cos(a) * len * s / 4 + rand(-8, 8), hy = y + Math.sin(a) * len * s / 4 + rand(-8, 8); if (solidCode(tileOf(hx), tileOf(hy), true)) break; d.beginPath(); d.ellipse(hx, hy, 3.2, 4, a, 0, TAU); d.fill(); for (let f = 0; f < 4; f++) { const fa = a - .6 + f * .4; d.beginPath(); d.arc(hx + Math.cos(fa) * 6, hy + Math.sin(fa) * 6, 1.3, 0, TAU); d.fill(); } }
+  }
+  for (let i = 0; i < 8; i++) { d.fillStyle = `rgba(${90 + Math.random() * 40 | 0},4,8,${rand(.4, .8)})`; d.beginPath(); d.arc(x + rand(-r * 1.6, r * 1.6), y + rand(-r * 1.6, r * 1.6), rand(1, 3.5), 0, TAU); d.fill(); }
+  if (o.body !== false) {
+    const c = { x, y, vx: 0, vy: 0, z: 0, scale: 1, zombie: true, aim: rand(TAU), state: 'dead', rig: makeRig(), deathDir: dir };
+    Object.assign(c.rig, { lean: 1, dead: 1, bd: dir, flip: 1, tuck: 0, spd: 0 });
+    const J = computeJoints(c); d.globalAlpha = .92; drawRig(d, c, { limb: pal.limb, head: pal.head, gun: '#000', accent: pal.limb }, J); d.globalAlpha = 1;
+    d.fillStyle = 'rgba(110,6,10,.8)'; d.beginPath(); d.arc(J.chest.x + rand(-2, 2), J.chest.y + rand(-2, 2), rand(2.5, 4), 0, TAU); d.arc(J.head.x, J.head.y, 2.2, 0, TAU); d.fill();
+  }
+}
+Object.assign(Zombies, {
+  cone: null, beatT: 0, scareT: 12, flkT: 0, grain: null,
+  dark() { const m = MISSIONS[G.mi]; return !!(m && m.zombie) && (G.state === 'play' || G.state === 'pause' || G.state === 'dead' || G.state === 'results'); },
+  dress(m) {
+    const W = World, R = RNG(m.seed * 31 + 7), free = r => { const out = []; for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) { const i = tIdx(x, y); if (walkT(i) && !W.doorAt[i] && W.reach[i] >= 0) out.push([x, y]); } return out; };
+    for (const l of W.lights) { const inStart = W.startRoom && tileOf(l.x) >= W.startRoom.x0 && tileOf(l.x) <= W.startRoom.x1 && tileOf(l.y) >= W.startRoom.y0 && tileOf(l.y) <= W.startRoom.y1; const q = R(); if (!inStart && q < .4) l.on = false; else if (q < .8) l.flick = true; }
+    const spots = [];
+    for (const r of W.rooms) {
+      if (r.corr || r === W.startRoom) continue; const cells = free(r); if (!cells.length) continue;
+      const n = R() < .75 ? 1 + (R() < .4 ? 1 : 0) : 0;
+      for (let k = 0; k < n; k++) { const c = cells[Math.floor(R() * cells.length)]; spots.push({ x: c[0] * TS + 20 + rand(-8, 8), y: c[1] * TS + 20 + rand(-8, 8) }); }
+      if (R() < .45) for (let k = 0; k < 6; k++) { const c = cells[Math.floor(R() * cells.length)]; bakeCorpse(c[0] * TS + 20, c[1] * TS + 20, VICTIM[0], { body: false, trail: false }); } // gore without a body
+    }
+    for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+    let lurk = m.lurk || 0;
+    for (const s of spots) {
+      const pal = m.theme === 'lab' && R() < .5 ? VICTIM[3] : VICTIM[Math.floor(R() * VICTIM.length)];
+      if (lurk > 0 && dist(s.x, s.y, W.start.x, W.start.y) > 320) { lurk--; bakeCorpse(s.x, s.y, pal, { body: false }); const z = spawnEnemy('walker', s.x, s.y, { lurk: true }); z.skin = { limb: pal.limb, head: pal.head, gun: '#000', accent: pal.limb }; }
+      else bakeCorpse(s.x, s.y, pal);
+    }
+    // blood smeared on walls, scrawled warnings on the floor
+    const d = World.dx;
+    for (let n = 0; n < W.W * W.H / 45; n++) {
+      const tx = 1 + Math.floor(R() * (W.W - 2)), ty = 1 + Math.floor(R() * (W.H - 2)), t = W.T[tIdx(tx, ty)]; if (t !== 1 && t !== 3) continue;
+      const opens = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([ox, oy]) => W.T[tIdx(tx + ox, ty + oy)] === 0); if (!opens.length) continue;
+      const [ox, oy] = opens[0], ex = tx * TS + 20 + ox * 19, ey = ty * TS + 20 + oy * 19;
+      d.fillStyle = `rgba(${80 + R() * 40 | 0},4,8,${.35 + R() * .4})`;
+      for (let k = 0; k < 5; k++) { const s = (R() - .5) * 30; d.beginPath(); d.ellipse(ex + (oy ? s : 0), ey + (ox ? s : 0), ox ? 2.5 : 4 + R() * 4, oy ? 2.5 : 4 + R() * 4, 0, 0, TAU); d.fill(); }
+      if (R() < .5) { d.fillRect(ex - (oy ? 1 : 0) + (ox ? ox * 2 : rand(-10, 10)), ey + (oy ? oy * 2 : rand(-10, 10)), ox ? rand(10, 26) * ox : 2, oy ? rand(10, 26) * oy : 2); }
+    }
+    const rooms = W.rooms.filter(r => !r.corr && r !== W.startRoom);
+    for (let n = 0; n < 2 && rooms.length; n++) {
+      const r = rooms[Math.floor(R() * rooms.length)], cells = free(r); if (!cells.length) continue; const c = cells[Math.floor(R() * cells.length)];
+      d.save(); d.translate(c[0] * TS + 20, c[1] * TS + 20); d.rotate(rand(-.5, .5)); d.font = 'italic 900 22px Impact, Arial Black, sans-serif'; d.textAlign = 'center'; d.fillStyle = 'rgba(110,6,10,.75)'; d.fillText(SCRAWL[Math.floor(R() * SCRAWL.length)], 0, 0);
+      d.fillStyle = 'rgba(110,6,10,.5)'; for (let k = 0; k < 6; k++) d.fillRect(rand(-40, 40), rand(2, 6), 1.5, rand(4, 12)); d.restore();
+    }
+  },
+  // the player's flashlight cuts a wall-occluded cone out of the darkness
+  flashHole(lx) {
+    const a = P.aim, Rr = 440, half = .48, N = 28, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const t = a - half + 2 * half * i / N, cx = Math.cos(t), cy = Math.sin(t); let d = 18;
+      for (; d < Rr; d += 8) { const c = solidCode(tileOf(P.x + cx * d), tileOf(P.y + cy * d), true); if (c === 1 || c === 3 || c === 9) { d += 6; break; } }
+      pts.push(P.x + cx * d, P.y + cy * d);
+    }
+    this.cone = pts; this.flkT -= .016;
+    const flick = this.flkT > 0 ? (Math.random() < .5 ? .15 : .7) : P.alive ? 1 : .4;
+    lx.save(); lx.globalAlpha = flick; lx.beginPath(); lx.moveTo(P.x, P.y); for (let i = 0; i < pts.length; i += 2) lx.lineTo(pts[i], pts[i + 1]); lx.closePath();
+    const g = lx.createRadialGradient(P.x, P.y, 8, P.x, P.y, Rr); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); lx.fillStyle = g; lx.fill();
+    lx.globalAlpha = 1; const h = lx.createRadialGradient(P.x, P.y, 0, P.x, P.y, 95); h.addColorStop(0, 'rgba(255,255,255,.55)'); h.addColorStop(1, 'rgba(255,255,255,0)'); lx.fillStyle = h; lx.fillRect(P.x - 95, P.y - 95, 190, 190); lx.restore();
+  },
+  drawBeam(x) {
+    const p = this.cone; if (!p || this.flkT > 0) return;
+    x.beginPath(); x.moveTo(P.x, P.y); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.closePath();
+    const g = x.createRadialGradient(P.x, P.y, 10, P.x, P.y, 440); g.addColorStop(0, 'rgba(255,240,205,.09)'); g.addColorStop(1, 'rgba(255,240,205,0)'); x.fillStyle = g; x.fill();
+  },
+  post(x, w, h) { // film grain, a sick tint and a heavier vignette
+    if (!this.dark()) return;
+    if (!this.grain) { const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), im = g.createImageData(160, 160); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = Math.random() * 40 | 0; } g.putImageData(im, 0, 0); this.grain = x.createPattern(c, 'repeat'); }
+    x.save(); x.fillStyle = 'rgba(40,10,6,.08)'; x.fillRect(0, 0, w, h);
+    x.translate(Math.random() * 160 | 0, Math.random() * 160 | 0); x.fillStyle = this.grain; x.globalAlpha = .55; x.fillRect(-160, -160, w + 320, h + 320); x.restore();
+    const v = x.createRadialGradient(w / 2, h / 2, h * .32, w / 2, h / 2, h * .85); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.6)'); x.fillStyle = v; x.fillRect(0, 0, w, h);
+  },
+  atmosphere(dt) {
+    if (!P.alive) return;
+    let near = 0; for (const e of Enemies) if (e.alive && e.zombie && e.mode === 'hunt' && e.dP < 230) near++;
+    this.beatT -= dt; if ((P.hp < P.maxHp * .35 || near >= 4) && this.beatT <= 0) { Snd.play('heart'); this.beatT = P.hp < P.maxHp * .2 ? .55 : .85; }
+    this.scareT -= dt;
+    if (this.scareT <= 0) {
+      this.scareT = rand(10, 22); const q = Math.random();
+      if (q < .25) Snd.play('scream'); else if (q < .45) Snd.play('bang'); else if (q < .6) Snd.play('clang');
+      else if (q < .8) { this.flkT = rand(.6, 1.3); Snd.play('light'); } // the flashlight stutters
+      else for (const l of World.lights) if (l.on && dist(l.x, l.y, P.x, P.y) < 450) { l.flick = true; break; }
+    }
+  }
+});

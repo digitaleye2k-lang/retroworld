@@ -96,7 +96,7 @@ function render() {
   x.fillStyle = 'rgba(0,0,0,.4)';
   for (const e of Enemies) if (on(e.x, e.y, 40)) { x.beginPath(); x.ellipse(e.x + 2, e.y + 3, 10 * e.scale, 8 * e.scale, 0, 0, TAU); x.fill(); }
   { const sc = 1 - P.z * .012; x.beginPath(); x.ellipse(P.x + 2, P.y + 3, 10 * sc, 8 * sc, 0, 0, TAU); x.fill(); }
-  for (const e of Enemies) if (on(e.x, e.y, 40)) { if (e.hitT > 1.38 && e.alive) drawRig(x, e, { limb: '#fff', head: '#fff', gun: '#fff', accent: '#fff' }); else drawRig(x, e, e.def.col); if (e.zombie) Zombies.drawExtra(x, e); }
+  for (const e of Enemies) if (on(e.x, e.y, 40)) { if (e.hitT > 1.38 && e.alive) drawRig(x, e, { limb: '#fff', head: '#fff', gun: '#fff', accent: '#fff' }); else drawRig(x, e, e.skin || e.def.col); if (e.zombie) Zombies.drawExtra(x, e); }
   for (const t of P.trail) { x.globalAlpha = (1 - t.t / .3) * .28; drawRig(x, P, { limb: '#4fe3ff', head: '#4fe3ff', gun: '#4fe3ff', accent: '#4fe3ff' }, t.J); }
   x.globalAlpha = P.iframes > 0 && P.alive ? .75 : 1;
   drawRig(x, P, P.lastStandT > 0 ? { limb: '#ffd0d0', head: '#fff', gun: '#8d949e', accent: '#ff2d3d' } : PCOL); x.globalAlpha = 1;
@@ -120,7 +120,7 @@ function render() {
   lx.setTransform(hs, 0, 0, hs, w / 4 - camx * hs, h / 4 - camy * hs); lx.globalCompositeOperation = 'destination-out';
   for (const l of W.lights) if (l.a > 0 && on(l.x, l.y, l.r)) { lx.globalAlpha = l.a; lx.drawImage(l.mask, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
   lx.globalAlpha = 1; const hole = (px, py, r, a) => { const g = lx.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); lx.fillStyle = g; lx.fillRect(px - r, py - r, r * 2, r * 2); };
-  hole(P.x, P.y, 170, .62);
+  if (Zombies.dark()) Zombies.flashHole(lx); else hole(P.x, P.y, 170, .62);
   for (const g of G.glows) if (on(g.x, g.y, g.r)) hole(g.x, g.y, g.r, Math.min(1, g.t / g.max + .2));
   for (const b of Bullets) if (on(b.x, b.y, 60)) hole(b.x, b.y, b.flame ? 55 : 26, .5);
   x.drawImage(View.L, x0, y0, vw, vh);
@@ -183,6 +183,7 @@ function render() {
   const low = P.alive ? clamp(1 - P.hp / (P.maxHp * .4), 0, 1) : 1, ht = clamp(P.hurtT / .6, 0, 1), red = Math.max(ht * .5, low * (.25 + .12 * Math.sin(G.rt * 6)));
   if (red > .01) { const v3 = x.createRadialGradient(w / 2, h / 2, h * .3, w / 2, h / 2, h * .8); v3.addColorStop(0, 'rgba(255,0,20,0)'); v3.addColorStop(1, `rgba(255,0,20,${red})`); x.fillStyle = v3; x.fillRect(0, 0, w, h); }
   if (G.flash > .01) { x.fillStyle = `rgba(255,240,210,${G.flash})`; x.fillRect(0, 0, w, h); }
+  Zombies.post(x, w, h);
   drawHUD(x, w, h, S, camx, camy);
 }
 
