@@ -64,7 +64,7 @@ class Ads {
             new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("Ads in Shadow Protocol")
                     .setMessage("Shadow Protocol is free and shows a short ad now and then between missions — never during play.\n\n"
-                            + "May our ad partners (Unity LevelPlay and Unity Ads) use your device's advertising ID to show ads that suit you? "
+                            + "May our ad partners (Unity LevelPlay, Unity Ads and Google AdMob) use your device's advertising ID to show ads that suit you? "
                             + "If you say no, you'll still see ads, but they won't be personalised.\n\n"
                             + "You can change this any time in Settings → Ad privacy.")
                     .setCancelable(false)
