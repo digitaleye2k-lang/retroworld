@@ -50,10 +50,20 @@ import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
 import java.util.concurrent.atomic.AtomicBoolean;
 import android.widget.Toast;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.webkit.JavascriptInterface;
 
 /** Retro World — opens the site in Mobile Mode, full screen, as an app. */
 public class MainActivity extends Activity {
     private static final String HOME = "https://retroworld.eu.cc/?view=mobile&app=1";
+    private static final String VERSION = "1.2.0";
+    private SharedPreferences prefs;
+    private boolean immersiveOn = true;
     private static final int FILE_REQ = 7;
     private WebView web;
     private FrameLayout root;
@@ -81,7 +91,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        prefs = getSharedPreferences("rw_app", MODE_PRIVATE);
+        immersiveOn = prefs.getBoolean("immersive", true);
+        if (prefs.getBoolean("keepOn", true)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        applyOrientation(prefs.getString("orient", "auto"));
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF121316);
         web = new WebView(this);
@@ -106,7 +119,9 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setSupportZoom(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        s.setUserAgentString(s.getUserAgentString() + " RetroWorldApp/1.1");
+        s.setUserAgentString(s.getUserAgentString() + " RetroWorldApp/" + VERSION);
+        s.setTextZoom(prefs.getInt("textZoom", 100));
+        web.addJavascriptInterface(new Bridge(), "RWNative");
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.setBackgroundColor(0xFF121316);
@@ -257,7 +272,40 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Settings the page's Controls & app panel can change (assets/rw-easypad.js). Only harmless, local actions. */
+    private class Bridge {
+        @JavascriptInterface public String getVersion() { return VERSION; }
+        @JavascriptInterface public void vibrate(int ms) {
+            final int d = Math.max(5, Math.min(80, ms));
+            try {
+                Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE)); else v.vibrate(d);
+            } catch (Exception e) { }
+        }
+        @JavascriptInterface public String getOrientation() { return prefs.getString("orient", "auto"); }
+        @JavascriptInterface public void setOrientation(String o) {
+            final String v = "portrait".equals(o) || "landscape".equals(o) ? o : "auto";
+            prefs.edit().putString("orient", v).apply(); runOnUiThread(() -> applyOrientation(v));
+        }
+        @JavascriptInterface public boolean getImmersive() { return immersiveOn; }
+        @JavascriptInterface public void setImmersive(boolean on) { immersiveOn = on; prefs.edit().putBoolean("immersive", on).apply(); runOnUiThread(MainActivity.this::immersive); }
+        @JavascriptInterface public boolean getKeepScreenOn() { return prefs.getBoolean("keepOn", true); }
+        @JavascriptInterface public void setKeepScreenOn(boolean on) {
+            prefs.edit().putBoolean("keepOn", on).apply();
+            runOnUiThread(() -> { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
+        }
+        @JavascriptInterface public int getTextZoom() { return prefs.getInt("textZoom", 100); }
+        @JavascriptInterface public void setTextZoom(int z) { final int v = Math.max(80, Math.min(140, z)); prefs.edit().putInt("textZoom", v).apply(); runOnUiThread(() -> web.getSettings().setTextZoom(v)); }
+        @JavascriptInterface public void clearCache() { runOnUiThread(() -> { web.clearCache(true); web.reload(); Toast.makeText(MainActivity.this, "Cache cleared", Toast.LENGTH_SHORT).show(); }); }
+    }
+    private void applyOrientation(String o) {
+        setRequestedOrientation("portrait".equals(o) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            : "landscape".equals(o) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+
     private void immersive() {
+        if (!immersiveOn) { getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE); return; }
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
@@ -278,7 +326,7 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (customView != null) { web.getWebChromeClient().onHideCustomView(); return; }
         // let the page handle Back first (close game / detail sheet), then exit on double press
-        web.evaluateJavascript("(function(){var p=document.getElementById('player');if(p&&p.classList.contains('open')){var c=p.querySelector('.close,.player-x');if(c){c.click();return 'h'}}"
+        web.evaluateJavascript("(function(){var s=document.getElementById('rwEPs');if(s&&s.classList.contains('on')){s.classList.remove('on');return 'h'}var p=document.getElementById('player');if(p&&p.classList.contains('open')){var c=p.querySelector('.close,.player-x');if(c){c.click();return 'h'}}"
             + "var d=document.getElementById('mDetail');if(d&&d.classList.contains('open')){d.classList.remove('open');return 'h'}return 'n'})()", v -> {
             if (v != null && v.contains("h")) return;
             if (web.canGoBack()) { web.goBack(); return; }

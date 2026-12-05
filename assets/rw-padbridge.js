@@ -29,7 +29,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prevT)
  const f=frame();const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
  if(!f||!gp){if(held.size)releaseAll(f&&win(f));if(cur)cur.style.display='none';prevBtn=[];return}
  const w=win(f);if(!w)return;const B=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),ax=i=>gp.axes[i]||0;
- const nm=name(f),native=NATIVE.has(nm),wasd=WASD.has(nm),sel=B(8),ptr=POINTER.has(nm);hint(nm,native,ptr);
+ const nm=name(f),native=NATIVE.has(nm),wasd=WASD.has(nm),sel=B(8),ptr=POINTER.has(nm);if(!/Easy Controls/.test(gp.id||''))hint(nm,native,ptr);
  if(ptr){[...held.keys()].forEach(id=>release(w,id));const o=OVR[nm];if(o)[0,1,2,3].forEach(b=>{if(o[b]){if(B(b)&&!prevBtn[b])key(w,'keydown',K[o[b]]),key(w,'keyup',K[o[b]])}});if(B(1)&&!prevBtn[1]&&!OVR[nm])key(w,'keydown',K.bs),key(w,'keyup',K.bs)}
  else if(!native){const o=OVR[nm]||{};
   const dirs=[['up',B(12)||ax(1)<-.5,'w'],['dn',B(13)||ax(1)>.5,'s'],['lf',B(14)||ax(0)<-.5,'a'],['rt',B(15)||ax(0)>.5,'d']];
@@ -48,5 +48,5 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prevT)
  prevBtn=gp.buttons.map(b=>!!b.pressed);prevClick=click}
 requestAnimationFrame(loop);
 new MutationObserver(()=>{if(!document.body.classList.contains('game-active')){hinted='';releaseAll(null);if(cur)cur.style.display='none';cx=-1}}).observe(document.body,{attributes:true,attributeFilter:['class']});
-window.RWPadBridge={native:NATIVE};
+window.RWPadBridge={native:NATIVE,pointer:POINTER};
 })();

@@ -53,6 +53,8 @@ function profile(){let n='Guest',av='🎮',acc='',t='',m='',theme='',an='';try{c
  +'<button class="row" data-act="console"><span>🎮</span><div><b>Console mode</b><small>PS4 / Xbox / Switch style menu</small></div><i>›</i></button>'
  +'<button class="row" data-act="classic"><span>🖥️</span><div><b>Classic website</b><small>The normal Retro World view</small></div><i>›</i></button>'
  +'<button class="row" data-act="theme"><span>'+(dark?'🌙':'☀️')+'</span><div><b>Appearance</b><small>'+(dark?'Dark theme':'Light theme')+' — tap to switch</small></div><i>›</i></button>'
+ +'<h4 class="m-set">Controls &amp; app</h4>'
+ +'<button class="row" data-act="easypad"><span>🕹️</span><div><b>Game controls &amp; app settings</b><small>Easy on-screen gamepad, size, vibration'+(/RetroWorldApp/.test(navigator.userAgent)?', rotation, text size':'')+'</small></div><i>›</i></button>'
  +'<h4 class="m-set">Family &amp; accessibility</h4>'
  +swRow('kids','🧸','Kids mode','Hide games with realistic violence',kidsOn())
  +swRow('large','🔠','Larger text','Bigger titles and descriptions',document.documentElement.classList.contains('rw-large'))
@@ -87,7 +89,7 @@ function build(){if(built)return;built=true;root=document.createElement('div');r
   if((x=t.closest('[data-sort]'))){sortBy=x.dataset.sort;render();return}
   if((x=t.closest('[data-mview]'))){ls.set('rw_mob_view',x.dataset.mview);render();return}
   if((x=t.closest('[data-more]'))){filter=x.dataset.more;tab='lib';render();return}
-  if((x=t.closest('[data-act]'))){const a=x.dataset.act;if(a==='kids'){window.RWKIDS&&RWKIDS.toggle()}else if(a==='large'||a==='calm'){const c='rw-'+a,v=!document.documentElement.classList.contains(c);document.documentElement.classList.toggle(c,v);ls.set(a==='large'?'rw_a11y_large':'rw_a11y_calm',v?'1':'0');render()}else if(a==='profile'){window.RWP&&RWP.openProfile&&RWP.openProfile()}else if(a==='theme'){const n=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=n;ls.set('rw_mob_theme',n);render()}else if(window.RWConsole)RWConsole.set(a);return}
+  if((x=t.closest('[data-act]'))){const a=x.dataset.act;if(a==='easypad'){window.RWEasyPad&&RWEasyPad.settings()}else if(a==='kids'){window.RWKIDS&&RWKIDS.toggle()}else if(a==='large'||a==='calm'){const c='rw-'+a,v=!document.documentElement.classList.contains(c);document.documentElement.classList.toggle(c,v);ls.set(a==='large'?'rw_a11y_large':'rw_a11y_calm',v?'1':'0');render()}else if(a==='profile'){window.RWP&&RWP.openProfile&&RWP.openProfile()}else if(a==='theme'){const n=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=n;ls.set('rw_mob_theme',n);render()}else if(window.RWConsole)RWConsole.set(a);return}
   if((x=t.closest('[data-open]'))){detail(x.dataset.open);return}});
  root.addEventListener('input',e=>{if(e.target.id!=='mQ')return;const q=e.target.value.trim().toLowerCase();const L=q?games.filter(g=>(g.title+' '+g.tags+' '+g.cats.join(' ')).toLowerCase().includes(q)):games.filter(g=>!g.locked).slice(0,18);$('mRes').innerHTML=(q?'':'<h4>Popular right now</h4>')+(L.length?L.map(g=>lrow(g)).join(''):'<div class="none">No games found for “'+esc(q)+'”</div>')})}
 function refreshAv(){try{const b=root.querySelector('.tp .av'),p=window.RWP&&RWP.active&&RWP.active(),a=p&&RWP.avatar&&RWP.avatar(p.avatar);if(b&&a)b.textContent=a.icon}catch(e){}}
