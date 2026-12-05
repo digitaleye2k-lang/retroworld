@@ -1,0 +1,28 @@
+name: Build Shadow Protocol APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['shadow-protocol-app/**', 'games/shadow-protocol/**', '.github/workflows/android-shadow.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Build release APK
+        working-directory: shadow-protocol-app
+        run: gradle --no-daemon assembleRelease
+      - name: Collect APK
+        run: cp shadow-protocol-app/app/build/outputs/apk/release/app-release.apk ShadowProtocol.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: ShadowProtocol-apk, path: ShadowProtocol.apk }
+      - name: Publish release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete shadow-protocol-android --yes --cleanup-tag 2>/dev/null || true
+          gh release create shadow-protocol-android ShadowProtocol.apk --title "Shadow Protocol Android (offline)" --notes "Offline Android build of Shadow Protocol with the Zombie Outbreak expansion. Sideload this APK (allow install from unknown sources)." --latest=false

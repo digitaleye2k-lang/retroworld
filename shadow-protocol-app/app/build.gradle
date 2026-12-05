@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+// The game is not duplicated in this folder: it is copied from games/shadow-protocol at build time,
+// together with the shared Retro World sound effects it uses (served at /assets/sfx/, which is
+// exactly where the game's '../../assets/sfx/' path points inside the app).
+def genAssets = layout.buildDirectory.dir('gen-assets')
+def sharedSfx = ['gun_pistol','gun_rifle','gun_auto','gun_sniper','gun_suppressed','gun_ak','mag_out','mag_in','ar_charge','pistol_rack','punch1','punch2','bone_snap','door_open','wood_drop','land_dirt','weapon_pickup','bricks','swipe','step_concrete1','step_concrete2','step_concrete3','step_concrete4']
+tasks.register('bundleGame', Sync) {
+    into genAssets
+    from('../../games/shadow-protocol') { into 'game' }
+    from('../../assets/sfx') { include sharedSfx.collect { it + '.mp3' }; into 'sfx' }
+}
+preBuild.dependsOn 'bundleGame'
+
+android {
+    namespace 'eu.cc.retroworld.shadowprotocol'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'eu.cc.retroworld.shadowprotocol'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    sourceSets { main { assets.srcDirs += [genAssets] } }
+    androidResources { noCompress += ['mp3', 'mp4'] }
+    signingConfigs {
+        release {
+            storeFile file('../../android-app/retroworld.jks')
+            storePassword 'retroworld'
+            keyAlias 'retroworld'
+            keyPassword 'retroworld'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
