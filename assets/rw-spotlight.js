@@ -78,8 +78,8 @@ function init(){read();build();renderTabs();renderRail();auto()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 addEventListener('rw-kids-change',()=>{read();renderTabs();renderRail()});
 // nav link "EPIC & 3D" → open that tab
-addEventListener('hashchange',()=>{if(location.hash==='#epic'){const b=$('[data-tab="1"]',root);if(b)b.click()}});
-if(location.hash==='#epic')addEventListener('load',()=>{const b=$('[data-tab="1"]',root);if(b)b.click()});
+const HT={'#epic':'1','#new':'0'};function hashTab(){const k=HT[location.hash];if(k==null)return;const b=$('[data-tab="'+k+'"]',root);if(b)b.click();root.scrollIntoView({behavior:'smooth',block:'start'})}
+addEventListener('hashchange',hashTab);if(HT[location.hash]!=null)addEventListener('load',()=>setTimeout(hashTab,50));
 })();
 
 /* ---------- ⚙ settings: background colour + effect ---------- */

@@ -144,3 +144,4 @@ header .nav>#rwA11yBtn{margin-left:auto!important}
 html:not(.rw-crt) body:before,html:not(.rw-crt) body::before{display:none!important}
 html:not(.rw-crt) .rw-thumb::after{background:linear-gradient(180deg,transparent 55%,#0c0d19)!important}
 html.rw-crt .rws-shot::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),radial-gradient(130% 100% at 50% 50%,transparent 60%,rgba(0,0,0,.45))}
+.rw-spot{scroll-margin-top:76px}
