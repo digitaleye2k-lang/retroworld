@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About | Retro World — Digital Eye</title><meta name="description" content="About Retro World by Digital Eye: a free browser arcade of 96 retro-style games for desktop, phone, tablet and handheld. No download, no sign-up."><link rel="canonical" href="https://retroworld.eu.cc/about.html"><meta name="theme-color" content="#090713"><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="assets/retro-theme.css"><style>:root{--ink:#f8f8ff;--cyan:#00ffff;--mag:#ff2bd6;--yellow:#ffe85c;--green:#67ff67;--red:#ff4b64;--muted:#9aa0c9}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:radial-gradient(circle at 50% -10%,#24164f 0,#090713 42%,#020207 100%);font-family:"Courier New",monospace;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background:repeating-linear-gradient(to bottom,transparent 0 3px,#fff 4px);mix-blend-mode:overlay;z-index:99}
+.shell{width:min(1180px,94vw);margin:auto}
+header{border-bottom:3px solid var(--cyan);background:#000c;position:sticky;top:0;z-index:20;backdrop-filter:blur(7px)}
+.brand{font-weight:900;letter-spacing:3px;color:var(--cyan);text-shadow:3px 3px 0 #542165}
+.brand small{display:block;color:var(--mag);font-size:10px;letter-spacing:2px;margin-top:4px}
+nav a{text-decoration:none;color:var(--muted);margin-left:18px;font-size:13px}
+nav a:hover{color:var(--yellow)}
+@keyframes blink{50%{opacity:.2}}
+.about{margin:52px 0;padding:24px;border:2px solid #3a3566;background:#0a0918}
+.about h2{color:var(--mag)}
+.about p{color:#c6c7de;line-height:1.7}
+footer{padding:28px 0 50px;color:#777da6;text-align:center;font-size:12px}
+@media(max-width:520px){nav{display:none}}
+:root{
+  --theme-glow:#24164f;
+  --theme-deep:#090713;
+}
+html[data-theme="cyan"]{
+  --cyan:#00ffff;--mag:#ff2bd6;--yellow:#ffe85c;--green:#67ff67;--red:#ff4b64;
+  --theme-glow:#24164f;--theme-deep:#090713;
+}
+html[data-theme="matrix"]{
+  --cyan:#59ff59;--mag:#a7ff35;--yellow:#e5ff75;--green:#00ff88;--red:#ff6b6b;
+  --theme-glow:#123516;--theme-deep:#031006;
+}
+html[data-theme="amber"]{
+  --cyan:#ffb33b;--mag:#ff7a00;--yellow:#ffe090;--green:#ffc552;--red:#ff5c35;
+  --theme-glow:#4c2b09;--theme-deep:#160b02;
+}
+html[data-theme="purple"]{
+  --cyan:#c58cff;--mag:#ff5df1;--yellow:#ffd4ff;--green:#86ffde;--red:#ff5e8b;
+  --theme-glow:#391257;--theme-deep:#12051a;
+}
+html[data-theme="red"]{
+  --cyan:#ff5f5f;--mag:#ff954d;--yellow:#ffe36c;--green:#ffba66;--red:#ff3131;
+  --theme-glow:#4a1010;--theme-deep:#160303;
+}
+html[data-theme="ice"]{
+  --cyan:#86dcff;--mag:#a9a2ff;--yellow:#effcff;--green:#90ffe0;--red:#ff8ca5;
+  --theme-glow:#123351;--theme-deep:#04101c;
+}
+body{background:radial-gradient(circle at 50% -10%,var(--theme-glow) 0,var(--theme-deep) 42%,#020207 100%)}
+@media(max-width:760px){.shell{width:min(96vw,1180px)}}
+@media(max-width:520px){header{position:relative}
+.brand{text-align:center;width:100%}}
+@keyframes toastPop{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.about{margin:58px 0 64px;padding:0;border:0;background:transparent}
+.about-hero{border:2px solid #3a3566;background:linear-gradient(180deg,#0d0b22,#080713);padding:30px;box-shadow:7px 7px 0 #05050b}
+.about-hero .eyebrow{color:var(--mag);font-size:12px;letter-spacing:3px;margin-bottom:10px}
+.about-hero h2{margin:0 0 14px;color:var(--cyan);font-size:clamp(28px,4vw,44px);letter-spacing:2px}
+.about-hero .lead{color:#e6e8ff;font-size:16px;line-height:1.8;max-width:900px}
+.about-hero .signature{margin-top:18px;color:var(--yellow);font-weight:bold;letter-spacing:2px}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.about-card{border:1px solid #39395f;background:#0a0a18;padding:18px;min-height:175px}
+.about-card h3{color:var(--cyan);margin:0 0 9px;font-size:17px;letter-spacing:1px}
+.about-card p{color:#bec2df;font-size:13px;line-height:1.6}
+.about-card strong{color:var(--yellow)}
+.about-card .big-icon{font-size:28px;margin-bottom:8px}
+.about-note{margin-top:18px;border-left:4px solid var(--yellow);background:#121120;padding:15px 18px;color:#bfc2dd;font-size:12px;line-height:1.65}
+.about-note strong{color:var(--yellow)}
+.about-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.about-links a{text-decoration:none;border:1px solid var(--green);color:var(--green);padding:10px 13px}
+.about-links a:hover{background:var(--green);color:#001000}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.about-hero{padding:20px}
+.about-grid,.guide-grid{grid-template-columns:1fr}}
+body.dynamic-bg{
+  background:#020207;
+}
+body.dynamic-bg::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 50% 15%,transparent 0,rgba(0,0,0,.18) 42%,rgba(0,0,0,.75) 100%)
+}
+.retro-ad-slot{
+  max-width:970px;margin:28px auto 34px;padding:12px;
+  border:1px solid #34345f;background:rgba(8,8,23,.92);
+  box-shadow:0 0 18px #00ffff18;text-align:center;overflow:hidden;
+}
+.retro-ad-label{
+  margin:0 0 8px;color:#777ca4;
+  font:10px "Courier New",monospace;letter-spacing:2px;
+}
+.retro-ad-inner{min-height:60px;display:flex;align-items:center;justify-content:center}
+@media(max-width:760px){.retro-ad-slot{margin:20px auto 26px;padding:8px;max-width:96vw}
+.retro-ad-inner{min-height:50px}}
+@keyframes bootScan{to{transform:translateY(4px)}}
+@keyframes bootGlowSweep{0%,35%{transform:translateX(-80%)}70%,100%{transform:translateX(80%)}}
+@keyframes bootBlink{50%{opacity:0}}
+@keyframes bootStartPulse{50%{filter:brightness(1.45);box-shadow:0 0 25px rgba(102,255,136,.28)}}
+body.boot-lock{overflow:hidden!important}
+@keyframes showcaseCinemaMove{
+  0%{transform:scale(1.045) translate3d(-.5%,.2%,0)}
+  50%{transform:scale(1.075) translate3d(.7%,-.4%,0)}
+  100%{transform:scale(1.045) translate3d(.1%,.1%,0)}
+}
+.news-section{
+  scroll-margin-top:92px;
+  margin:42px 0 54px;
+  position:relative;
+}
+.news-kicker{
+  color:var(--mag);font-size:11px;letter-spacing:3px;margin-bottom:8px;text-transform:uppercase
+}
+.news-heading{
+  margin:0 0 18px;color:var(--yellow);font-size:clamp(25px,4vw,38px);letter-spacing:3px;
+  text-shadow:3px 3px 0 rgba(103,70,0,.65)
+}
+.news-feature{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;
+  padding:24px;border:2px solid var(--cyan);
+  background:
+    linear-gradient(135deg,rgba(0,255,255,.045),transparent 30%),
+    linear-gradient(315deg,rgba(255,43,214,.055),transparent 35%),
+    #090918;
+  box-shadow:8px 8px 0 #031416,0 0 28px rgba(0,255,255,.08),inset 0 0 35px rgba(255,43,214,.025)
+}
+.news-feature::after{
+  content:"BETA BUILD";position:absolute;right:-42px;top:28px;transform:rotate(36deg);
+  width:190px;padding:7px 0;text-align:center;background:var(--mag);color:#150014;
+  font:900 10px "Courier New",monospace;letter-spacing:2px;box-shadow:0 0 15px rgba(255,43,214,.25)
+}
+.news-app-icon{
+  width:190px;aspect-ratio:1/1;border:2px solid #fff;background:#000;padding:8px;
+  box-shadow:6px 6px 0 #25102f,0 0 22px rgba(255,255,255,.08)
+}
+.news-app-icon img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:auto}
+.news-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.news-chip{
+  display:inline-block;border:1px solid #4e517a;background:#111126;color:#aeb3d8;
+  padding:5px 8px;font-size:9px;letter-spacing:1.5px
+}
+.news-chip.hot{border-color:var(--green);color:var(--green);background:#0a1a0d}
+.news-copy h3{margin:5px 0 10px;color:#fff;font-size:24px;letter-spacing:2px}
+.news-copy p{color:#c8cbea;line-height:1.65;font-size:12px;margin:0 0 11px}
+.news-copy strong{color:var(--cyan)}
+.news-wanted{
+  margin:15px 0;padding:13px 14px;border-left:3px solid var(--yellow);background:#0e0e20;
+  color:#d5d7ef;font-size:11px;line-height:1.6
+}
+.news-wanted b{color:var(--yellow)}
+.news-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;margin-top:9px}
+.news-checks span{color:#9fa4c7;font-size:10px}
+.news-checks span::before{content:"▸ ";color:var(--green)}
+.news-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px}
+.news-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;
+  border:2px solid var(--green);color:var(--green);background:#08160b;padding:11px 14px;
+  font:700 11px "Courier New",monospace;letter-spacing:1px;cursor:pointer;
+  box-shadow:3px 3px 0 #113418
+}
+.news-btn:hover{background:var(--green);color:#001204;transform:translate(-1px,-1px)}
+.news-btn.secondary{border-color:var(--cyan);color:var(--cyan);background:#071419;box-shadow:3px 3px 0 #0a3640}
+.news-btn.secondary:hover{background:var(--cyan);color:#001113}
+.news-btn.suggest{border-color:var(--yellow);color:var(--yellow);background:#191606;box-shadow:3px 3px 0 #4d4700}
+.news-btn.suggest:hover{background:var(--yellow);color:#181500}
+.news-fineprint{margin-top:12px;color:#747a9e;font-size:9px;line-height:1.5}
+.news-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.news-mini{border:1px solid #34365c;background:#090a18;padding:12px}
+.news-mini b{display:block;color:var(--mag);font-size:10px;letter-spacing:1.5px;margin-bottom:5px}
+.news-mini span{color:#9298bd;font-size:9px;line-height:1.5}
+@media(max-width:780px){.news-feature{grid-template-columns:1fr;padding:18px}
+.news-app-icon{width:150px;margin:auto}
+.news-copy h3{text-align:center;font-size:21px}
+.news-meta{justify-content:center}
+.news-actions{justify-content:center}
+.news-mini-grid{grid-template-columns:1fr}
+.news-checks{grid-template-columns:1fr}}
+body.brave-browser .game-social-rail{display:none!important}
+body.brave-browser .game-play-layout{grid-template-columns:minmax(0,1fr)!important}
+body.brave-browser .esc-note{display:none}
+body.admin-viewer-open{overflow:hidden!important}
+.epic-intro,.epic-news{scroll-margin-top:100px;margin:30px 0;padding:28px;border:2px solid var(--mag);background:linear-gradient(135deg,#20123c,#081c27);box-shadow:6px 6px 0 #080411}
+.epic-intro p,.epic-news p{max-width:900px;line-height:1.75;color:#d8d9ed;font-size:14px}
+.epic-news h3{color:var(--cyan);font-size:24px}
+.epic-news .cta{margin-right:12px}
+@media(max-width:600px){.epic-intro,.epic-news{padding:18px}}
+@keyframes vaultHue{to{filter:hue-rotate(360deg)}}
+@keyframes idnBounce{50%{transform:translateY(-10px)}}
+@keyframes idnSpin{to{transform:rotate(360deg)}}
+@keyframes idnFloat{50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes idnPulse{50%{transform:scale(1.12);box-shadow:0 0 28px var(--avatar-accent)}}
+@keyframes idnWig{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes idnGl{0%,90%{transform:none}93%{transform:translate(3px,-2px) skewX(8deg)}96%{transform:translate(-3px,2px)}}
+.np-head .shell{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 0}.np-logo{font-weight:900;letter-spacing:3px;color:var(--cyan);text-decoration:none;font-size:20px}.np-head nav{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}.np-head nav a{color:var(--ink,#e9ebf7);text-decoration:none;font-size:13px;letter-spacing:1px}.np-head nav a:hover{color:var(--cyan)}.np-main{padding:34px 0 20px}.np-back{display:inline-block;margin-bottom:12px;color:var(--cyan);text-decoration:none;font-size:13px;letter-spacing:1px}
+.ad-news{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:26px;align-items:center}
+.ad-video{width:100%;aspect-ratio:9/16;height:auto;display:block;border:3px solid #2a2950;border-radius:16px;background:#000;box-shadow:6px 6px 0 #05050b}
+.ad-news .news-actions a{text-decoration:none}
+@media(max-width:700px){.ad-news{grid-template-columns:1fr}.ad-video{max-width:320px;margin:0 auto}}
+#first-rep-37 .news-checks span{font-size:12.5px;line-height:1.5;color:#c8cbea}
+#first-rep-37 .news-checks b{color:#fff}
+</style><style>
+html{background:#07051a}body{background-color:#07051a}
+.ab{font-family:"Space Grotesk","Segoe UI",Roboto,Arial,sans-serif;color:#e9e5ff}
+.ab-hero{margin:10px 0 28px;padding:34px 34px 30px;border-radius:24px;border:1px solid rgba(255,255,255,.12);background:radial-gradient(120% 120% at 0 0,#2a1a5e 0,#120d30 55%,#0b0820 100%);box-shadow:0 30px 70px -35px rgba(120,60,255,.6)}
+.ab-kick{font:700 12px/1 inherit;letter-spacing:.24em;color:#7cf3ff;text-transform:uppercase}
+.ab-hero h1{margin:12px 0 14px;font-size:clamp(30px,4.6vw,52px);line-height:1.02;color:#fff;letter-spacing:-.01em}
+.ab-hero p{max-width:820px;font-size:17px;line-height:1.7;color:#d8d3f0;margin:0 0 12px}
+.ab-hero .ab-cta{display:inline-block;margin-top:10px;padding:14px 24px;border-radius:999px;background:#fff;color:#0b0820;font-weight:700;text-decoration:none}
+.ab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:28px}
+.ab-card{padding:24px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035)}
+.ab-card .ic{font-size:30px}
+.ab-card h2{margin:12px 0 8px;font-size:18px;color:#fff;letter-spacing:.02em}
+.ab-card p{margin:0;font-size:15px;line-height:1.65;color:#c9c3e6}
+.ab-card b{color:#ffd35c;font-weight:700}
+.ab h2.ab-sec{font-size:22px;color:#fff;margin:6px 0 14px}
+.ab-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:28px;counter-reset:s}
+.ab-step{padding:18px 18px 18px 58px;position:relative;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);font-size:14.5px;line-height:1.6;color:#c9c3e6}
+.ab-step::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:50%;background:#7cf3ff;color:#0b0820;font-weight:700;display:grid;place-items:center;font-size:14px}
+.ab-step b{display:block;color:#fff;margin-bottom:3px;font-size:15px}
+.ab-note{padding:16px 18px;border-radius:14px;border-left:3px solid #ff4fd8;background:rgba(255,79,216,.06);font-size:14px;line-height:1.6;color:#c9c3e6;margin-bottom:12px}
+.ab-note strong{color:#fff}
+@media(max-width:600px){.ab-hero{padding:24px 20px}.ab-hero p{font-size:16px}.ab-card{padding:20px}}
+</style>
+</head><body>
+<header class="np-head"><div class="shell"><a class="np-logo" href="index.html">RETRO WORLD</a><nav><a href="index.html#games">GAMES</a><a href="index.html#epic">EPIC &amp; 3D</a><a href="apps.html">APPS</a><a href="news.html">NEWS &amp; UPDATES</a><a href="about.html" aria-current="page">ABOUT</a></nav></div></header>
+<main class="shell np-main ab"><a class="np-back" href="index.html">← BACK TO THE GAMES</a>
+<section class="ab-hero"><div class="ab-kick">About Retro World</div><h1>Made for retro game lovers</h1>
+<p>Retro World by Digital Eye is for anyone who misses loading up a simple game, hearing crunchy beeps and seeing bright pixels on a dark screen. It celebrates old DOS games, 8-bit and 16-bit machines and coin-op cabinets: games that are quick to understand, hard to master and full of personality.</p>
+<p>Open the site, pick a game and play. No launcher, no account and no install. The library is curated to avoid filler and near-copies, so every game earns its place, and it works just as well on a phone, tablet or handheld as on a PC.</p>
+<a class="ab-cta" href="index.html">▶ Play now</a></section>
+<div class="ab-grid">
+<div class="ab-card"><div class="ic">🕹️</div><h2>96 curated games</h2><p>Shooters, racing, puzzles, platformers, sports, board games, survival and big Epic &amp; 3D adventures. Press <b>Play</b> and the game opens right inside Retro World.</p></div>
+<div class="ab-card"><div class="ic">🎮</div><h2>Play anywhere</h2><p>Built for desktop, laptop, Android phones, tablets and handheld gaming PCs such as the Steam Deck. Gamepads use the <b>D-pad or left stick</b>, <b>A</b> for action, <b>Start</b> to start and <b>B</b> to close a game. Perfect for a train ride or the sofa.</p></div>
+<div class="ab-card"><div class="ic">⚙️</div><h2>Make it yours</h2><p>The <b>⚙ settings</b> button lets you pick a background colour and effect (starfield, matrix rain, cyber grid and more), switch on the retro <b>CRT scanlines</b>, turn on <b>Kids mode</b>, or change text size, contrast and layout. Every game has its own sound effects.</p></div>
+<div class="ab-card"><div class="ic">🏆</div><h2>Profiles &amp; Trophy Room</h2><p>Create a free local profile to track plays, wins and best scores. In the <b>Trophy Room</b> you level up through 10 ranks, collect Bronze-to-Platinum trophies (plus secret ones), keep a daily check-in streak, finish weekly quests and earn tokens that unlock premium games.</p></div>
+<div class="ab-card"><div class="ic">🧸</div><h2>Kids mode</h2><p>Turn on Kids mode in <b>⚙ settings</b> to hide games with realistic violence from the whole arcade. A little bear on the gear icon shows when it's on.</p></div>
+<div class="ab-card"><div class="ic">💾</div><h2>Save &amp; load</h2><p>Your profile saves automatically in your browser. Use <b>Export save</b> and <b>Import save</b> to move your progress between PC and Android.</p></div>
+</div>
+<h2 class="ab-sec">Quick start</h2>
+<div class="ab-steps">
+<div class="ab-step"><b>Pick a game</b>Use the spotlight tabs or the game library and press Play.</div>
+<div class="ab-step"><b>Desktop controls</b>Most games use the arrow keys or WASD. Space is usually fire, jump or action, and Enter starts or restarts.</div>
+<div class="ab-step"><b>Phone, tablet &amp; handheld</b>Touch screens get on-screen controls. Gamepads work too: stick or D-pad to move, A for action, Start to begin, B to close.</div>
+<div class="ab-step"><b>Close a game</b>Press ✕ in the top-right corner of the game screen, or Esc on a keyboard.</div>
+<div class="ab-step"><b>Create a player</b>Tap the profile icon to create or load a player, then the 🏆 icon for trophies, check-ins and weekly quests.</div>
+<div class="ab-step"><b>Back up your save</b>Export your save from the profile screen and import it on another device whenever you like.</div>
+</div>
+<div class="ab-note"><strong>Local saves:</strong> profiles are stored in the browser on your device. Clearing site data, uninstalling the browser or using private/incognito mode can remove them, so export a backup now and then.</div>
+<div class="ab-note"><strong>Controllers:</strong> Retro World uses the browser's standard Gamepad API. Most controllers and handhelds work out of the box, but button labels can vary. Touch and keyboard controls always work as a fallback.</div>
+<div class="ab-note"><strong>Android app:</strong> want to help shape the next version? Check <a href="news.html" style="color:#7cf3ff">News &amp; Updates</a> to try the Android beta and send feedback.</div>
+</main>
+<footer>RETRO WORLD © DIGITAL EYE • <a href="index.html" style="color:inherit">HOME</a> • <a href="apps.html" style="color:inherit">APPS</a> • <a href="privacy.html" style="color:inherit">PRIVACY POLICY</a> • <a href="advertising.html" style="color:inherit">ADVERTISING POLICY</a></footer>
+<script>try{var t=localStorage.getItem('retroWorldTheme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</body></html>
