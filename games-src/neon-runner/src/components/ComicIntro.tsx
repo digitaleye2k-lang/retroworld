@@ -51,7 +51,7 @@ function ComicCutout({
       initial={{ opacity: 0, scale: 0.86, y: 24, rotate: -3 }}
       animate={{ opacity: 1, scale: 1, y: 0, rotate: tilt }}
       transition={{ duration: 0.32, delay, ease: [0.16, 1, 0.3, 1] }}
-      className={`relative overflow-hidden bg-[#120e29] border-4 border-[#07070e] shadow-[8px_8px_0px_#07070e] ${className}`}
+      className={`comic-cut relative overflow-hidden bg-[#120e29] border-4 border-[#07070e] shadow-[8px_8px_0px_#07070e] ${className}`}
     >
       <img
         src={src}
