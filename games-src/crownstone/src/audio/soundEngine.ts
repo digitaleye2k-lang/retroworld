@@ -1,4 +1,13 @@
 import { AUDIO_STORAGE_KEY, AudioState, GameMode } from '../game/types';
+import { camera } from '../game/camera';
+
+/* Background track ("Crystal Cascade - Crystal Chimes") + recorded sound effects from the Retro World library.
+   All of these files ship inside the game (public/), so it still works offline. */
+const MUSIC_URL = './music/crystal-cascade.mp3';
+const SAMPLE_NAMES = ['glass_ping', 'glass_ping_small', 'glass_ping_big', 'gem', 'gem_collect', 'whoosh_soft1', 'ui_select1', 'ui_click_on',
+  'mus_xylophone_negative_quick', 'mus_musicbox_positive_long', 'mus_musicbox_chime_quick', 'mus_musicbox_defeated', 'clock_tick',
+  'impact_heavy', 'fire_light', 'sword_light', 'mus_vibraphone_chime_quick', 'coin_jingle'] as const;
+type SampleName = (typeof SAMPLE_NAMES)[number];
 
 function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
@@ -62,6 +71,13 @@ export class SoundEngine {
   private nextStepTime = 0;
   private stepIndex = 0;
   private lastLandingClinkTime = 0;
+
+  private samples: Partial<Record<SampleName, AudioBuffer>> = {};
+  private samplesRequested = false;
+  private track: HTMLAudioElement | null = null;
+  private trackOk = false;
+  private analyser: AnalyserNode | null = null;
+  private analyserData: Uint8Array | null = null;
 
   constructor() {
     this.state = this.loadPrefs();
@@ -138,6 +154,8 @@ export class SoundEngine {
       this.masterGain.connect(this.ctx.destination);
 
       this.noiseBuffer = this.createWhiteNoiseBuffer(this.ctx, 1.2);
+      this.setupTrack();
+      this.loadSamples();
       this.applyVolumes(true);
     }
 
@@ -146,10 +164,80 @@ export class SoundEngine {
         // autoplay policy will unlock on next interaction
       });
     }
+    if (this.track && this.usingTrack() && this.isPlayingMusic && !this.isPaused && this.track.paused) this.track.play().catch(() => {});
     if (this.ctx && this.isPlayingMusic && this.nextStepTime < this.ctx.currentTime) {
       this.nextStepTime = this.ctx.currentTime + 0.06;
       this.applyVolumes();
     }
+  }
+
+  /** Streams the background track through the music bus (so the music toggle and volume still work) and an analyser for the camera. */
+  private setupTrack(): void {
+    if (!this.ctx || !this.musicGain || this.track) return;
+    try {
+      const el = new Audio();
+      el.src = MUSIC_URL;
+      el.loop = true;
+      el.preload = 'auto';
+      el.crossOrigin = 'anonymous';
+      el.addEventListener('canplay', () => { this.trackOk = true; }, { once: true });
+      el.addEventListener('error', () => { this.trackOk = false; });
+      const srcNode = this.ctx.createMediaElementSource(el);
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 256;
+      this.analyser.smoothingTimeConstant = 0.7;
+      this.analyserData = new Uint8Array(this.analyser.frequencyBinCount);
+      srcNode.connect(this.analyser);
+      this.analyser.connect(this.musicGain);
+      this.track = el;
+      this.trackOk = true;
+      camera.setLevelSource(() => this.musicLevel());
+    } catch {
+      this.track = null;
+      this.trackOk = false;
+    }
+  }
+
+  /** loudness of the bass/kick region of the track, 0..1 (drives the camera pulse) */
+  public musicLevel(): number {
+    if (!this.analyser || !this.analyserData || !this.track || this.track.paused || this.state.muted || !this.state.musicEnabled) return 0;
+    this.analyser.getByteFrequencyData(this.analyserData as Uint8Array<ArrayBuffer>);
+    let sum = 0;
+    for (let i = 1; i < 10; i++) sum += this.analyserData[i];
+    const v = sum / (9 * 255);
+    return Math.max(0, Math.min(1, (v - 0.35) * 2.2));
+  }
+
+  private usingTrack(): boolean {
+    return !!this.track && this.trackOk;
+  }
+
+  private loadSamples(): void {
+    if (this.samplesRequested || !this.ctx) return;
+    this.samplesRequested = true;
+    const ctx = this.ctx;
+    for (const name of SAMPLE_NAMES) {
+      fetch(`./sfx/${name}.mp3`)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('missing'))))
+        .then((b) => ctx.decodeAudioData(b))
+        .then((buf) => { this.samples[name] = buf; })
+        .catch(() => { /* synth fallback keeps working */ });
+    }
+  }
+
+  /** play a recorded sample on the SFX bus; silently skipped until it has loaded */
+  private smp(name: SampleName, vol = 0.6, rate = 1, delay = 0): void {
+    if (!this.ctx || !this.sfxGain || !this.canPlaySfx()) return;
+    const buf = this.samples[name];
+    if (!buf) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = rate;
+    const g = this.ctx.createGain();
+    g.gain.value = vol;
+    src.connect(g);
+    g.connect(this.sfxGain);
+    src.start(this.ctx.currentTime + delay);
   }
 
   private createWhiteNoiseBuffer(ctx: AudioContext, durationSec: number): AudioBuffer {
@@ -182,7 +270,7 @@ export class SoundEngine {
     if (!this.ctx || !this.masterGain || !this.musicGain || !this.sfxGain) return;
     const now = this.ctx.currentTime;
     const targetMaster = this.state.muted ? 0 : 0.72;
-    const targetMusic = this.state.musicEnabled && !this.isPaused && this.isPlayingMusic ? 0.34 : 0;
+    const targetMusic = this.state.musicEnabled && !this.isPaused && this.isPlayingMusic ? (this.usingTrack() ? 0.62 : 0.34) : 0;
     const targetSfx = this.state.sfxEnabled ? 0.72 : 0;
 
     if (immediate) {
@@ -242,6 +330,12 @@ export class SoundEngine {
       this.applyVolumes();
     }
 
+    camera.start();
+    if (this.usingTrack() && this.track) {
+      this.track.playbackRate = 1;
+      this.track.play().catch(() => { /* resumes on the next tap via unlock() */ });
+      return;
+    }
     if (this.schedulerTimer === null && typeof window !== 'undefined') {
       this.schedulerTimer = window.setInterval(() => this.scheduleMusicLookahead(), 70);
     }
@@ -249,11 +343,13 @@ export class SoundEngine {
 
   public setUrgent(urgent: boolean): void {
     this.urgentMode = urgent;
+    if (this.track) this.track.playbackRate = urgent ? 1.08 : 1;
   }
 
   public setPaused(paused: boolean): void {
     this.isPaused = paused;
     this.applyVolumes();
+    if (this.track && this.usingTrack() && this.isPlayingMusic) { if (paused) this.track.pause(); else this.track.play().catch(() => {}); }
     if (!paused && this.ctx && this.isPlayingMusic) {
       this.nextStepTime = this.ctx.currentTime + 0.08;
     }
@@ -264,6 +360,7 @@ export class SoundEngine {
     this.isPaused = false;
     this.urgentMode = false;
     this.applyVolumes();
+    if (this.track) { const t = this.track; window.setTimeout(() => { if (!this.isPlayingMusic) t.pause(); }, 400); }
     if (this.schedulerTimer !== null && typeof window !== 'undefined') {
       window.clearInterval(this.schedulerTimer);
       this.schedulerTimer = null;
@@ -554,6 +651,7 @@ export class SoundEngine {
   public playSelect(): void {
     this.unlock();
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('glass_ping_small', 0.32, 1.25);
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const env = this.ctx.createGain();
@@ -573,6 +671,7 @@ export class SoundEngine {
   public playSwap(): void {
     this.unlock();
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain || !this.noiseBuffer) return;
+    this.smp('whoosh_soft1', 0.4, 1.1);
     const now = this.ctx.currentTime;
     const src = this.ctx.createBufferSource();
     src.buffer = this.noiseBuffer;
@@ -594,6 +693,7 @@ export class SoundEngine {
 
   public playInvalidSwap(): void {
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('mus_xylophone_negative_quick', 0.35);
     const now = this.ctx.currentTime;
     [0, 0.085].forEach((offset, idx) => {
       const osc = this.ctx!.createOscillator();
@@ -637,6 +737,10 @@ export class SoundEngine {
 
   public playMatch(cascade: number, gemsCleared: number): void {
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('glass_ping', 0.42, Math.min(1.9, 0.95 + (cascade - 1) * 0.11));
+    if (gemsCleared >= 4 || cascade >= 2) this.smp('gem', 0.3, Math.min(1.6, 0.9 + cascade * 0.08), 0.03);
+    if (cascade >= 3) camera.kick({ zoom: Math.min(0.05, 0.008 * cascade), tilt: (cascade % 2 ? 1 : -1) * 0.25 * Math.min(cascade, 6) / 6, flash: '255,226,150', flashA: Math.min(0.32, 0.05 * cascade) });
+    else camera.kick({ zoom: 0.004 });
     const now = this.ctx.currentTime;
     const idx = Math.min(Math.max(0, cascade - 1), CASCADE_MIDI.length - 1);
     const rootMidi = CASCADE_MIDI[idx];
@@ -678,6 +782,8 @@ export class SoundEngine {
 
   public playSpecialCreate(kind: 'flame' | 'star' | 'hypercube' | 'supernova'): void {
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('gem_collect', 0.5, kind === 'hypercube' || kind === 'supernova' ? 1.15 : 1);
+    camera.kick({ zoom: 0.014, flash: kind === 'flame' ? '255,140,60' : kind === 'star' ? '140,230,255' : '200,150,255', flashA: 0.14 });
     const now = this.ctx.currentTime;
     const notes =
       kind === 'supernova'
@@ -707,6 +813,9 @@ export class SoundEngine {
 
   public playFlameExplosion(mega = false): void {
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain || !this.noiseBuffer) return;
+    this.smp('impact_heavy', mega ? 0.55 : 0.38, mega ? 0.85 : 1.05);
+    this.smp('fire_light', 0.4, 1.2, 0.02);
+    camera.kick({ zoom: mega ? 0.05 : 0.028, tilt: (Math.random() < 0.5 ? -1 : 1) * (mega ? 0.9 : 0.5), flash: '255,130,50', flashA: mega ? 0.42 : 0.26 });
     const now = this.ctx.currentTime;
     const dur = mega ? 0.58 : 0.4;
 
@@ -742,6 +851,9 @@ export class SoundEngine {
 
   public playStarLaser(supernova = false): void {
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('sword_light', 0.45, supernova ? 0.85 : 1.15);
+    this.smp('glass_ping_big', 0.4, supernova ? 0.8 : 1.1, 0.04);
+    camera.kick({ zoom: supernova ? 0.045 : 0.024, tilt: supernova ? 0.6 : 0, flash: '130,225,255', flashA: supernova ? 0.4 : 0.24 });
     const now = this.ctx.currentTime;
     const dur = supernova ? 0.65 : 0.44;
     const freqs = supernova ? [220, 440, 660, 880, 1320] : [330, 660, 990];
@@ -774,6 +886,9 @@ export class SoundEngine {
 
   public playHypercubeZap(fullBoard = false): void {
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('mus_vibraphone_chime_quick', 0.5, fullBoard ? 0.9 : 1.1);
+    this.smp('glass_ping_big', 0.45, 0.75, 0.06);
+    camera.kick({ zoom: fullBoard ? 0.06 : 0.035, tilt: fullBoard ? -0.8 : 0.4, flash: fullBoard ? '255,255,255' : '190,140,255', flashA: fullBoard ? 0.5 : 0.3 });
     const now = this.ctx.currentTime;
     const scale = [62, 66, 69, 74, 78, 81, 86, 90, 93, 98];
     const count = fullBoard ? 10 : 7;
@@ -802,6 +917,9 @@ export class SoundEngine {
 
   public playLevelUp(): void {
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('mus_musicbox_positive_long', 0.55);
+    this.smp('coin_jingle', 0.35, 1, 0.25);
+    camera.kick({ zoom: 0.05, slow: true, flash: '255,215,120', flashA: 0.38 });
     const now = this.ctx.currentTime;
     const fanfare = [50, 57, 62, 66, 69, 74, 78, 86];
     fanfare.forEach((midi, i) => {
@@ -824,6 +942,7 @@ export class SoundEngine {
   public playHint(): void {
     this.unlock();
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('mus_musicbox_chime_quick', 0.35);
     const now = this.ctx.currentTime;
     [74, 81].forEach((m, i) => {
       const t = now + i * 0.09;
@@ -843,6 +962,8 @@ export class SoundEngine {
 
   public playCountdownTick(urgent: boolean): void {
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('clock_tick', urgent ? 0.5 : 0.3, urgent ? 1.2 : 1);
+    if (urgent) camera.kick({ zoom: 0.006, flash: '230,40,40', flashA: 0.08 });
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const env = this.ctx.createGain();
@@ -859,6 +980,8 @@ export class SoundEngine {
 
   public playGameOver(): void {
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('mus_musicbox_defeated', 0.55);
+    camera.kick({ zoom: -0.04, slow: true });
     const now = this.ctx.currentTime;
     const notes = [69, 66, 62, 59, 57, 50];
     notes.forEach((midi, i) => {
@@ -881,6 +1004,7 @@ export class SoundEngine {
   public playButtonClick(): void {
     this.unlock();
     if (!this.canPlaySfx() || !this.ctx || !this.sfxGain) return;
+    this.smp('ui_click_on', 0.35);
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const env = this.ctx.createGain();

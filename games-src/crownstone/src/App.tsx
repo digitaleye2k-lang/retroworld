@@ -325,7 +325,7 @@ export default function App() {
       style={{ background: activeRealm.fallbackGradient }}
     >
       {/* Crossfading Realm Backdrops during Gameplay */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+      <div aria-hidden="true" data-cam="bg" className="pointer-events-none fixed inset-0 overflow-hidden" style={{ transformOrigin: '50% 50%', willChange: 'transform, filter' }}>
         {/* Crossfading Realm Backdrops: only render active realm + avoid hidden full-res image overdraw */}
         {REALM_THEMES.map((realm, idx) => {
           const visible = screen !== 'title' && idx === hud.realmIndex;
@@ -364,8 +364,12 @@ export default function App() {
           )}
       </div>
 
+      {/* Camera flash overlay (coloured screen flashes on big moments) */}
+      <div aria-hidden="true" data-cam="flash" className="pointer-events-none fixed inset-0 z-20 opacity-0 mix-blend-screen" />
+
       {/* Main Playfield Shell (kept mounted so Canvas2D never tears down) */}
       <div
+        data-cam="stage"
         className={`relative z-10 flex h-full w-full flex-col lg:flex-row items-center justify-start lg:justify-center gap-2 lg:gap-8 px-2 pb-3 lg:px-10 lg:py-6 ${
           screen === 'title' ? 'invisible pointer-events-none' : 'visible'
         }`}
