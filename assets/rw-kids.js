@@ -9,7 +9,7 @@
   var KEY = 'rw_kids';
   var VIOLENT = ['dead-ground.html', 'stick-ops.html', 'gun-fu.html', 'last-stand.html', 'ghostblade.html', 'shadow-protocol.html', 'beat-up-mafia.html',
     'dust-iron.html', 'crimson-fang.html', 'jungle-gunship.html', 'hellbyte-93.html', 'silent-wire.html',
-    'stick-fury.html', 'metro-brawler.html'];
+    'stick-fury.html', 'metro-brawler.html', 'breakout-45.html'];
   var root = document.documentElement;
   function on() { return root.classList.contains('kids-mode'); }
   function isViolent(id) { return VIOLENT.indexOf(String(id || '').replace(/^.*\//, '')) >= 0; }
