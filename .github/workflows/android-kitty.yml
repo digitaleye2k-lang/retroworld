@@ -1,0 +1,28 @@
+name: Build Kitty Climb APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['kitty-climb-app/**', 'games/cartridges/kitty-climb.html', 'assets/rw-sfx.js', '.github/workflows/android-kitty.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Build release APK
+        working-directory: kitty-climb-app
+        run: gradle --no-daemon assembleRelease
+      - name: Collect APK
+        run: cp kitty-climb-app/app/build/outputs/apk/release/app-release.apk KittyClimb.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: KittyClimb-apk, path: KittyClimb.apk }
+      - name: Publish release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete kitty-climb-android --yes --cleanup-tag 2>/dev/null || true
+          gh release create kitty-climb-android KittyClimb.apk --title "Kitty Climb Android (offline)" --notes "Offline Android build of Kitty Climb. Sideload this APK (allow install from unknown sources)." --latest=false

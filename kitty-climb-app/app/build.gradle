@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+// The game is not duplicated here: at build time it is copied from the website files,
+// keeping the same folder layout so its '../../assets/...' paths work unchanged inside the app.
+def genAssets = layout.buildDirectory.dir('gen-assets')
+def sounds = ['retro_jump_short','retro_jump','retro_jump_square','dstep_wood1','dstep_wood2','dstep_wood3','dstep_wood4','dstep_snow1','dstep_snow2','boing','retro_coin','retro_coin2','retro_coin3','retro_power_up','mus_musicbox_chime','cardboard_tear','water_splashing','mus_xylophone_chime_quick','mus_musicbox_start','mus_xylophone_complete','mus_musicbox_defeated','pop1','pop2','pop3','pop4']
+tasks.register('bundleGame', Sync) {
+    into genAssets
+    from('../../games/cartridges') { include 'kitty-climb.html'; into 'games/cartridges' }
+    from('../../assets') { include 'rw-sfx.js'; into 'assets' }
+    from('../../assets/sfx') { include sounds.collect { it + '.mp3' }; into 'assets/sfx' }
+    from('../../assets/fonts/fredoka') { into 'assets/fonts/fredoka' }
+}
+preBuild.dependsOn 'bundleGame'
+
+android {
+    namespace 'eu.cc.retroworld.kittyclimb'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'eu.cc.retroworld.kittyclimb'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    sourceSets { main { assets.srcDirs += [genAssets] } }
+    androidResources { noCompress += ['mp3', 'ttf'] }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            storeFile file('../../android-app/retroworld.jks')
+            storePassword 'retroworld'
+            keyAlias 'retroworld'
+            keyPassword 'retroworld'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

@@ -1,0 +1,8 @@
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#FFD9B8</item>
+        <item name="android:statusBarColor">#FFD9B8</item>
+        <item name="android:navigationBarColor">#FFD9B8</item>
+    </style>
+    <color name="icon_bg">#FFD9B8</color>
+</resources>
