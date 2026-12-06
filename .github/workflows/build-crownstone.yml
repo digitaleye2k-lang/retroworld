@@ -1,0 +1,26 @@
+name: Build Crownstone
+on:
+  workflow_dispatch:
+  push:
+    paths: ['games-src/crownstone/**', '.github/workflows/build-crownstone.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install and build
+        working-directory: games-src/crownstone
+        run: |
+          npm install --no-audit --no-fund
+          npx vite build
+      - name: Package
+        run: cd games-src/crownstone/dist && zip -qr ../../../crownstone-dist.zip .
+      - name: Publish build
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete crownstone-build --yes --cleanup-tag 2>/dev/null || true
+          gh release create crownstone-build crownstone-dist.zip --title "Crownstone web build" --notes "Built from games-src/crownstone. Copied into games/crownstone/ for the site." --latest=false

@@ -1,0 +1,6 @@
+{
+  "name": "Crownstone",
+  "description": "A luxury faceted gemstone match-3 puzzle game with Classic, Blitz, and Zen modes, special jewel detonations, and an adaptive procedural soundtrack.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
