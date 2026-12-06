@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Antonio', sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #070711;
+    font-family: var(--font-body);
+    color: #f8fafc;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.comic-panel {
+  border: 3px solid #090910;
+  box-shadow: 5px 5px 0px #090910;
+}
+
+.comic-panel-cyan {
+  border: 3px solid #090910;
+  box-shadow: 5px 5px 0px #22d3ee;
+}
+
+.comic-panel-pink {
+  border: 3px solid #090910;
+  box-shadow: 5px 5px 0px #f43f8e;
+}
+
+.halftone-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px);
+  background-size: 10px 10px;
+}
+
+.skew-comic {
+  transform: skewX(-8deg);
+}
+
+.unskew-comic {
+  transform: skewX(8deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Comic intro pulses with the soundtrack (--beat / --bass set from the music analyser) */
+.comic-beat-page .comic-beat-img {
+  transform: scale(calc(1.03 + var(--beat, 0) * 0.04));
+  filter: saturate(calc(1.05 + var(--bass, 0) * 0.45)) brightness(calc(0.96 + var(--beat, 0) * 0.2));
+  transition: transform 70ms linear;
+  will-change: transform;
+}
+.comic-beat-page .halftone-bg { opacity: calc(0.5 + var(--beat, 0) * 0.35); }
+@media (prefers-reduced-motion: reduce) { .comic-beat-page .comic-beat-img { transform: none; } }

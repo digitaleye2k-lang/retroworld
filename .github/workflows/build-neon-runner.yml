@@ -1,0 +1,26 @@
+name: Build Neon Runner
+on:
+  workflow_dispatch:
+  push:
+    paths: ['games-src/neon-runner/**', '.github/workflows/build-neon-runner.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install and build
+        working-directory: games-src/neon-runner
+        run: |
+          npm install --no-audit --no-fund
+          npx vite build
+      - name: Package
+        run: cd games-src/neon-runner/dist && zip -qr ../../../neon-runner-dist.zip .
+      - name: Publish build
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete neon-runner-build --yes --cleanup-tag 2>/dev/null || true
+          gh release create neon-runner-build neon-runner-dist.zip --title "Neon Runner web build" --notes "Built from games-src/neon-runner. Copied into games/neon-runner/ for the site." --latest=false
