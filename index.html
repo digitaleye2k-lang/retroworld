@@ -2667,8 +2667,7 @@ html[data-vault="rainbow"] .hero h1,html[data-vault="rainbow"] .section-title{an
 </div>
 </div>
 <div aria-hidden="true" id="player">
-<button aria-label="Close game" class="player-x" id="closeBtn" type="button">×</button>
-<div class="playerbar"><div id="gametitle">GAME</div><button class="report-game-btn" id="reportGameBtn" type="button">⚠ REPORT THIS GAME</button><div class="esc-note">ESC = CLOSE</div></div>
+<div class="playerbar"><div id="gametitle">GAME</div><button class="report-game-btn" id="reportGameBtn" type="button" title="Report a problem with this game" aria-label="Report a problem with this game">⚠</button><button aria-label="Close game (Esc)" title="Close (Esc)" class="player-x" id="closeBtn" type="button">✕</button></div>
 <div class="game-play-layout">
 <div class="game-load-status" id="gameLoadStatus" aria-live="polite">
   <div class="game-load-box">
@@ -4518,7 +4517,7 @@ function loadGameViaBlob(html,token){
 
 function openGame(id){
   if(id==='popshot.html'||id==='crimson-fang.html'||id==='beat-up-mafia.html'){
-    closeGame();currentGameId=id;currentGameTitle=TITLES[id];const token=++gameLoadToken;
+    closeGame();currentGameId=id;currentGameTitle=(TITLES[id]||((document.querySelector('[data-game="'+id+'"]')||{}).closest?.('.card')?.querySelector('h3')?.textContent||'').trim()||'RETRO GAME');const token=++gameLoadToken;
     document.body.classList.add('game-active');gt.textContent=currentGameTitle;
     overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
     if(bgMusic)bgMusic.volume=0;showGameLoading('LOADING '+currentGameTitle,'Preparing your adventure...');
@@ -4549,7 +4548,7 @@ function openGame(id){
   }
 
   currentGameId=id;
-  currentGameTitle=TITLES[id]||'RETRO GAME';
+  currentGameTitle=(TITLES[id]||((document.querySelector('[data-game="'+id+'"]')||{}).closest?.('.card')?.querySelector('h3')?.textContent||'').trim()||'RETRO GAME');
   const token=++gameLoadToken;
 
   document.body.classList.add('game-active');
@@ -4690,8 +4689,8 @@ window.dispatchEvent(new Event('rw-bridge-ready'));
 </script>
 <link rel="stylesheet" href="assets/rw-console.css?v=16"><link rel="stylesheet" href="assets/rw-mobile.css?v=9">
 <link rel="stylesheet" href="assets/rw-polish.css?v=2"><script src="assets/rw-kids.js?v=2"></script>
-<script src="assets/rw-mobile.js?v=17" defer></script><script src="assets/rw-padbridge.js?v=4" defer></script><script src="assets/rw-easypad.js?v=2" defer></script><script src="assets/rw-console.js?v=23" defer></script><script src="assets/retro-upgrade.js?v=2" defer></script><script src="assets/rw-trophy.js?v=4" defer></script><script src="assets/rw-reviews.js?v=3" defer></script><script src="assets/rw-adblock.js?v=1" defer></script>
-<script src="assets/rw-appeal.js?v=4" defer></script><link rel="stylesheet" href="assets/rw-spotlight.css?v=2"><script src="assets/rw-spotlight.js?v=2" defer></script>
+<script src="assets/rw-mobile.js?v=17" defer></script><script src="assets/rw-padbridge.js?v=4" defer></script><script src="assets/rw-easypad.js?v=2" defer></script><script src="assets/rw-console.js?v=23" defer></script><script src="assets/retro-upgrade.js?v=2" defer></script><script src="assets/rw-trophy.js?v=4" defer></script><script src="assets/rw-adblock.js?v=1" defer></script>
+<script src="assets/rw-appeal.js?v=4" defer></script><link rel="stylesheet" href="assets/rw-spotlight.css?v=3"><script src="assets/rw-spotlight.js?v=3" defer></script>
 <script src="assets/rw-polish.js?v=1"></script>
 <script src="assets/rw-live.js?v=1"></script>
 <div id="rwNotice" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;max-width:720px;margin:auto;background:#0e1424;color:#e9edf6;border:1px solid #344059;border-radius:12px;padding:12px 14px;font:13px/1.5 system-ui,Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)">Retro World stores your game progress and settings on your device, and ads (Google AdSense / AdMob) may use cookies or advertising IDs. See the <a href="privacy.html" style="color:#79eed4">Privacy Policy</a> and <a href="advertising.html" style="color:#79eed4">Advertising Policy</a>. <button id="rwNoticeOk" style="margin-left:8px;background:#79eed4;color:#082119;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">OK</button></div><script>(function(){var n=document.getElementById('rwNotice'),ok=false;try{ok=localStorage.getItem('rwNoticeOk')==='1'}catch(e){}if(!ok)n.style.display='block';document.getElementById('rwNoticeOk').onclick=function(){n.style.display='none';try{localStorage.setItem('rwNoticeOk','1')}catch(e){}}})();</script><script>

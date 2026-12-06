@@ -81,3 +81,29 @@ addEventListener('rw-kids-change',()=>{read();renderTabs();renderRail()});
 addEventListener('hashchange',()=>{if(location.hash==='#epic'){const b=$('[data-tab="1"]',root);if(b)b.click()}});
 if(location.hash==='#epic')addEventListener('load',()=>{const b=$('[data-tab="1"]',root);if(b)b.click()});
 })();
+
+/* ---------- ⚙ settings: background colour + effect ---------- */
+(()=>{
+try{if(localStorage.getItem('rw_crt')==='1')document.documentElement.classList.add('rw-crt')}catch(e){}
+const LBL={cyan:'#00e5ff',matrix:'#3dff7a',amber:'#ffb43d',purple:'#b06bff',red:'#ff4b64',ice:'#bfe9ff'};
+function mount(){
+  const panel=document.getElementById('rwA11y'),th=document.getElementById('themeSelect'),bg=document.getElementById('bgSelect');
+  if(!panel||!th||!bg)return false;if(document.getElementById('rwBgSet'))return true;
+  const sec=document.createElement('div');sec.id='rwBgSet';sec.className='rw-bgset';
+  sec.innerHTML='<div class="rw-a11y-l">Background colour</div><div class="rw-swatches" role="radiogroup" aria-label="Background colour"></div><div class="rw-a11y-l">Background effect</div><div class="rw-fx" role="radiogroup" aria-label="Background effect"></div><label class="rw-sw"><input type="checkbox" data-crt><span><b>📺 Retro CRT effect</b><small>Old-TV scanlines over the site</small></span></label>';
+  const h=panel.querySelector('.rw-a11y-h');(h?h.nextSibling:panel.firstChild)?panel.insertBefore(sec,h?h.nextSibling:panel.firstChild):panel.appendChild(sec);
+  const sw=sec.querySelector('.rw-swatches'),fx=sec.querySelector('.rw-fx');
+  function paint(){
+    sw.innerHTML=[...th.options].map(o=>'<button type="button" role="radio" data-th="'+o.value+'" aria-checked="'+(o.value===th.value)+'" title="'+o.textContent.trim()+'" aria-label="'+o.textContent.trim()+'"><i style="background:'+(LBL[o.value]||'#888')+'"></i></button>').join('');
+    fx.innerHTML=[...bg.options].filter(o=>!o.disabled&&!o.hidden).map(o=>'<button type="button" role="radio" data-bg="'+o.value+'" aria-checked="'+(o.value===bg.value)+'">'+o.textContent.trim().toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())+'</button>').join('');
+  }
+  sec.addEventListener('click',e=>{const a=e.target.closest('[data-th]'),b=e.target.closest('[data-bg]');
+    if(a){th.value=a.dataset.th;th.dispatchEvent(new Event('change',{bubbles:true}))}
+    if(b){bg.value=b.dataset.bg;bg.dispatchEvent(new Event('change',{bubbles:true}))}
+    if(a||b)setTimeout(paint,30)});
+  const crt=sec.querySelector('[data-crt]');crt.checked=document.documentElement.classList.contains('rw-crt');
+  crt.addEventListener('change',()=>{document.documentElement.classList.toggle('rw-crt',crt.checked);try{localStorage.setItem('rw_crt',crt.checked?'1':'0')}catch(e){}});
+  new MutationObserver(()=>{if(!panel.hidden)paint()}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+  paint();return true}
+if(!mount()){let n=0;const t=setInterval(()=>{if(mount()||++n>40)clearInterval(t)},250)}
+})();
