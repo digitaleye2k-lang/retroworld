@@ -1529,11 +1529,24 @@ function hwHeliUpd(dt){const h=G.HC,P=G.P;if(!h)return;h.t+=dt;h.flash=Math.max(
  if(h.bn>0){h.bc-=dt;if(h.bc<=0){h.bc=3;h.bn--;const gx=h.x+34,gy=h.y+22,tx2=h.tx0+(h.tn-h.bn)*h.tstep,ty2=HWL[h.tl]-20,a=Math.atan2(ty2-gy,tx2-gx);bullet(gx,gy,Math.cos(a)*16+G.pvx,Math.sin(a)*16,6,'E',{life:60,r:3});SX.smg();muzzle(gx,gy,1);h.tx0+=G.pvx*3}return}
  if(h.ta>0){h.ta-=dt;h.tx0+=G.pvx*dt;if(h.ta<=0){if(h.atk==='strafe'){h.bn=h.tn;h.bc=0}else{for(let i=0;i<2;i++){const gx=h.x+(i?30:-30),gy=h.y+24,a=Math.atan2(P.cy-gy,P.x-gx)+(i-.5)*.2;bullet(gx,gy,Math.cos(a)*9+G.pvx*.8,Math.sin(a)*9,0,'E',{rk:1,life:90,r:6})}SX.rocket()}h.cd=rnd(110,170)}return}
  h.cd-=dt;if(h.cd<=0&&h.y>80){h.atk=Math.random()<.7?'strafe':'rocket';h.ta=h.atk==='strafe'?40:30;h.tn=16;h.tl=P.ln;const d=Math.random()<.5?1:-1;h.tx0=P.x-d*190;h.tstep=d*26}}
+const HELI_IMG=new Image();HELI_IMG.src='../../assets/sprites/gunfu-heli/gunship.png';
 function hwDrawHeli(){const h=G.HC;if(!h)return;const P=G.P;
  if(!h.dead){ctx.save();ctx.globalCompositeOperation='lighter';const sx=h.sx,sy=HWL[1];const g=ctx.createLinearGradient(h.x,h.y+20,sx,sy);g.addColorStop(0,'rgba(220,235,255,.30)');g.addColorStop(1,'rgba(220,235,255,.04)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(h.x-6,h.y+22);ctx.lineTo(h.x+6,h.y+22);ctx.lineTo(sx+90,sy+30);ctx.lineTo(sx-90,sy+30);ctx.fill();ctx.fillStyle='rgba(220,235,255,.10)';ctx.beginPath();ctx.ellipse(sx,sy+10,95,26,0,0,TAU);ctx.fill();ctx.restore();
   if(h.ta>0&&h.atk==='strafe'||h.bn>0){ctx.save();ctx.strokeStyle='rgba(255,50,50,'+(.4+.4*Math.sin(frameN*.6))+')';ctx.lineWidth=3;ctx.setLineDash([10,8]);const y=HWL[h.tl]+4,x0=h.tx0,x1=h.tx0+h.tn*h.tstep;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.restore()}}
  ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.dead?h.dt*.12:clamp(h.vx*.02,-.18,.18));ctx.lineJoin='round';ctx.strokeStyle='#000';ctx.lineWidth=3.5;
- const bg=ctx.createLinearGradient(0,-24,0,26);bg.addColorStop(0,'#4a5262');bg.addColorStop(1,'#1c2029');ctx.fillStyle=h.flash>0?'#fff':bg;
+ if(HELI_IMG.complete&&HELI_IMG.naturalWidth){const S=.405,ox=300,oy=125,hx=(276-ox)*S,hy=(18-oy)*S,tx=(72-ox)*S,ty=(66-oy)*S;
+  ctx.drawImage(HELI_IMG,-ox*S,-oy*S,519*S,240*S);
+  if(h.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;ctx.drawImage(HELI_IMG,-ox*S,-oy*S,519*S,240*S);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+  // main rotor: motion disc + two blades
+  ctx.fillStyle='rgba(210,220,240,.14)';ctx.beginPath();ctx.ellipse(hx,hy-2,112,8,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(220,230,250,.28)';ctx.lineWidth=1.5;ctx.stroke();
+  for(const q of[0,Math.PI/2]){const rw=112*Math.cos(h.rot*7+q);ctx.strokeStyle='rgba(16,16,22,.85)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(hx-rw,hy-2);ctx.lineTo(hx+rw,hy-2);ctx.stroke()}
+  ctx.fillStyle='#15151c';ctx.beginPath();ctx.arc(hx,hy-2,4,0,TAU);ctx.fill();
+  // tail rotor
+  ctx.fillStyle='rgba(210,220,240,.16)';ctx.beginPath();ctx.arc(tx,ty,15,0,TAU);ctx.fill();ctx.strokeStyle='rgba(16,16,22,.85)';ctx.lineWidth=3;ctx.beginPath();const ta=h.rot*9;ctx.moveTo(tx+Math.cos(ta)*15,ty+Math.sin(ta)*15);ctx.lineTo(tx-Math.cos(ta)*15,ty-Math.sin(ta)*15);ctx.stroke();
+  // blinking beacon
+  ctx.globalCompositeOperation='lighter';const bc=ctx.createRadialGradient(tx+12,ty-12,1,tx+12,ty-12,9);bc.addColorStop(0,frameN%30<15?'rgba(255,40,40,.95)':'rgba(255,40,40,.15)');bc.addColorStop(1,'rgba(255,40,40,0)');ctx.fillStyle=bc;ctx.fillRect(tx+2,ty-22,20,20);ctx.globalCompositeOperation='source-over';
+  ctx.restore()}
+ else{ const bg=ctx.createLinearGradient(0,-24,0,26);bg.addColorStop(0,'#4a5262');bg.addColorStop(1,'#1c2029');ctx.fillStyle=h.flash>0?'#fff':bg;
  ctx.beginPath();ctx.moveTo(-40,-6);ctx.lineTo(-128,-12);ctx.lineTo(-128,-2);ctx.lineTo(-40,12);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.beginPath();ctx.moveTo(-124,-10);ctx.lineTo(-140,-38);ctx.lineTo(-126,-38);ctx.lineTo(-112,-10);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.beginPath();ctx.ellipse(0,0,58,26,0,0,TAU);ctx.fill();ctx.stroke();
@@ -1542,7 +1555,7 @@ function hwDrawHeli(){const h=G.HC;if(!h)return;const P=G.P;
  ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-26,24);ctx.lineTo(-30,36);ctx.moveTo(22,24);ctx.lineTo(26,36);ctx.moveTo(-44,36);ctx.lineTo(40,36);ctx.stroke();
  ctx.fillStyle='#222';ctx.fillRect(-4,-34,8,10);const rw=96*Math.abs(Math.cos(h.rot))+18;ctx.strokeStyle='rgba(20,20,26,.85)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-rw,-36);ctx.lineTo(rw,-36);ctx.stroke();ctx.strokeStyle='rgba(200,210,230,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-36,100,5,0,0,TAU);ctx.stroke();
  ctx.strokeStyle='rgba(20,20,26,.9)';ctx.lineWidth=3;ctx.beginPath();const tr=Math.sin(h.rot*2)*13;ctx.moveTo(-134,-38-tr);ctx.lineTo(-134,-38+tr);ctx.stroke();
- ctx.fillStyle=frameN%30<15?'#ff3030':'#500';ctx.beginPath();ctx.arc(-126,-6,3,0,TAU);ctx.fill();ctx.restore();
+ ctx.fillStyle=frameN%30<15?'#ff3030':'#500';ctx.beginPath();ctx.arc(-126,-6,3,0,TAU);ctx.fill();ctx.restore();}
  if(!h.dead){const w=110,p=Math.max(0,h.hp/h.mhp);ctx.fillStyle='#000a';ctx.fillRect(h.x-w/2,h.y-58,w,6);ctx.fillStyle='#ff4a3a';ctx.fillRect(h.x-w/2,h.y-58,w*p,6);ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.strokeRect(h.x-w/2,h.y-58,w,6)}}
 /* highway scenery: overhead sign gantries + fast foreground rail */
 const HWSIGN=['DOWNTOWN  2 km','EXIT 13 · DOCKS','SUBWAY TERMINAL','AIRPORT  9 km','EXIT 7 · CASINO','NO STOPPING'];
