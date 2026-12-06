@@ -58,7 +58,12 @@ const CATS = [
   { name: 'Mochi',  body: '#fff7ee', dark: '#e8d9c8', belly: '#ffffff', patches: ['#f29a4a', '#4b4049'], eye: '#3b2a20' },
   { name: 'Smokey', body: '#a8b3c6', dark: '#7c879b', belly: '#eef1f7', stripes: true,  eye: '#2d3447' },
   { name: 'Shadow', body: '#3d3654', dark: '#28223b', belly: '#5f597a', eye: '#2b2440', iris: '#b6f07a' },
-  { name: 'Biscuit',body: '#d9b48a', dark: '#8a5a3c', belly: '#f6e7d3', points: true, eye: '#2a3d6b', iris: '#8fd3ff' }
+  { name: 'Biscuit',body: '#d9b48a', dark: '#8a5a3c', belly: '#f6e7d3', points: true, eye: '#2a3d6b', iris: '#8fd3ff' },
+  { name: 'Luna',   body: '#ffffff', dark: '#dfe4ee', belly: '#ffffff', eye: '#2a3d6b', iris: '#7fc8ff', fluffy: true, acc: 'bow' },
+  { name: 'Oreo',   body: '#2f2b38', dark: '#1c1922', belly: '#ffffff', muzzle: '#ffffff', eye: '#2b2440', iris: '#f4d35e', acc: 'bell' },
+  { name: 'Sakura', body: '#ffd0e0', dark: '#f2a2c0', belly: '#fff5f9', eye: '#4a2a3a', acc: 'flower' },
+  { name: 'Caramel',body: '#c98c5e', dark: '#8a5534', belly: '#f7e1c8', stripes: true, eye: '#3b2a20', acc: 'scarf' },
+  { name: 'Nova',   body: '#7a66e0', dark: '#4f3fb0', belly: '#c9bfff', eye: '#2b2440', iris: '#ffe07a', sparkles: true, acc: 'crown' }
 ];
 let catIdx = clamp(parseInt(store.get('kc_cat', '0'), 10) || 0, 0, CATS.length - 1);
 
@@ -67,7 +72,10 @@ const BIOMES = [
   { at: 0,   name: 'Cozy Living Room', top: '#ffd9b8', bot: '#ffc7a6', post: '#e9c89a', rope: '#c99d66' },
   { at: 70,  name: 'Sunset Rooftops',  top: '#ff9a8b', bot: '#ffcf8f', post: '#d9b07c', rope: '#a77b4b' },
   { at: 170, name: 'Cotton-Candy Sky', top: '#8fd3ff', bot: '#ffd6f0', post: '#f3d6c0', rope: '#d4a88a' },
-  { at: 300, name: 'Starry Space',     top: '#120c2c', bot: '#3b1f63', post: '#b8a1d9', rope: '#8a6fb5' }
+  { at: 300, name: 'Starry Space',     top: '#120c2c', bot: '#3b1f63', post: '#b8a1d9', rope: '#8a6fb5' },
+  { at: 420, name: 'Candy Moon',       top: '#3a2160', bot: '#c86fb0', post: '#ffe3f0', rope: '#ff8fb8' },
+  { at: 560, name: 'Rainbow Nebula',   top: '#0f2a4a', bot: '#7a3e8e', post: '#bfe8ff', rope: '#7fb8e6' },
+  { at: 720, name: 'Kitty Kingdom',    top: '#ffd98a', bot: '#ff9fc4', post: '#f3c96b', rope: '#c9902f' }
 ];
 function biomeAt(m) { let i = 0; for (let k = 0; k < BIOMES.length; k++) if (m >= BIOMES[k].at) i = k; return i; }
 function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
@@ -138,7 +146,7 @@ const Sound = (() => {
     init,
     start() { init(); if (!ac || playing) return; playing = true; nextT = ac.currentTime + 0.05; step = 0; timer = setInterval(schedule, 25); },
     stop() { playing = false; clearInterval(timer); },
-    setBiome(i) { key = [0, 2, -3, 5][i] || 0; tempo = 132 + i * 6; },
+    setBiome(i) { key = [0, 2, -3, 5, 7, 3, 9][i] || 0; tempo = 132 + Math.min(i, 5) * 6; },
     setDanger(d) { danger = d; },
     get muted() { return muted; },
     toggleMute() { muted = !muted; store.set('kc_mute', muted ? '1' : '0'); if (master) master.gain.setTargetAtTime(muted ? 0 : 0.8, ac.currentTime, 0.02); },
@@ -431,7 +439,7 @@ function update(dt) {
   const m = Math.max(0, -cat.y / M);
   if (m > G.height) G.height = m;
   const b = biomeAt(G.height);
-  if (b !== G.biome) { G.biome = b; banner(BIOMES[b].name, Math.round(BIOMES[b].at) + ' m', '#fff'); Sound.setBiome(b); Sound.sfx('biome'); RW.ach(['', 'roof', 'sky', 'space'][b]); }
+  if (b !== G.biome) { G.biome = b; banner(BIOMES[b].name, Math.round(BIOMES[b].at) + ' m', '#fff'); Sound.setBiome(b); Sound.sfx('biome'); RW.ach(['', 'roof', 'sky', 'space', 'moon', 'nebula', 'kingdom'][b]); }
   const ms = Math.floor(G.height / 50) * 50;
   if (ms > G.milestone) { G.milestone = ms; if (!BIOMES.some(x => x.at === ms)) { banner(ms + ' m!', ['Purr-fect!', 'Paw-some!', 'Meow-velous!', 'Clawsome!', 'Fur-tastic!'][(ms / 50) % 5], '#fff'); Sound.sfx('milestone'); } }
   if (G.best > 0 && !G.newBest && G.height > G.best) { G.newBest = true; banner('New best!', 'keep climbing', '#ffe36e'); Sound.sfx('best'); }
@@ -617,6 +625,70 @@ const DECOR = [
     ctx.strokeStyle = 'rgba(255,230,160,.8)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(W * 0.25, py, 78, 16, -0.3, 0, 6.29); ctx.stroke();
     ctx.fillStyle = '#fff7d6'; ctx.beginPath(); ctx.arc(W * 0.78, py + 360, 30, 0, 6.29); ctx.fill();
     ctx.fillStyle = 'rgba(220,200,150,.6)'; ctx.beginPath(); ctx.arc(W * 0.78 - 8, py + 352, 6, 0, 6.29); ctx.arc(W * 0.78 + 10, py + 368, 4, 0, 6.29); ctx.fill();
+  },
+  () => { // candy moon: a big pink moon, sprinkle stars, floating lollipops and wrapped sweets
+    const base = Math.floor((G.camY * 0.3) / 110);
+    for (let k = base - 2; k < base + 9; k++) for (let n = 0; n < 4; n++) {
+      const s = hash(k * 17 + n), y = k * 110 + hash(k * 5 + n) * 110 - G.camY * 0.3, x = s * W;
+      ctx.fillStyle = ['#ffd1e8', '#bfe8ff', '#fff3a8'][n % 3]; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(G.t * 2 + s * 30); ctx.fillRect(x, y, 3, 3);
+    }
+    ctx.globalAlpha = 1;
+    const my = 260 + ((-G.camY * 0.06) % 900);
+    ctx.fillStyle = 'rgba(255,190,225,.25)'; ctx.beginPath(); ctx.arc(W * 0.7, my, 110, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#ffc7e4'; ctx.beginPath(); ctx.arc(W * 0.7, my, 80, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#ffadd6'; for (const [cx, cy, r] of [[-30, -20, 14], [22, 10, 18], [-8, 36, 10], [34, -34, 8]]) { ctx.beginPath(); ctx.arc(W * 0.7 + cx, my + cy, r, 0, 6.29); ctx.fill(); }
+    ctx.fillStyle = '#6b3d6b'; ctx.beginPath(); ctx.arc(W * 0.7 - 22, my + 4, 4, 0, 6.29); ctx.arc(W * 0.7 + 18, my + 4, 4, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = '#6b3d6b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W * 0.7 - 2, my + 14, 8, 0.2, Math.PI - 0.2); ctx.stroke();
+    for (let k = 0; k < 5; k++) {
+      const lx = 50 + k * 95 + Math.sin(G.t * 0.7 + k) * 12, ly = ((k * 211 - G.camY * 0.5) % (H + 160) + H + 160) % (H + 160) - 80;
+      if (k % 2) { // lollipop
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 34); ctx.stroke();
+        ctx.fillStyle = '#ff8fc0'; ctx.beginPath(); ctx.arc(lx, ly, 14, 0, 6.29); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(lx, ly, 8, G.t, G.t + 4.2); ctx.stroke();
+      } else { // wrapped sweet
+        ctx.save(); ctx.translate(lx, ly); ctx.rotate(Math.sin(G.t + k) * 0.4);
+        ctx.fillStyle = '#9fe3ff'; ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-20, -8); ctx.lineTo(-20, 8); ctx.fill(); ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(20, -8); ctx.lineTo(20, 8); ctx.fill();
+        ctx.fillStyle = '#ffe07a'; ctx.beginPath(); ctx.ellipse(0, 0, 12, 9, 0, 0, 6.29); ctx.fill(); ctx.restore();
+      }
+    }
+  },
+  () => { // rainbow nebula: soft colour clouds, a big rainbow arc, twinkling stars
+    for (let k = 0; k < 4; k++) {
+      const cx = W * (0.2 + 0.25 * k) + Math.sin(G.t * 0.2 + k) * 30, cy = ((k * 260 - G.camY * 0.15) % (H + 300) + H + 300) % (H + 300) - 150;
+      const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 150);
+      g.addColorStop(0, ['rgba(255,120,200,.45)', 'rgba(120,200,255,.45)', 'rgba(255,220,120,.4)', 'rgba(170,140,255,.45)'][k]); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(cx - 150, cy - 150, 300, 300);
+    }
+    const ry = 520 + ((-G.camY * 0.07) % 1000);
+    const cols = ['#ff7a8a', '#ffb36b', '#ffe07a', '#8fe39a', '#7fc8ff', '#b59cff'];
+    ctx.globalAlpha = 0.5; ctx.lineWidth = 10;
+    for (let k = 0; k < 6; k++) { ctx.strokeStyle = cols[k]; ctx.beginPath(); ctx.arc(W / 2, ry, 200 - k * 10, Math.PI, 0); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    const base = Math.floor((G.camY * 0.3) / 100);
+    for (let k = base - 2; k < base + 10; k++) for (let n = 0; n < 5; n++) {
+      const s = hash(k * 19 + n), y = k * 100 + hash(k * 3 + n) * 100 - G.camY * 0.3, x = s * W, tw = 0.5 + 0.5 * Math.sin(G.t * 3 + s * 20);
+      if (n === 0) { ctx.fillStyle = 'rgba(255,255,255,' + tw + ')'; drawStar(x, y, 4); } else { ctx.fillStyle = 'rgba(255,255,255,' + (0.3 + tw * 0.6) + ')'; ctx.fillRect(x, y, 2, 2); }
+    }
+  },
+  () => { // kitty kingdom: a pastel castle with cat-ear towers, bunting and floating yarn balls
+    const p = clamp((Math.max(0, -(G.camY + H / 2) / M) - 700) / 200, 0, 1), cy = H * 0.7 + p * H * 0.6;
+    ctx.fillStyle = 'rgba(255,255,255,.6)';
+    for (let k = 0; k < 4; k++) { const x = ((k * 150 + G.t * 8) % (W + 200)) - 100, y = 120 + k * 70; ctx.beginPath(); ctx.arc(x, y, 22, 0, 6.29); ctx.arc(x + 26, y - 8, 28, 0, 6.29); ctx.arc(x + 54, y, 20, 0, 6.29); ctx.fill(); }
+    ctx.fillStyle = '#fff0f6'; ctx.fillRect(W / 2 - 110, cy - 90, 220, H);
+    for (const tx of [W / 2 - 130, W / 2 + 80, W / 2 - 25]) {
+      const th = tx === W / 2 - 25 ? 200 : 150; ctx.fillStyle = '#ffe2ef'; ctx.fillRect(tx, cy - th, 50, H);
+      ctx.fillStyle = '#ff9fc4'; ctx.beginPath(); ctx.moveTo(tx - 2, cy - th); ctx.lineTo(tx + 8, cy - th - 34); ctx.lineTo(tx + 20, cy - th); ctx.fill(); ctx.beginPath(); ctx.moveTo(tx + 30, cy - th); ctx.lineTo(tx + 42, cy - th - 34); ctx.lineTo(tx + 52, cy - th); ctx.fill();
+      ctx.fillStyle = '#ffd772'; rr(tx + 17, cy - th + 30, 16, 22, 8); ctx.fill();
+    }
+    ctx.fillStyle = '#c0395f'; rr(W / 2 - 20, cy - 40, 40, 60, 20); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,90,120,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(W / 2 - 105, cy - 120); ctx.quadraticCurveTo(W / 2 - 50, cy - 95, W / 2 + 5, cy - 140); ctx.quadraticCurveTo(W / 2 + 60, cy - 95, W / 2 + 105, cy - 120); ctx.stroke();
+    for (let k = 0; k < 8; k++) { const t2 = k / 7, bx = W / 2 - 105 + t2 * 210, by = cy - 120 + Math.sin(t2 * Math.PI * 2) * 12 + 6; ctx.fillStyle = ['#7fc8ff', '#ff8fb8', '#ffe07a', '#a6f0a0'][k % 4]; ctx.beginPath(); ctx.moveTo(bx - 6, by - 4); ctx.lineTo(bx + 6, by - 4); ctx.lineTo(bx, by + 8); ctx.fill(); }
+    for (let k = 0; k < 4; k++) {
+      const yx = 60 + k * 120 + Math.sin(G.t * 0.8 + k) * 16, yy = ((k * 197 - G.camY * 0.55) % (H + 120) + H + 120) % (H + 120) - 60;
+      ctx.fillStyle = ['#ff8fb8', '#7fc8ff', '#b59cff', '#ffb36b'][k]; ctx.beginPath(); ctx.arc(yx, yy, 15, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(yx, yy, 10, 0.4, 2.6); ctx.moveTo(yx - 12, yy - 6); ctx.quadraticCurveTo(yx, yy + 4, yx + 12, yy - 8); ctx.stroke();
+      ctx.strokeStyle = ['#ff8fb8', '#7fc8ff', '#b59cff', '#ffb36b'][k]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(yx + 12, yy + 8); ctx.quadraticCurveTo(yx + 26, yy + 24, yx + 18, yy + 40); ctx.stroke();
+    }
   }
 ];
 
@@ -692,9 +764,31 @@ function drawPlat(p) {
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); for (let k = 0; k <= w; k += 16) ctx.arc(x + k, y + 6, 10, 0, 6.29); ctx.rect(x, y + 4, w, 12); ctx.fill();
     ctx.fillStyle = '#e8eefc'; ctx.fillRect(x - 4, y + 12, w + 8, 4);
-  } else { // star crystal
+  } else if (bi === 3) { // star crystal
     ctx.fillStyle = '#9f86ff'; rr(x, y, w, 14, 7); ctx.fill(); ctx.fillStyle = '#d6ccff'; rr(x + 4, y + 2, w - 8, 4, 2); ctx.fill();
     ctx.fillStyle = '#fff6a8'; for (let k = x + 14; k < x + w - 8; k += 26) drawStar(k, y + 9, 3.5);
+  } else if (bi === 4) { // candy bar: pink & white stripes with icing drips
+    ctx.save(); rr(x, y, w, 15, 7); ctx.clip();
+    ctx.fillStyle = '#fff4f9'; ctx.fillRect(x, y, w, 15);
+    ctx.fillStyle = '#ff7fb0'; for (let k = x - 15; k < x + w; k += 18) { ctx.beginPath(); ctx.moveTo(k, y + 15); ctx.lineTo(k + 9, y + 15); ctx.lineTo(k + 18, y); ctx.lineTo(k + 9, y); ctx.fill(); }
+    ctx.restore();
+    ctx.fillStyle = '#ffffff'; rr(x + 3, y - 2, w - 6, 6, 3); ctx.fill();
+    for (let k = x + 10; k < x + w - 8; k += 22) { ctx.beginPath(); ctx.ellipse(k, y + 4, 3, 4 + hash(k) * 3, 0, 0, 6.29); ctx.fill(); }
+    ctx.fillStyle = ['#7fd8ff', '#ffe07a', '#a6f0a0'][p.id % 3]; for (let k = x + 16; k < x + w - 10; k += 24) { ctx.beginPath(); ctx.arc(k, y - 2, 2, 0, 6.29); ctx.fill(); }
+  } else if (bi === 5) { // rainbow bridge
+    const cols = ['#ff7a8a', '#ffb36b', '#ffe07a', '#8fe39a', '#7fc8ff', '#b59cff'];
+    ctx.save(); rr(x, y, w, 15, 7); ctx.clip();
+    for (let k = 0; k < 6; k++) { ctx.fillStyle = cols[k]; ctx.fillRect(x, y + k * 2.5, w, 2.6); }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; rr(x + 4, y + 1, w - 8, 3, 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.7 + 0.3 * Math.sin(G.t * 4 + p.id);
+    for (const sx of [x + 8, x + w - 8]) { ctx.beginPath(); ctx.arc(sx, y + 8, 7, 0, 6.29); ctx.arc(sx + (sx < x + w / 2 ? -6 : 6), y + 10, 5, 0, 6.29); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  } else { // royal golden ledge with a velvet trim and gems
+    ctx.fillStyle = '#e0a93a'; rr(x, y, w, 15, 4); ctx.fill();
+    ctx.fillStyle = '#ffd772'; rr(x + 2, y + 1, w - 4, 5, 2); ctx.fill();
+    ctx.fillStyle = '#c0395f'; ctx.fillRect(x + 4, y + 10, w - 8, 3);
+    for (let k = x + 14; k < x + w - 10; k += 26) { ctx.fillStyle = ['#7fd8ff', '#ff7fb0', '#a6f0a0'][(k / 26 | 0) % 3]; ctx.beginPath(); ctx.moveTo(k, y + 3); ctx.lineTo(k + 4, y + 7); ctx.lineTo(k, y + 11); ctx.lineTo(k - 4, y + 7); ctx.fill(); }
   }
   ctx.restore();
 }
@@ -781,6 +875,9 @@ function drawCat(x, y, pose, face, pal, sq, t, scale) {
   ctx.beginPath(); ctx.moveTo(hx + 3.5, hy - 10); ctx.lineTo(hx + 8, hy - 14.5); ctx.lineTo(hx + 8.5, hy - 7); ctx.closePath(); ctx.fill();
   if (pal.patches) { ctx.fillStyle = pal.patches[1]; ctx.beginPath(); ctx.ellipse(hx - 6, hy - 6, 5.5, 4.5, 0.4, 0, 6.29); ctx.fill(); }
   if (pal.points) { ctx.fillStyle = pal.dark; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(hx + 1, hy + 4, 7, 5.5, 0, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1; }
+  if (pal.fluffy) { ctx.fillStyle = pal.body; for (const [fx, fy] of [[-12, 4], [13, 4], [-10, 8], [11, 8]]) { ctx.beginPath(); ctx.arc(hx + fx, hy + fy, 3.6, 0, 6.29); ctx.fill(); } }
+  if (pal.muzzle) { ctx.fillStyle = pal.muzzle; ctx.beginPath(); ctx.ellipse(hx + 0.5, hy + 5, 7.5, 5.5, 0, 0, 6.29); ctx.fill(); ctx.beginPath(); ctx.moveTo(hx - 2.5, hy - 9); ctx.lineTo(hx + 3.5, hy - 9); ctx.lineTo(hx + 2.5, hy + 1); ctx.lineTo(hx - 1.5, hy + 1); ctx.fill(); }
+  if (pal.sparkles) { ctx.fillStyle = '#fff6a8'; for (const [sx2, sy2, r2] of [[-8, -14, 2.2], [2, -18, 1.6], [-3, -9, 1.3], [hx - 7, hy - 6, 1.4]]) drawStar(sx2, sy2 + breath, r2 * (1 + 0.2 * Math.sin(t * 5 + sx2))); }
   if (pal.stripes) { ctx.strokeStyle = pal.dark; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(hx - 2, hy - 10.5); ctx.lineTo(hx - 1.5, hy - 6.5); ctx.moveTo(hx + 1.5, hy - 11); ctx.lineTo(hx + 1.5, hy - 6.5); ctx.moveTo(hx + 5, hy - 10.5); ctx.lineTo(hx + 4.5, hy - 6.5); ctx.stroke(); }
   // eyes
   const blink = cat.blink < 0 && pose !== 'menu-no-blink';
@@ -801,7 +898,33 @@ function drawCat(x, y, pose, face, pal, sq, t, scale) {
   // whiskers
   ctx.strokeStyle = 'rgba(90,60,70,.55)'; ctx.lineWidth = 0.9;
   ctx.beginPath(); ctx.moveTo(hx - 6, hy + 3.5); ctx.lineTo(hx - 15, hy + 2); ctx.moveTo(hx - 6, hy + 5); ctx.lineTo(hx - 15, hy + 6); ctx.moveTo(hx + 7, hy + 3.5); ctx.lineTo(hx + 16, hy + 2); ctx.moveTo(hx + 7, hy + 5); ctx.lineTo(hx + 16, hy + 6); ctx.stroke();
+  drawAcc(pal.acc, hx, hy, t);
   ctx.restore();
+}
+// cute accessories for the newer cats (drawn in the cat's own space, head centre hx, hy)
+function drawAcc(a, hx, hy, t) {
+  if (!a) return;
+  if (a === 'bow') { // pink bow on the right ear
+    ctx.save(); ctx.translate(hx + 7, hy - 13); ctx.rotate(0.3);
+    ctx.fillStyle = '#ff7fb0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-7, -5); ctx.lineTo(-7, 5); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, -5); ctx.lineTo(7, 5); ctx.fill();
+    ctx.fillStyle = '#ffc2d9'; ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, 6.29); ctx.fill(); ctx.restore();
+  } else if (a === 'bell') { // red collar + gold bell
+    ctx.strokeStyle = '#e0435e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx - 1, hy + 2, 11, 0.55, 2.1); ctx.stroke();
+    ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.arc(hx - 3, hy + 13.5, 3.2, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#b8860b'; ctx.fillRect(hx - 4.5, hy + 13.5, 3, 1);
+  } else if (a === 'flower') { // cherry blossom behind the ear
+    ctx.save(); ctx.translate(hx - 8, hy - 12);
+    ctx.fillStyle = '#ffffff'; for (let k = 0; k < 5; k++) { const an = k * 1.2566 + t * 0.5; ctx.beginPath(); ctx.ellipse(Math.cos(an) * 3.2, Math.sin(an) * 3.2, 2.8, 2, an, 0, 6.29); ctx.fill(); }
+    ctx.fillStyle = '#ff7fb0'; ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, 6.29); ctx.fill(); ctx.restore();
+  } else if (a === 'scarf') { // cosy striped scarf with a fluttering tail
+    ctx.strokeStyle = '#3fa7d6'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(hx - 1, hy + 2, 11, 0.6, 2.2); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hx - 1, hy + 2, 11, 1.1, 1.3); ctx.stroke();
+    const f = Math.sin(t * 6) * 3; ctx.fillStyle = '#3fa7d6'; ctx.beginPath(); ctx.moveTo(hx - 9, hy + 9); ctx.lineTo(hx - 19, hy + 12 + f); ctx.lineTo(hx - 18, hy + 17 + f); ctx.lineTo(hx - 7, hy + 13); ctx.fill();
+  } else if (a === 'crown') { // tiny golden crown
+    ctx.save(); ctx.translate(hx, hy - 13); ctx.rotate(-0.1);
+    ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-6, -6); ctx.lineTo(-3, -3); ctx.lineTo(0, -8); ctx.lineTo(3, -3); ctx.lineTo(6, -6); ctx.lineTo(6, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ff7fb0'; ctx.beginPath(); ctx.arc(0, -2, 1.4, 0, 6.29); ctx.fill(); ctx.restore();
+  }
 }
 
 function drawWater() {
@@ -1028,6 +1151,8 @@ requestAnimationFrame(frame);
 
 /* test hook (used by verify.js) */
 window.__kc = { G, cat, bot, start: startRun, die, CATS, get state() { return G.state; },
+  setCat(i) { catIdx = clamp(i, 0, CATS.length - 1); },
+  warp(m) { const y = -m * M; G.plats = G.plats.filter(p => p.type === 'floor'); G.items = []; G.genY = y + 60; G.lastX = W / 2; G.camY = y - H * 0.6; generate(); addPlat(W / 2 - 80, y, 160, 'plank'); cat.x = W / 2; cat.y = y - 2; cat.vx = cat.vy = 0; G.water = y + 500; },
   // draw a cat / fish / platform onto another canvas (used to make store art)
   renderCat(c2, idx, x, y, s, pose, face) { const keep = ctx; ctx = c2.getContext('2d'); cat.blink = 1; drawCat(x, y, pose || 'idle', face || 1, CATS[idx], 0, 0.3, s); ctx = keep; },
   renderFish(c2, x, y, s) { const keep = ctx; ctx = c2.getContext('2d'); drawFish(x, y, s, 0, 1); ctx = keep; } };

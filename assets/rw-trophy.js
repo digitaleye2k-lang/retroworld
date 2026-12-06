@@ -215,9 +215,12 @@ const NEW_DEFS=[
   N('kc_wall','🧗','PARKOUR PAWS','Do 10 wall jumps in one Kitty Climb run.','bronze','KITTY CLIMB',(a,p)=>ACH(p,KC,'wall10'),null),
   N('kc_sky','☁️','HEAD IN THE CLOUDS','Reach the Cotton-Candy Sky (170 m) in Kitty Climb.','silver','KITTY CLIMB',(a,p)=>ACH(p,KC,'sky')||bestN(p,KC)>=170,p=>[Math.min(bestN(p,KC),170),170]),
   N('kc_fish','🐟','FISH FEAST','Catch 50 fish in one Kitty Climb run.','silver','KITTY CLIMB',(a,p)=>ACH(p,KC,'fish50'),null),
-  N('kc_cats','😺','CAT COLLECTOR','Climb with all five cats in Kitty Climb.','silver','KITTY CLIMB',(a,p)=>ACH(p,KC,'allcats'),null),
+  N('kc_cats','😺','CAT COLLECTOR','Climb with every cat in Kitty Climb.','silver','KITTY CLIMB',(a,p)=>ACH(p,KC,'allcats'),null),
   N('kc_power','🧶','FULLY POWERED','Have the feather and the yarn active at the same time.','silver','KITTY CLIMB',(a,p)=>ACH(p,KC,'powered'),null),
   N('kc_space','🌙','SPACE CAT','Reach Starry Space (300 m) in Kitty Climb.','gold','KITTY CLIMB',(a,p)=>ACH(p,KC,'space')||bestN(p,KC)>=300,p=>[Math.min(bestN(p,KC),300),300]),
+  N('kc_moon','🍭','SWEET TOOTH','Reach the Candy Moon (420 m) in Kitty Climb.','gold','KITTY CLIMB',(a,p)=>ACH(p,KC,'moon')||bestN(p,KC)>=420,p=>[Math.min(bestN(p,KC),420),420]),
+  N('kc_nebula','🌈','RAINBOW RIDER','Reach the Rainbow Nebula (560 m) in Kitty Climb.','gold','KITTY CLIMB',(a,p)=>ACH(p,KC,'nebula')||bestN(p,KC)>=560,p=>[Math.min(bestN(p,KC),560),560]),
+  N('kc_kingdom','👑','ROYAL WHISKERS','Reach the Kitty Kingdom (720 m) in Kitty Climb.','platinum','KITTY CLIMB',(a,p)=>ACH(p,KC,'kingdom')||bestN(p,KC)>=720,p=>[Math.min(bestN(p,KC),720),720]),
   N('kc_500','🚀','COSMIC KITTY','Climb 500 m in Kitty Climb.','platinum','KITTY CLIMB',(a,p)=>ACH(p,KC,'m500')||bestN(p,KC)>=500,p=>[Math.min(bestN(p,KC),500),500]),
   // stick ops: blackout
   N('so_play','🪖','ECHO-6 DEPLOYED','Deploy on a Stick Ops: Blackout mission.','bronze','STICK OPS',(a,p)=>playedN(p,SO)>=1,null),
