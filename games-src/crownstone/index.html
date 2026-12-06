@@ -19,7 +19,7 @@
     <!-- Retro World bridge: reports the best score to the arcade (only when embedded) -->
     <script>
       (function(){var last=-1;function best(){try{var s=JSON.parse(localStorage.getItem('crownstone_best_scores_v1')||'{}');return Math.max(+s.classic||0,+s.blitz||0,+s.zen||0)}catch(e){return 0}}
-      function send(t,x){try{if(parent!==window)parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:'crownstone',title:'CROWNSTONE'},x||{}),'*')}catch(e){}}
+      function send(t,x){try{if(parent!==window)parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:'crownstone.html',title:'CROWNSTONE'},x||{}),'*')}catch(e){}}
       send('start');setInterval(function(){var b=best();if(b!==last){last=b;if(b>0)send('progress',{metric:'score',value:b,higherBetter:true})}},2000);})();
     </script>
   </body>

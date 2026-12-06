@@ -99,7 +99,7 @@ const lvlOf=p=>levelInfo(totalXp(p)).level;
 const ACH=(p,id,k)=>{const s=st(p,id);return !!(s&&s.achievements&&s.achievements[k])};
 const GF='gun-fu.html',SF='stick-fury.html',SP='shadow-protocol.html',LS='last-stand.html',BK='breakout-45.html',STICKG=[GF,SF,SP];
 const NEWG=['neon-survivors.html','grid-guardians.html','bubble-pop.html','sky-hop.html','neon-sudoku.html'];
-const RLM='realm-rise.html',RR='rail-rush.html',DG='dead-ground.html',KC='kitty-climb.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html';
+const RLM='realm-rise.html',RR='rail-rush.html',DG='dead-ground.html',KC='kitty-climb.html',CRS='crownstone.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html';
 
 /* ---------- new trophies ---------- */
 const N=(id,icon,name,desc,tier,cat,test,prog,hidden)=>({id,icon,name,desc,tier,cat,test,prog,hidden:!!hidden,fresh:true});
@@ -210,6 +210,9 @@ const NEW_DEFS=[
   N('dg_kill250','⚰️','ZOMBIE SLAYER','Kill 250 zombies in Dead Ground.','gold','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_kill250'),null),
   N('dg_day8','🏚️','HARDENED','Reach day 8 in Dead Ground.','gold','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_day8')||bestN(p,DG)>=8,p=>[Math.min(bestN(p,DG),8),8]),
   N('dg_day15','👑','KING OF THE ISLAND','Reach day 15 in Dead Ground.','platinum','DEAD GROUND',(a,p)=>ACH(p,DG,'dg_day15')||bestN(p,DG)>=15,p=>[Math.min(bestN(p,DG),15),15]),
+  N('crs_play','💎','FIRST FACET','Play Crownstone.','bronze','CROWNSTONE',(a,p)=>playedN(p,CRS)>=1,null),
+  N('crs_10k','👑','JEWELLER','Score 10,000 in Crownstone.','silver','CROWNSTONE',(a,p)=>bestN(p,CRS)>=10000,p=>[Math.min(bestN(p,CRS),10000),10000]),
+  N('crs_50k','💍','CROWN JEWELS','Score 50,000 in Crownstone.','gold','CROWNSTONE',(a,p)=>bestN(p,CRS)>=50000,p=>[Math.min(bestN(p,CRS),50000),50000]),
   N('kc_play','🐱','FIRST PAWS','Play Kitty Climb.','bronze','KITTY CLIMB',(a,p)=>playedN(p,KC)>=1,null),
   N('kc_roof','🌇','ROOFTOP RAMBLER','Climb to the Sunset Rooftops (70 m) in Kitty Climb.','bronze','KITTY CLIMB',(a,p)=>ACH(p,KC,'roof')||bestN(p,KC)>=70,p=>[Math.min(bestN(p,KC),70),70]),
   N('kc_wall','🧗','PARKOUR PAWS','Do 10 wall jumps in one Kitty Climb run.','bronze','KITTY CLIMB',(a,p)=>ACH(p,KC,'wall10'),null),

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Crownstone</title>
+    <meta name="description" content="A luxury faceted gemstone match-3 puzzle game with Classic, Blitz, and Zen modes, special jewel detonations, and an adaptive procedural soundtrack." />
+    <meta property="og:title" content="Crownstone" />
+    <meta property="og:description" content="A luxury faceted gemstone match-3 puzzle game with Classic, Blitz, and Zen modes, special jewel detonations, and an adaptive procedural soundtrack." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-mfb6v3po.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DPQJjNEo.css">
+  </head>
+  <body class="bg-[#080a10] text-[#f4ead5] antialiased selection:bg-[#d4a84f]/30 selection:text-[#fff6e0] overflow-hidden">
+    <div id="root"></div>
+    <!-- Retro World bridge: reports the best score to the arcade (only when embedded) -->
+    <script>
+      (function(){var last=-1;function best(){try{var s=JSON.parse(localStorage.getItem('crownstone_best_scores_v1')||'{}');return Math.max(+s.classic||0,+s.blitz||0,+s.zen||0)}catch(e){return 0}}
+      function send(t,x){try{if(parent!==window)parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:'crownstone.html',title:'CROWNSTONE'},x||{}),'*')}catch(e){}}
+      send('start');setInterval(function(){var b=best();if(b!==last){last=b;if(b>0)send('progress',{metric:'score',value:b,higherBetter:true})}},2000);})();
+    </script>
+  </body>
+</html>
