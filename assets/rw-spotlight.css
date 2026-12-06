@@ -145,3 +145,14 @@ html:not(.rw-crt) body:before,html:not(.rw-crt) body::before{display:none!import
 html:not(.rw-crt) .rw-thumb::after{background:linear-gradient(180deg,transparent 55%,#0c0d19)!important}
 html.rw-crt .rws-shot::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),radial-gradient(130% 100% at 50% 50%,transparent 60%,rgba(0,0,0,.45))}
 .rw-spot{scroll-margin-top:76px}
+
+/* ---------- game bar: buttons on the right, mute + fullscreen ---------- */
+#player .playerbar{width:100%!important;max-width:none!important;justify-content:flex-end!important;box-sizing:border-box}
+#player #gametitle{margin-right:auto}
+#player .pb-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;margin:0;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;transition:background .15s}
+#player .pb-btn:hover{background:rgba(255,255,255,.16)}
+#player .pb-btn.is-on{background:#ffd35c;border-color:#ffd35c;color:#1a1200}
+#player .pb-btn:focus-visible,#player .report-game-btn:focus-visible,#player .player-x:focus-visible{outline:2px solid #7cf3ff;outline-offset:2px}
+#player.pb-full{padding:0!important}
+#player.pb-full .playerbar{padding:4px 8px 4px 14px!important}
+#player.pb-full #sideAdFrame,#player.pb-full .player-side-ad{display:none!important}#player.pb-full .game-play-layout{grid-template-columns:minmax(0,1fr)!important}

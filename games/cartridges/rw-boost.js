@@ -160,6 +160,8 @@
     try{if(!paused&&window.focus)window.focus()}catch(e){}
   }
   function setMute(v){muted=v;LS.set('retroWorldMute',v?'1':'0');applyMute();if(btnM){btnM.textContent=muted?'\u2715':'\u266B';btnM.setAttribute('aria-pressed',muted)}}
+  addEventListener('message',function(e){var d=e.data;if(d&&d.source==='retro-world'&&d.type==='rw-mute'&&!!d.muted!==muted)setMute(!!d.muted)});
+  addEventListener('storage',function(e){if(e.key==='retroWorldMute'&&(e.newValue==='1')!==muted)setMute(e.newValue==='1')});
   function setCRT(v){LS.set('retroWorldCRT',v?'1':'0');if(crt)crt.style.display=v?'block':'none';if(btnC)btnC.setAttribute('aria-pressed',v)}
   function crtOn(){var s=LS.get('retroWorldCRT');return s==='1'}
   function fs(){
