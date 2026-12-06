@@ -71,11 +71,11 @@ addEventListener('storage',e=>{if(e.key===KEY){muted=e.newValue==='1';paintMute(
 
 /* ----- fullscreen ----- */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function paintFs(){setTimeout(align,80);const on=!!fsEl();fb.innerHTML=on?IC.ex:IC.fs;fb.title=fb.ariaLabel=on?'Exit fullscreen (F)':'Fullscreen (F)';player.classList.toggle('pb-full',on)}
-function toggleFs(){try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(player.requestFullscreen||player.webkitRequestFullscreen);if(r){const p=r.call(player);if(p&&p.catch)p.catch(()=>{})}}}catch(e){}setTimeout(()=>{try{frame.focus()}catch(e){}},150)}
+function paintFs(){setTimeout(align,80);const on=!!fsEl();fb.innerHTML=on?IC.ex:IC.fs;fb.title=fb.ariaLabel=on?'Exit fullscreen (Esc)':'Fullscreen (F)';player.classList.toggle('pb-full',on)}
+function toggleFs(){try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(frame.requestFullscreen||frame.webkitRequestFullscreen);if(r){const p=r.call(frame);if(p&&p.catch)p.catch(()=>{})}}}catch(e){}setTimeout(()=>{try{frame.focus()}catch(e){}},150)}
 fb.addEventListener('click',toggleFs);
 document.addEventListener('fullscreenchange',paintFs);document.addEventListener('webkitfullscreenchange',paintFs);
-if(!(player.requestFullscreen||player.webkitRequestFullscreen))fb.hidden=true;
+if(!(frame.requestFullscreen||frame.webkitRequestFullscreen))fb.hidden=true;
 // leave fullscreen when the game closes
 new MutationObserver(()=>{if(!player.classList.contains('open')&&fsEl())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}).observe(player,{attributes:true,attributeFilter:['class']});
 // keyboard shortcuts on the bar (games keep their own keys)
