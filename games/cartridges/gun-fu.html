@@ -1216,8 +1216,8 @@ function hwPlayer(dt){const P=G.P;P.anim+=dt;P.flash=Math.max(0,P.flash-dt);P.in
  if(!P.dead&&P.hp>0&&P.v&&P.v.dead)P.v=null}
 /* ---- waves ---- */
 const HWW=[['bike','bike','bike'],['car','bike','bike','bike'],['bike','bike','bike','bike','bike'],['van','car','bike','bike'],['car','car','bike','bike','bike','bike'],['truck','bike','bike','car','bike'],['van','van','car','bike','bike','bike','bike'],['truck','car','car','bike','bike','bike','bike'],['truck','van','car','car','bike','bike','bike','bike','bike']];
-function hwMake(k,side){const P=G.P,ln=(Math.random()*3)|0,x=P.x+side*(640+rnd(0,260)),sp=HWS[k],v=hwVeh(k,x,ln,{});v.vx=sp.b+(side<0?3:-2.5);const R=a=>a[(Math.random()*a.length)|0];
- if(k==='bike')hwRider(v,R(['thug','gun','gun','knife','heavy']),'seat');
+function hwMake(k,side){const wasH=k==='horse';if(wasH)k='bike';const P=G.P,ln=(Math.random()*3)|0,x=P.x+side*(640+rnd(0,260)),sp=HWS[k],v=hwVeh(k,x,ln,{});v.vx=sp.b+(side<0?3:-2.5);const R=a=>a[(Math.random()*a.length)|0];
+ if(k==='bike')hwRider(v,R(wasH?['sword','sword','knife']:['thug','gun','gun','knife','heavy']),'seat');
  else if(k==='horse')hwRider(v,R(['sword','sword','knife']),'seat');
  else if(k==='car'){hwRider(v,'gun','drv');if(Math.random()<.55)hwRider(v,R(['gun','shot','heavy']),'roof',rnd(-22,12))}
  else if(k==='van'){hwRider(v,'thug','drv');hwRider(v,R(['heavy','gun']),'roof',-44);hwRider(v,R(['shot','gun']),'roof',20)}
