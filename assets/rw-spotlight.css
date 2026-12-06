@@ -169,3 +169,12 @@ body.pb-max #player .playerbar,body.pb-max #sideAdFrame,body.pb-max .player-side
 body.pb-max #gameframe{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;z-index:1}
 body.pb-max #player .pb-exit{display:flex;position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:3;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;opacity:.7;backdrop-filter:blur(6px)}
 body.pb-max #player .pb-exit:active{opacity:1}
+/* itch.io link in top bar */
+header nav a.nav-itch{color:#ff5d7a!important}
+header nav a.nav-itch:hover{background:rgba(250,92,92,.14)!important;color:#fff!important}
+/* itch.io in spotlight */
+.rws-itch{font:700 14px/1 var(--rws-font);padding:14px 18px;border-radius:999px;border:0;background:#fa5c5c;color:#fff;text-decoration:none;box-shadow:0 10px 26px -10px rgba(250,92,92,.8)}
+.rws-itch:hover{background:#ff7474}
+.rws-itch[hidden]{display:none}
+.rws-chips .itc{border-color:#fa5c5c;color:#ff8f8f}
+.rws-tile em.it{left:auto;right:8px;background:#fa5c5c;color:#fff}

@@ -4,7 +4,8 @@
 const root=document.getElementById('rwSpot');if(!root)return;
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const FRONT=['crownstone.html','beat-up-mafia.html','gun-fu.html','kitty-climb.html','rail-rush.html','dead-ground.html','stick-ops.html','shadow-protocol.html','neon-rift.html','apex-rally.html','breakout-45.html','ghostblade.html','stick-fury.html','jungle-gunship.html','hellbyte-93.html','sandblade-1990.html','block-rig-3d.html','lonely-universe.html','raptor-run.html'];
-const TABS=[['new',"What's new"],['epic3d','Epic & 3D'],['stick','Stick Mania'],['arcade','Arcade'],['shooter','Shooters'],['puzzle','Puzzle'],['driving','Racing'],['sports','Sports'],['platform','Platform'],['board','Board & cards'],['space','Space'],['all','All games']];
+const ITCH={'gun-fu.html':'https://digitaleye2k.itch.io/beat-up-mafia-10','beat-up-mafia.html':'https://digitaleye2k.itch.io/beat-up-mafia','block-rig.html':'https://digitaleye2k.itch.io/block-rig-2d-3d','block-rig-3d.html':'https://digitaleye2k.itch.io/block-rig-2d-3d','neon-rift.html':'https://digitaleye2k.itch.io/neon-rift'};
+const TABS=[['new',"What's new"],['itch','On itch.io'],['epic3d','Epic & 3D'],['stick','Stick Mania'],['arcade','Arcade'],['shooter','Shooters'],['puzzle','Puzzle'],['driving','Racing'],['sports','Sports'],['platform','Platform'],['board','Board & cards'],['space','Space'],['all','All games']];
 const kids=()=>document.documentElement.classList.contains('kids-mode');
 const thumb=id=>id==='beat-up-mafia.html'?'games/beat-up-mafia/preview.jpg':'assets/thumbs/'+id.replace(/\.html$/,'')+'.jpg';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -24,6 +25,7 @@ function read(){
 function items(k){k=k||TABS[tab][0];
   if(k==='new')return games.filter(g=>g.isNew).slice(0,24);
   if(k==='all')return games;
+  if(k==='itch')return games.filter(g=>ITCH[g.id]);
   if(k==='epic3d')return games.filter(g=>g.epic);
   if(k==='stick')return games.filter(g=>g.stick);
   if(k==='board')return games.filter(g=>g.cats.includes('board')||g.cats.includes('cards'));
@@ -33,12 +35,13 @@ function renderTabs(){const t=$('.rws-tabs',root);
   t.innerHTML=TABS.map(([k,l],i)=>{const n=items(k).length;return n?'<button type="button" role="tab" data-tab="'+i+'">'+esc(l)+'<small>'+n+'</small></button>':''}).join('');
   $$('[data-tab]',t).forEach(b=>b.setAttribute('aria-selected',+b.dataset.tab===tab?'true':'false'))}
 function renderRail(){list=items();if(cur>=list.length)cur=0;
-  $('.rws-track',root).innerHTML=list.map((g,i)=>'<button type="button" class="rws-tile" data-i="'+i+'" aria-label="'+esc(g.title)+'"><img loading="lazy" decoding="async" alt="" src="'+thumb(g.id)+'" onerror="this.style.visibility=\'hidden\'">'+(g.locked?'<em class="lk">🔒 PREMIUM</em>':g.epic?'<em>EPIC</em>':g.isNew?'<em class="nw">NEW</em>':'')+'<b>'+esc(g.title)+'</b></button>').join('');
+  $('.rws-track',root).innerHTML=list.map((g,i)=>'<button type="button" class="rws-tile" data-i="'+i+'" aria-label="'+esc(g.title)+'"><img loading="lazy" decoding="async" alt="" src="'+thumb(g.id)+'" onerror="this.style.visibility=\'hidden\'">'+(ITCH[g.id]?'<em class="it">itch.io</em>':'')+(g.locked?'<em class="lk">🔒 PREMIUM</em>':g.epic?'<em>EPIC</em>':g.isNew?'<em class="nw">NEW</em>':'')+'<b>'+esc(g.title)+'</b></button>').join('');
   feature(cur,true)}
 function feature(i,quiet){const g=list[i];if(!g)return;cur=i;
   $$('.rws-tile',root).forEach(t=>t.classList.toggle('on',+t.dataset.i===i));
   const info=$('.rws-info',root);info.classList.remove('in');void info.offsetWidth;info.classList.add('in');
-  $('.rws-chips',root).innerHTML=(g.isNew?'<span class="hot">NEW</span>':'')+(g.epic?'<span>EPIC &amp; 3D</span>':'')+(g.locked?'<span class="gold">🔒 PREMIUM</span>':'<span>FREE</span>');
+  $('.rws-chips',root).innerHTML=(g.isNew?'<span class="hot">NEW</span>':'')+(g.epic?'<span>EPIC &amp; 3D</span>':'')+(g.locked?'<span class="gold">🔒 PREMIUM</span>':'<span>FREE</span>')+(ITCH[g.id]?'<span class="itc">ALSO ON ITCH.IO</span>':'');
+  const ib=$('.rws-itch',root);if(ITCH[g.id]){ib.href=ITCH[g.id];ib.hidden=false}else ib.hidden=true;
   $('.rws-title',root).textContent=g.title;
   $('.rws-genre',root).textContent=g.genre.replace(/\s*•\s*FREE\s*$/i,'');
   $('.rws-desc',root).textContent=g.desc.length>240?g.desc.slice(0,237).replace(/\s+\S*$/,'')+'…':g.desc;
@@ -57,7 +60,7 @@ function build(){
   +'<div class="rws-head"><h1>Retro World <span>· '+((document.querySelector('.rw-game-count')||{}).textContent||games.length)+' free browser games · no download</span></h1></div>'
   +'<div class="rws-tabs" role="tablist" aria-label="Game categories"></div>'
   +'<div class="rws-main"><div class="rws-info"><div class="rws-chips"></div><h2 class="rws-title"></h2><div class="rws-genre"></div><p class="rws-desc"></p>'
-  +'<div class="rws-btns"><button type="button" class="rws-play"></button><button type="button" class="rws-rand">🎲 Random game</button><a class="rws-all" href="#games">Browse all ↓</a></div></div>'
+  +'<div class="rws-btns"><button type="button" class="rws-play"></button><a class="rws-itch" target="_blank" rel="noopener" hidden>Get it on itch.io ↗</a><button type="button" class="rws-rand">🎲 Random game</button><a class="rws-all" href="#games">Browse all ↓</a></div></div>'
   +'<button type="button" class="rws-shot" aria-label="Play featured game"><img alt="" src=""><span class="rws-live">● NOW SHOWING</span></button></div>'
   +'<div class="rws-rail"><button type="button" class="rws-arr l" aria-label="Scroll left">‹</button><div class="rws-track"></div><button type="button" class="rws-arr r" aria-label="Scroll right">›</button></div>'
   +'</div>';
@@ -78,7 +81,7 @@ function init(){read();build();renderTabs();renderRail();auto()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 addEventListener('rw-kids-change',()=>{read();renderTabs();renderRail()});
 // nav link "EPIC & 3D" → open that tab
-const HT={'#epic':'1','#new':'0'};function hashTab(){const k=HT[location.hash];if(k==null)return;const b=$('[data-tab="'+k+'"]',root);if(b)b.click();root.scrollIntoView({behavior:'smooth',block:'start'})}
+const HT={'#epic':'epic3d','#new':'new','#itch':'itch'};function hashTab(){const key=HT[location.hash];if(key==null)return;const k=TABS.findIndex(t=>t[0]===key);const b=$('[data-tab="'+k+'"]',root);if(b)b.click();root.scrollIntoView({behavior:'smooth',block:'start'})}
 addEventListener('hashchange',hashTab);if(HT[location.hash]!=null)addEventListener('load',()=>setTimeout(hashTab,50));
 })();
 
