@@ -165,7 +165,20 @@ const BD=[
 const TW=1280;let BGC={};
 function srng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
 function glowText(c,t,x,y,sz,col){c.font='bold '+sz+'px "Courier New"';c.textAlign='center';c.fillStyle=col;c.shadowColor=col;c.shadowBlur=14;c.fillText(t,x,y);c.shadowBlur=0}
-function skyline(c,th,r,y0,hmin,hmax,col,win){let x=0;while(x<TW){let w=60+r()*90;if(x+w>TW-30)w=TW-x;const h=hmin+r()*(hmax-hmin);c.fillStyle=col;c.fillRect(x,y0-h,w,h+200);
+/* skyline facades: front views of Kenney City Kit Commercial buildings (CC0), tinted per level, neon-lit windows */
+const GFC={m:{"building-a": [0, 251, 150, 218], "building-b": [152, 269, 150, 200], "building-c": [304, 318, 150, 151], "building-d": [456, 239, 150, 230], "building-e": [608, 387, 150, 82], "building-f": [760, 168, 150, 301], "building-g": [912, 208, 150, 261], "building-h": [1064, 251, 150, 218], "building-i": [1216, 266, 150, 203], "building-j": [1368, 347, 150, 122], "building-k": [1520, 363, 150, 106], "building-l": [1672, 221, 150, 248], "building-m": [1824, 89, 150, 380], "building-n": [1976, 309, 150, 160], "building-skyscraper-a": [2128, 236, 110, 233], "building-skyscraper-b": [2240, 107, 110, 362], "building-skyscraper-c": [2352, 119, 110, 350], "building-skyscraper-d": [2464, 0, 110, 469], "building-skyscraper-e": [2576, 123, 110, 346]},im:new Image(),wm:new Image(),n:0};GFC.im.onload=GFC.wm.onload=()=>{if(++GFC.n===2){try{for(const k in BGC)delete BGC[k]}catch(e){}}};GFC.im.src='../../assets/sprites/gunfu-city/facades.png';GFC.wm.src='../../assets/sprites/gunfu-city/windows.png';
+function facade(c,th,r,x,y0,h,col,win,maxW){const keys=Object.keys(GFC.m),tall=h>200;let pool=keys.filter(k=>tall?k.includes('sky'):!k.includes('sky'));let key=pool[(r()*pool.length)|0],m=GFC.m[key],k=h/m[3],w=Math.round(m[2]*k);
+ if(maxW&&w>maxW){key=keys.filter(q=>!q.includes('sky')).sort((a,b)=>GFC.m[a][2]/GFC.m[a][3]-GFC.m[b][2]/GFC.m[b][3])[0];m=GFC.m[key];h=Math.min(h,maxW*m[3]/m[2]);k=h/m[3];w=Math.round(m[2]*k);if(w>maxW)return -1}
+ const t=document.createElement('canvas');t.width=w;t.height=Math.ceil(h);const g=t.getContext('2d');g.drawImage(GFC.im,m[0],m[1],m[2],m[3],0,0,w,h);
+ g.globalCompositeOperation='source-atop';g.fillStyle=col;g.globalAlpha=.8;g.fillRect(0,0,w,h);g.globalAlpha=1;
+ if(win){const t2=document.createElement('canvas');t2.width=w;t2.height=t.height;const g2=t2.getContext('2d');g2.drawImage(GFC.wm,m[0],m[1],m[2],m[3],0,0,w,h);g2.globalCompositeOperation='source-in';
+  const nc=th.neon[(r()*3)|0];g2.fillStyle=nc;g2.fillRect(0,0,w,h);g2.globalCompositeOperation='destination-out';for(let q=0;q<40;q++){g2.fillRect(r()*w,r()*h,6+r()*22,6+r()*14)}
+  g.globalCompositeOperation='source-over';g.globalAlpha=.3+r()*.45;g.drawImage(t2,0,0);g.globalAlpha=1}
+ c.drawImage(t,x,y0-h);c.fillStyle=col;c.fillRect(x,y0,w,200);return w}
+function skyline(c,th,r,y0,hmin,hmax,col,win){if(GFC.n<2)return skylineRect(c,th,r,y0,hmin,hmax,col,win);let x=0;
+ while(x<TW-24){const h=hmin+r()*(hmax-hmin),w=facade(c,th,r,x,y0,h,col,win,TW-x);if(w<0)break;x+=w+(r()<.5?0:3)}
+ if(x<TW){c.fillStyle=col;c.fillRect(x,y0-hmin*.6,TW-x,hmin*.6+200)}}
+function skylineRect(c,th,r,y0,hmin,hmax,col,win,x0){let x=x0||0;while(x<TW){let w=60+r()*90;if(x+w>TW-30)w=TW-x;const h=hmin+r()*(hmax-hmin);c.fillStyle=col;c.fillRect(x,y0-h,w,h+200);
   if(win){for(let yy=y0-h+10;yy<y0-6;yy+=16)for(let xx=x+7;xx<x+w-9;xx+=13){if(r()<.28){c.fillStyle=th.neon[(r()*3)|0];c.globalAlpha=.25+r()*.5;c.fillRect(xx,yy,6,8);c.globalAlpha=1}}}x+=w+(r()<.5?0:4)}}
 function mkFar(th,i){const c=document.createElement('canvas');c.width=TW;c.height=LH;const g=c.getContext('2d'),r=srng(97+i*13);
  const gr=g.createLinearGradient(0,0,0,FY);gr.addColorStop(0,th.s[0]);gr.addColorStop(1,th.s[1]);if(th.k==='hwy'){gr.addColorStop(0,'#04031a');gr.addColorStop(.55,'#1a0c3a');gr.addColorStop(.85,'#4a1a5e');gr.addColorStop(1,'#7a2a6a')}g.fillStyle=gr;g.fillRect(0,0,TW,LH);
