@@ -132,7 +132,8 @@
     '#rwshade small{display:block;margin-top:14px;font-size:clamp(10px,2.4vw,14px);letter-spacing:2px;color:#ffe35b}'+
     '#rwtoast{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483550;background:#050714ee;border:1px solid #ff2bd6;color:#fff;padding:7px 12px;font:700 11px "Courier New",monospace;letter-spacing:1px;display:none;white-space:nowrap}'+
     '@media(max-width:560px){#rwbx{top:auto;bottom:6px;right:4px;transform:none;flex-direction:row;opacity:.55}#rwbest{margin-right:4px}#rwtoast{display:none!important}}'+
-    '@media print{#rwbx,#rwcrt{display:none}}';
+    '@media print{#rwbx,#rwcrt{display:none}}'+
+    (EMB?'#rwbx,#rwcrt,#sfxToggle,.sfxbtn{display:none!important}':'');
     document.head.appendChild(s);
 
     var s2=document.createElement('style');
@@ -158,9 +159,15 @@
     if(shade)shade.style.display=paused?'grid':'none';
     if(btnP){btnP.textContent=paused?'\u25B6':'\u275A\u275A';btnP.setAttribute('aria-pressed',paused)}
     try{if(!paused&&window.focus)window.focus()}catch(e){}
+    tell();
   }
   function setMute(v){muted=v;LS.set('retroWorldMute',v?'1':'0');applyMute();if(btnM){btnM.textContent=muted?'\u2715':'\u266B';btnM.setAttribute('aria-pressed',muted)}}
-  addEventListener('message',function(e){var d=e.data;if(d&&d.source==='retro-world'&&d.type==='rw-mute'&&!!d.muted!==muted)setMute(!!d.muted)});
+  var EMB=false;try{EMB=window.parent!==window}catch(e){EMB=true}
+  function tell(){if(EMB)try{parent.postMessage({source:'retro-world-boost',type:'state',paused:paused,href:location.href},'*')}catch(e){}}
+  addEventListener('message',function(e){var d=e.data;if(!d||d.source!=='retro-world')return;
+    if(d.type==='rw-mute'&&!!d.muted!==muted)setMute(!!d.muted);
+    if(d.type==='rw-cmd'&&d.cmd==='pause')setPause(typeof d.value==='boolean'?d.value:!paused);
+    if(d.type==='rw-cmd'&&d.cmd==='hello')tell()});
   addEventListener('storage',function(e){if(e.key==='retroWorldMute'&&(e.newValue==='1')!==muted)setMute(e.newValue==='1')});
   function setCRT(v){LS.set('retroWorldCRT',v?'1':'0');if(crt)crt.style.display=v?'block':'none';if(btnC)btnC.setAttribute('aria-pressed',v)}
   function crtOn(){var s=LS.get('retroWorldCRT');return s==='1'}
