@@ -92,3 +92,8 @@ addEventListener('keydown',e=>{if(!player.classList.contains('open')||e.ctrlKey|
   else if(e.key==='m'||e.key==='M'){e.preventDefault();setMute(!muted)}else if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFs()}});
 paintMute();paintFs();paintCrt();paintPause();
 })();
+
+/* a game can ask to close itself (e.g. its own "← Retro World" back button) */
+addEventListener('message',e=>{const d=e.data;if(!d||d.source!=='retro-world-game'||d.type!=='close')return;
+  const f=document.getElementById('gameframe');if(!f||e.source!==f.contentWindow)return;
+  const b=document.getElementById('closeBtn');if(b)b.click()});
