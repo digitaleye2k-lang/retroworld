@@ -133,7 +133,7 @@
     '#rwtoast{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483550;background:#050714ee;border:1px solid #ff2bd6;color:#fff;padding:7px 12px;font:700 11px "Courier New",monospace;letter-spacing:1px;display:none;white-space:nowrap}'+
     '@media(max-width:560px){#rwbx{top:auto;bottom:6px;right:4px;transform:none;flex-direction:row;opacity:.55}#rwbest{margin-right:4px}#rwtoast{display:none!important}}'+
     '@media print{#rwbx,#rwcrt{display:none}}'+
-    (EMB?'#rwbx,#rwcrt,#sfxToggle,.sfxbtn{display:none!important}':'');
+    (EMB?'#rwbx,#rwcrt,#sfxToggle,.sfxbtn,button#snd{display:none!important}':'');
     document.head.appendChild(s);
 
     var s2=document.createElement('style');

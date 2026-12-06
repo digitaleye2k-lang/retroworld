@@ -19,7 +19,7 @@ header .profile-launch-name{font-size:12px!important;letter-spacing:.04em}
 header .profile-avatar-mini{width:30px!important;height:30px!important;border-radius:50%!important;font-size:17px!important}
 
 /* ---------- spotlight ---------- */
-.hero{display:none!important}
+main.shell>section.hero{display:none!important}
 .rw-spot{position:relative;margin:18px 0 26px;border-radius:26px;overflow:hidden;isolation:isolate;font-family:var(--rws-font);color:var(--rws-ink);background:#0d0a24;border:1px solid var(--rws-line);box-shadow:0 30px 80px -30px rgba(120,60,255,.45),0 0 0 1px rgba(124,243,255,.05) inset;min-height:560px}
 .rws-bg{position:absolute;inset:-60px;z-index:-2;background-size:cover;background-position:center;filter:blur(46px) saturate(1.5) brightness(.55);transform:scale(1.1);transition:background-image .8s}
 .rw-spot::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 80% at 0% 0%,rgba(13,10,36,.95) 25%,rgba(13,10,36,.55) 60%,rgba(13,10,36,.25) 100%),linear-gradient(180deg,rgba(13,10,36,0) 55%,rgba(10,7,28,.95) 100%)}
@@ -162,3 +162,10 @@ html.rw-crt .rws-shot::after{background:repeating-linear-gradient(0deg,rgba(0,0,
 #player .game-play-layout{position:relative}
 .pb-crt-ov{position:absolute;z-index:5;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.45) 100%)}
 .pb-crt-ov[hidden]{display:none}
+/* touch fullscreen: game edge-to-edge */
+#player .pb-exit{display:none}
+body.pb-max #player{padding:0!important;top:0!important;bottom:0!important;left:0!important;right:0!important;background:#000!important}
+body.pb-max #player .playerbar,body.pb-max #sideAdFrame,body.pb-max .player-side-ad,body.pb-max #player .pb-crt-ov{display:none!important}
+body.pb-max #gameframe{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;z-index:1}
+body.pb-max #player .pb-exit{display:flex;position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:3;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;opacity:.7;backdrop-filter:blur(6px)}
+body.pb-max #player .pb-exit:active{opacity:1}

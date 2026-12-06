@@ -10,7 +10,7 @@ const ICONS={ "dead-ground": ["🧟", "#9ccf6a", "#141a0e"], "rail-rush": ["🚇
 const GRAD=['#4285f4,#1a3c8f','#34a853,#0b5a2a','#ea4335,#7a1b14','#fbbc04,#8a5a00','#a142f4,#4b1b8a','#00acc1,#00525c','#ff6d00,#8a3300','#ec407a,#7a1840'];
 const kidsOn=()=>document.documentElement.classList.contains('kids-mode');
 function read(){games=[...document.querySelectorAll('article.card')].map(c=>{const b=c.querySelector('[data-game]');if(!b)return null;if(kidsOn()&&c.hasAttribute('data-violent'))return null;const id=b.dataset.game,slug=id.replace('.html','');return{btn:b,id,slug,title:((c.querySelector('h3')||{}).textContent||slug).trim(),desc:((c.querySelector('p')||{}).textContent||'').trim(),tags:((c.querySelector('.tags')||{}).textContent||'').trim(),cats:(c.dataset.categories||'').split(/\s+/),isNew:c.dataset.new==='1',locked:c.classList.contains('premium-locked')}}).filter(Boolean);games.forEach((g,i)=>g.hue=GRAD[(g.slug.length+i)%GRAD.length])}
-const icn=(g,x)=>{const i=ICONS[g.slug]||['🎮',g.hue.split(',')[0],g.hue.split(',')[1]];return '<span class="ic gi'+(x?' '+x:'')+'" style="--a:'+i[1]+';--b:'+i[2]+'"><u>'+i[0]+'</u>'+(x?'':badge(g))+'</span>'};
+const icn=(g,x)=>{const i=ICONS[g.slug]||['🎮',g.hue.split(',')[0],g.hue.split(',')[1]];return '<span class="ic gi'+(x?' '+x:'')+'" style="--a:'+i[1]+';--b:'+i[2]+'"><u>'+i[0]+'</u><img class="th" loading="lazy" decoding="async" alt="" src="'+(g.id==='beat-up-mafia.html'?'games/beat-up-mafia/preview.jpg':'assets/thumbs/'+g.slug+'.jpg')+'" onerror="this.remove()">'+(x?'':badge(g))+'</span>'};
 const img=g=>"background-image:url('assets/thumbs/"+g.slug+".jpg')";
 const byCat=c=>c==='all'?games:c==='new'?games.filter(g=>g.isNew):c==='premium'?games.filter(g=>g.cats.includes('premium')||g.locked):games.filter(g=>g.cats.includes(c));
 const TC=t=>String(t||'').toLowerCase().replace(/(^|[\s\-:(&\/])([a-z0-9])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Of|The|And)\b(?!$)/g,x=>x.toLowerCase()).replace(/\bUfo\b/g,'UFO').replace(/\b(3d|2d|Fps)\b/gi,x=>x.toUpperCase());
@@ -50,9 +50,9 @@ function profile(){let n='Guest',av='🎮',acc='',t='',m='',theme='',an='';try{c
  const dark=ls.get('rw_mob_theme','dark')==='dark';
  return '<div class="pc" style="'+(theme?'background:'+theme:'')+'"><div class="pav" data-acc="'+esc(acc)+'" data-anim="'+esc(an)+'">'+av+'</div><h2>'+esc(n)+'</h2>'+(t?'<small>« '+esc(t)+' »</small>':'<small>Retro World player</small>')+(m?'<p>“'+esc(m)+'”</p>':'')+'</div>'
  +'<button class="row" data-act="profile"><span>🏆</span><div><b>Profile, trophies &amp; tokens</b><small>Customise your player card</small></div><i>›</i></button>'
- +'<button class="row" data-act="console"><span>🎮</span><div><b>Console mode</b><small>PS4 / Xbox / Switch style menu</small></div><i>›</i></button>'
- +'<button class="row" data-act="classic"><span>🖥️</span><div><b>Classic website</b><small>The normal Retro World view</small></div><i>›</i></button>'
- +'<button class="row" data-act="theme"><span>'+(dark?'🌙':'☀️')+'</span><div><b>Appearance</b><small>'+(dark?'Dark theme':'Light theme')+' — tap to switch</small></div><i>›</i></button>'
+ 
+ +'<button class="row" data-act="classic"><span>🖥️</span><div><b>Full website</b><small>The normal Retro World view</small></div><i>›</i></button>'
+ 
  +'<h4 class="m-set">Controls &amp; app</h4>'
  +'<button class="row" data-act="easypad"><span>🕹️</span><div><b>Game controls &amp; app settings</b><small>Easy on-screen gamepad, size, vibration'+(/RetroWorldApp/.test(navigator.userAgent)?', rotation, text size':'')+'</small></div><i>›</i></button>'
  +'<h4 class="m-set">Family &amp; accessibility</h4>'

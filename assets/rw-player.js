@@ -71,13 +71,21 @@ addEventListener('storage',e=>{if(e.key===KEY){muted=e.newValue==='1';paintMute(
 
 /* ----- fullscreen ----- */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function paintFs(){setTimeout(align,80);const on=!!fsEl();fb.innerHTML=on?IC.ex:IC.fs;fb.title=fb.ariaLabel=on?'Exit fullscreen (Esc)':'Fullscreen (F)';player.classList.toggle('pb-full',on)}
-function toggleFs(){try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(frame.requestFullscreen||frame.webkitRequestFullscreen);if(r){const p=r.call(frame);if(p&&p.catch)p.catch(()=>{})}}}catch(e){}setTimeout(()=>{try{frame.focus()}catch(e){}},150)}
+function paintFs(){setTimeout(align,80);if(TOUCH){fb.innerHTML=maxOn()?IC.ex:IC.fs;fb.title=fb.ariaLabel=maxOn()?'Exit fullscreen':'Fullscreen';return}const on=!!fsEl();fb.innerHTML=on?IC.ex:IC.fs;fb.title=fb.ariaLabel=on?'Exit fullscreen (Esc)':'Fullscreen (F)';player.classList.toggle('pb-full',on)}
+const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+const ex=document.createElement('button');ex.type='button';ex.className='pb-exit';ex.setAttribute('aria-label','Exit fullscreen');ex.innerHTML=IC.ex;player.appendChild(ex);
+function maxOn(){return document.body.classList.contains('pb-max')}
+function setMax(v){document.body.classList.toggle('pb-max',v);fb.innerHTML=v?IC.ex:IC.fs;
+  if(v){const d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;try{if(r&&!fsEl()){const q=r.call(d,{navigationUI:'hide'});if(q&&q.catch)q.catch(()=>{})}}catch(e){}}
+  else if(fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+  setTimeout(()=>{try{frame.focus();frame.contentWindow.dispatchEvent(new Event('resize'))}catch(e){}},250)}
+ex.addEventListener('click',()=>setMax(false));
+function toggleFs(){if(TOUCH){setMax(!maxOn());return}try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(frame.requestFullscreen||frame.webkitRequestFullscreen);if(r){const p=r.call(frame);if(p&&p.catch)p.catch(()=>{})}}}catch(e){}setTimeout(()=>{try{frame.focus()}catch(e){}},150)}
 fb.addEventListener('click',toggleFs);
 document.addEventListener('fullscreenchange',paintFs);document.addEventListener('webkitfullscreenchange',paintFs);
-if(!(frame.requestFullscreen||frame.webkitRequestFullscreen))fb.hidden=true;
+if(!TOUCH&&!(frame.requestFullscreen||frame.webkitRequestFullscreen))fb.hidden=true;
 // leave fullscreen when the game closes
-new MutationObserver(()=>{if(!player.classList.contains('open')&&fsEl())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}).observe(player,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(!player.classList.contains('open')&&maxOn())setMax(false);if(!player.classList.contains('open')&&fsEl())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}).observe(player,{attributes:true,attributeFilter:['class']});
 // keyboard shortcuts on the bar (games keep their own keys)
 addEventListener('keydown',e=>{if(!player.classList.contains('open')||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if(t!==document.body&&!bar.contains(t))return;
   if(e.key==='p'||e.key==='P'){if(!pb.hidden){e.preventDefault();pb.click()}}
