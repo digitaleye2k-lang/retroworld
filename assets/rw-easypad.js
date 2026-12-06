@@ -41,9 +41,10 @@
 
   /* ---------- helpers for the current game ---------- */
   function frame() { var f = document.getElementById('gameframe'); return f && document.body.classList.contains('game-active') ? f : null; }
-  function gameName() { var f = frame(); try { return f ? (f.src || '').split('/').pop().split('?')[0] : ''; } catch (e) { return ''; } }
+  function gameName() { var f = frame(); try { if (!f) return ''; var u = (f.src || '').split('?')[0].split('#')[0], m = u.match(/\/games\/([^\/]+)\/[^\/]*$/); if (m && m[1] !== 'cartridges') return m[1] + '.html'; return u.split('/').pop(); } catch (e) { return ''; } }
+  var AUTO_ON = { 'stick-ops.html': 1 }; // games with no touch controls of their own
   function isPointerGame(n) { var P = window.RWPadBridge && RWPadBridge.pointer; if (!P) return false; return P.has(n) || P.has(n.replace(/\.html$/, '')); }
-  function wantedFor(n) { if (!n) return false; if (S.games[n] === 1) return true; if (S.games[n] === 0) return false; return S.all && !isPointerGame(n); }
+  function wantedFor(n) { if (!n) return false; if (S.games[n] === 1) return true; if (S.games[n] === 0) return false; if (AUTO_ON[n]) return true; return S.all && !isPointerGame(n); }
   function patchFrame() {
     var f = frame(); if (!f) return;
     try { var w = f.contentWindow; if (!w) return; patchNav(w.navigator);
