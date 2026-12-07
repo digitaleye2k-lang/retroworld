@@ -98,7 +98,7 @@ const CNT=(p,k)=>(rw(p).cnt[k]||0);
 const lvlOf=p=>levelInfo(totalXp(p)).level;
 const ACH=(p,id,k)=>{const s=st(p,id);return !!(s&&s.achievements&&s.achievements[k])};
 const GF='gun-fu.html',SF='stick-fury.html',SP='shadow-protocol.html',LS='last-stand.html',BK='breakout-45.html',STICKG=[GF,SF,SP];
-const NEWG=['neon-survivors.html','grid-guardians.html','bubble-pop.html','sky-hop.html','neon-sudoku.html'];
+const NEWG=['neon-survivors.html','grid-guardians.html','sky-hop.html','neon-sudoku.html'];
 const RLM='realm-rise.html',RR='rail-rush.html',DG='dead-ground.html',KC='kitty-climb.html',CRS='crownstone.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html';
 
 /* ---------- new trophies ---------- */
@@ -128,12 +128,10 @@ const NEW_DEFS=[
   N('lvl_20','⚔️','COIN CRUSHER','Reach Level 20.','gold','RANK',(a,p)=>lvlOf(p)>=20,p=>[lvlOf(p),20]),
   N('lvl_30','🏆','NEON LEGEND','Reach Level 30.','platinum','RANK',(a,p)=>lvlOf(p)>=30,p=>[lvlOf(p),30]),
   // new games
-  N('new_arrivals2','🆕','FRESH CARTRIDGES','Play Neon Survivors, Grid Guardians, Bubble Pop, Sky Hop and Neon Sudoku.','silver','COLLECTOR',(a,p)=>allPlayed(p,NEWG),p=>[cntPlayed(p,NEWG),5]),
   N('surv_win','☠️','OVERMIND DOWN','Defeat the Overmind in Neon Survivors.','gold','CHAMPION',(a,p)=>winsN(p,'neon-survivors.html')>=1,null),
   N('surv_score','🌀','HORDE HUNTER','Score 1,500 in Neon Survivors.','silver','SCORE',(a,p)=>bestN(p,'neon-survivors.html')>=1500,p=>[bestN(p,'neon-survivors.html'),1500]),
   N('td_win','🛰️','GRID COMMANDER','Survive all 25 waves in Grid Guardians.','gold','CHAMPION',(a,p)=>winsN(p,'grid-guardians.html')>=1,null),
   N('td_play','🧱','FIRST TOWER','Start Grid Guardians 3 times.','bronze','COLLECTOR',(a,p)=>playedN(p,'grid-guardians.html')>=3,p=>[playedN(p,'grid-guardians.html'),3]),
-  N('bubble_score','🫧','BUBBLE BOSS','Score 2,000 in Bubble Pop.','silver','SCORE',(a,p)=>bestN(p,'bubble-pop.html')>=2000,p=>[bestN(p,'bubble-pop.html'),2000]),
   N('hop_500','🚀','SKY CLIMBER','Score 500 in Sky Hop.','bronze','SCORE',(a,p)=>bestN(p,'sky-hop.html')>=500,p=>[bestN(p,'sky-hop.html'),500]),
   N('hop_2500','🌌','ORBIT BOUND','Score 2,500 in Sky Hop.','gold','SCORE',(a,p)=>bestN(p,'sky-hop.html')>=2500,p=>[bestN(p,'sky-hop.html'),2500]),
   N('sudoku_win','🧩','PUZZLE MIND','Solve a Neon Sudoku board.','silver','CHAMPION',(a,p)=>winsN(p,'neon-sudoku.html')>=1,null),
