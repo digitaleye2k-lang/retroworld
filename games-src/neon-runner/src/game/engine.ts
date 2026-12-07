@@ -1,5 +1,6 @@
 import { neonAudio } from './audio';
 import { createLevel1 } from './level1';
+import { currentMods, recordProgress, type Mods } from './unlocks';
 import {
   AttackType,
   BossState,
@@ -71,6 +72,13 @@ export class GameEngine {
   private checkpointNoticeTimer = 0;
 
   public status: 'playing' | 'dead' | 'victory' = 'playing';
+  /** Core Resonance upgrades unlocked from Kai's origin (see unlocks.ts). */
+  public mods: Mods = currentMods();
+  /** Energy barriers: closed until every VANTEX enemy before them is destroyed. */
+  public gates: { x: number; ids: string[]; open: boolean; bumpTimer: number }[] = [];
+  private uppercutUsed = false;
+  private bossRecorded = false;
+  private clearRecorded = false;
   public deathDelayTimer = 0;
   private settings: GameSettings;
   private idCounter = 0;
@@ -81,10 +89,71 @@ export class GameEngine {
     this.totalShards = this.level.pickups.filter((p) => p.kind === 'core_shard').length;
     this.player = this.createPlayer(140, 560 - 64);
     this.boss = this.createBoss();
+    // Barriers sit just before checkpoints 2-4 (the last guards the boss arena)
+    const cps = this.level.checkpoints.map((c) => c.x).sort((a, b) => a - b);
+    let prev = -Infinity;
+    for (const gx of cps.slice(1)) {
+      const group = this.level.enemies.filter((e) => e.x >= prev && e.x < gx);
+      const ids = group.map((e) => e.id);
+      // stand the barrier past the furthest patrol point so no enemy can end up behind it
+      const far = Math.max(gx - 70, ...group.map((e) => e.patrolMaxX + 110));
+      if (ids.length) this.gates.push({ x: Math.min(far, this.boss.arenaMinX - 60), ids, open: false, bumpTimer: 0 });
+      prev = gx;
+    }
+  }
+
+  /** Living VANTEX enemies still blocking a barrier. */
+  public gateRemaining(g: { ids: string[] }): number {
+    return this.level.enemies.filter((e) => g.ids.includes(e.id) && e.state !== 'dead' && e.hp > 0).length;
+  }
+
+  private updateGates(dt: number) {
+    const p = this.player;
+    if (p.onGround) this.uppercutUsed = false;
+    for (let i = this.unlockNotices.length - 1; i >= 0; i--) { this.unlockNotices[i].t -= dt; if (this.unlockNotices[i].t <= 0) this.unlockNotices.splice(i, 1); }
+    for (const g of this.gates) {
+      if (g.open) continue;
+      if (g.bumpTimer > 0) g.bumpTimer -= dt;
+      if (this.gateRemaining(g) === 0) {
+        g.open = true;
+        neonAudio.playCheckpoint();
+        this.addShake(4, 0.2);
+        this.spawnCallout(g.x, p.y - 40, 'AREA CLEAR!', '#4ade80', 1.2);
+        continue;
+      }
+      if (p.x + p.w > g.x && p.x < g.x + 40) {
+        p.x = g.x - p.w;
+        if (p.vx > 0) p.vx = 0;
+        if (p.dashTimer > 0) p.dashTimer = 0;
+        if (g.bumpTimer <= 0) {
+          g.bumpTimer = 1.4;
+          const n = this.gateRemaining(g);
+          this.spawnCallout(g.x - 40, p.y - 30, `DEFEAT ${n} VANTEX!`, '#f43f8e', 1.1);
+          neonAudio.playHit(false);
+        }
+      }
+    }
   }
 
   public updateSettings(settings: GameSettings) {
     this.settings = settings;
+  }
+
+  /** Show newly earned Core Resonance unlocks and apply them right away. */
+  public unlockNotices: { name: string; effect: string; t: number }[] = [];
+  private announceUnlocks(list: { name: string; effect: string }[]) {
+    if (!list.length) return;
+    this.mods = currentMods();
+    const p = this.player;
+    p.maxJumps = this.mods.maxJumps;
+    const newMaxHp = 100 + this.mods.hpBonus;
+    if (newMaxHp > p.maxHp) { p.hp += newMaxHp - p.maxHp; p.maxHp = newMaxHp; }
+    p.maxGravityEnergy = Math.round(100 * this.mods.gravMax);
+    for (const u of list) {
+      this.unlockNotices.push({ name: u.name, effect: u.effect, t: 3.2 });
+      this.spawnCallout(p.x + p.w / 2, p.y - 50, 'CORE RESONANCE!', '#facc15', 1.3);
+    }
+    neonAudio.playCheckpoint();
   }
 
   private nextId(prefix: string): string {
@@ -108,11 +177,11 @@ export class GameEngine {
       coyoteTimer: 0,
       jumpBufferTimer: 0,
       jumpsRemaining: 2,
-      maxJumps: 2,
-      hp: 100,
-      maxHp: 100,
+      maxJumps: currentMods().maxJumps,
+      hp: 100 + currentMods().hpBonus,
+      maxHp: 100 + currentMods().hpBonus,
       gravityEnergy: 100,
-      maxGravityEnergy: 100,
+      maxGravityEnergy: Math.round(100 * currentMods().gravMax),
       gravityFlipCooldown: 0,
       dashTimer: 0,
       dashCooldown: 0,
@@ -150,8 +219,8 @@ export class GameEngine {
       vx: 0,
       vy: 0,
       facing: -1,
-      hp: 650,
-      maxHp: 650,
+      hp: 450,
+      maxHp: 450,
       phase: 1,
       pattern: 'idle',
       patternTimer: 1.0,
@@ -300,6 +369,7 @@ export class GameEngine {
 
     // 2. Update Player physics, gravity, wall-running, & combat
     this.updatePlayer(dt, input);
+    this.updateGates(dt);
 
     // 3. Check checkpoints & pickups
     this.updateWorldInteractions(dt);
@@ -364,7 +434,7 @@ export class GameEngine {
     }
 
     // Regenerate gravity energy smoothly
-    p.gravityEnergy = Math.min(p.maxGravityEnergy, p.gravityEnergy + 17 * dt);
+    p.gravityEnergy = Math.min(p.maxGravityEnergy, p.gravityEnergy + 17 * this.mods.gravRegen * dt);
 
     // Jump buffering
     if (input.jumpPressed) {
@@ -435,7 +505,7 @@ export class GameEngine {
     // Dash (Shift)
     if (input.dashPressed && p.dashCooldown <= 0 && p.dashTimer <= 0) {
       p.dashTimer = 0.17;
-      p.dashCooldown = 0.45;
+      p.dashCooldown = 0.45 * this.mods.dashCd;
       p.invulnTimer = Math.max(p.invulnTimer, 0.2);
       p.slideTimer = 0;
       const dir = input.left ? -1 : input.right ? 1 : p.facing;
@@ -483,9 +553,13 @@ export class GameEngine {
         if (input.up) {
           // Rising Uppercut!
           this.startAttack('uppercut', 0.28);
-          p.vy = -560 * p.gravityDir;
+          if (!this.uppercutUsed) {
+            // one launch per jump: no chaining uppercuts to fly over the level
+            p.vy = -560 * p.gravityDir;
+            p.onGround = false;
+            this.uppercutUsed = !p.onGround;
+          }
           p.vx = p.facing * 140;
-          p.onGround = false;
           neonAudio.playUppercut();
           this.addShake(5, 0.12);
           this.camera.zoom = 1.035;
@@ -535,9 +609,12 @@ export class GameEngine {
         } else if (input.up) {
           // Super Rising Uppercut!
           this.startAttack('uppercut', 0.32);
-          p.vy = -640 * p.gravityDir;
+          if (!this.uppercutUsed) {
+            p.vy = -640 * p.gravityDir;
+            p.onGround = false;
+            this.uppercutUsed = true;
+          }
           p.vx = p.facing * 160;
-          p.onGround = false;
           neonAudio.playUppercut();
           this.addShake(7, 0.16);
           this.camera.zoom = 1.045;
@@ -572,7 +649,7 @@ export class GameEngine {
       p.slideTimer -= dt;
       p.vx *= Math.pow(0.25, dt);
     } else {
-      const maxSpeed = 430;
+      const maxSpeed = 430 * this.mods.speed;
       const accel = p.onGround ? 3100 : 2100;
       const decel = p.onGround ? 2800 : 900;
 
@@ -913,7 +990,7 @@ export class GameEngine {
       crescent_slash: 26,
       gravity_blast: 44,
     };
-    const damage = dmgMap[p.attackType];
+    const damage = Math.round(dmgMap[p.attackType] * this.mods.dmg);
     const isHeavy =
       p.attackType === 'heavy' ||
       p.attackType === 'light3' ||
@@ -1028,6 +1105,7 @@ export class GameEngine {
     if (b.hp <= 0 && !b.defeated) {
       b.defeated = true;
       b.deathTimer = 1.4;
+      if (!this.bossRecorded) { this.bossRecorded = true; this.announceUnlocks(recordProgress({ bossDefeats: 1 })); }
       this.score += 2000;
       this.portalOpen = true;
       neonAudio.playEnemyDeath();
@@ -1096,6 +1174,7 @@ export class GameEngine {
         if (pk.kind === 'core_shard') {
           this.shardsCollected += 1;
           this.score += 150;
+          this.announceUnlocks(recordProgress({ shards: 1 }));
           p.gravityEnergy = Math.min(p.maxGravityEnergy, p.gravityEnergy + 28);
           neonAudio.playPickup(false);
           this.spawnParticles(pk.x, pk.y, 12, '#22d3ee', 200, 'spark', 4);
@@ -1112,6 +1191,7 @@ export class GameEngine {
     // Dimensional Exit Portal after Boss defeated
     if (this.portalOpen && rectsOverlap(p, this.level.portal)) {
       this.status = 'victory';
+      if (!this.clearRecorded) { this.clearRecorded = true; this.announceUnlocks(recordProgress({ clears: 1 })); }
       neonAudio.playVictory();
     }
   }
@@ -1310,7 +1390,7 @@ export class GameEngine {
     const bCx = b.x + b.w / 2;
     b.facing = pCx >= bCx ? 1 : -1;
 
-    const speedMult = b.phase === 2 ? 1.35 : 1;
+    const speedMult = b.phase === 2 ? 1.18 : 1;
     b.patternTimer -= dt * speedMult;
 
     if (b.pattern === 'idle') {
@@ -1324,7 +1404,7 @@ export class GameEngine {
         } else if (roll < 0.68) {
           b.pattern = 'charge';
           b.patternTimer = 1.05;
-          b.vx = b.facing * (b.phase === 2 ? 520 : 410);
+          b.vx = b.facing * (b.phase === 2 ? 450 : 360);
           this.spawnCallout(bCx, b.y - 16, 'RAMMING!', '#f43f8e', 1.0);
         } else if (b.phase === 2 && roll < 0.84) {
           b.pattern = 'gravity_pulse';
@@ -1350,7 +1430,7 @@ export class GameEngine {
       b.vx = 0;
       b.cooldownTimer -= dt * speedMult;
       if (b.cooldownTimer <= 0) {
-        b.cooldownTimer = b.phase === 2 ? 0.32 : 0.44;
+        b.cooldownTimer = b.phase === 2 ? 0.46 : 0.6;
         const pCy = p.y + p.h / 2;
         const origX = bCx + b.facing * 44;
         const origY = b.y + 56;
@@ -1366,7 +1446,7 @@ export class GameEngine {
             vx: Math.cos(ang) * 390,
             vy: Math.sin(ang) * 390,
             radius: 9,
-            damage: 16,
+            damage: 11,
             color: '#f43f8e',
             life: 2.8,
           });
@@ -1402,7 +1482,7 @@ export class GameEngine {
             vx: dir * (b.phase === 2 ? 430 : 350),
             vy: 0,
             radius: 18,
-            damage: 20,
+            damage: 14,
             color: '#a855f7',
             life: 2.4,
             isShockwave: true,
@@ -1431,7 +1511,7 @@ export class GameEngine {
 
     // Body contact damage
     if (rectsOverlap(p, { x: b.x + 12, y: b.y + 12, w: b.w - 24, h: b.h - 20 })) {
-      this.damagePlayer(18, pCx < bCx ? -1 : 1);
+      this.damagePlayer(12, pCx < bCx ? -1 : 1);
     }
   }
 

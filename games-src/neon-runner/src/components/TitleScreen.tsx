@@ -1,4 +1,5 @@
-import { Volume2, VolumeX, Gamepad2, Play, Info, SlidersHorizontal, X } from 'lucide-react';
+import { Volume2, VolumeX, Gamepad2, Play, Info, SlidersHorizontal, X, Zap, Lock } from 'lucide-react';
+import { UNLOCKS, loadProgress, progressText } from '../game/unlocks';
 import { useState } from 'react';
 import { GameSettings } from '../game/types';
 
@@ -8,7 +9,7 @@ interface TitleScreenProps {
   onPlay: () => void;
 }
 
-type SubPanel = 'none' | 'controls' | 'settings' | 'credits';
+type SubPanel = 'none' | 'controls' | 'settings' | 'credits' | 'unlocks';
 
 export function TitleScreen({ settings, onUpdateSettings, onPlay }: TitleScreenProps) {
   const [panel, setPanel] = useState<SubPanel>('none');
@@ -66,6 +67,14 @@ export function TitleScreen({ settings, onUpdateSettings, onPlay }: TitleScreenP
             >
               <Play className="w-6 h-6 fill-current" />
               PLAY GAME
+            </button>
+
+            <button
+              onClick={() => setPanel('unlocks')}
+              className="inline-flex items-center gap-2 px-5 py-4 bg-[#16122e] hover:bg-[#221c47] text-white font-display text-xl tracking-wide comic-panel transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Zap className="w-5 h-5 text-[#facc15]" />
+              CORE UPGRADES
             </button>
 
             <button
@@ -133,6 +142,7 @@ export function TitleScreen({ settings, onUpdateSettings, onPlay }: TitleScreenP
                 {panel === 'controls' && 'CONTROLS'}
                 {panel === 'settings' && 'SETTINGS'}
                 {panel === 'credits' && 'CREDITS'}
+                {panel === 'unlocks' && 'CORE UPGRADES'}
               </h2>
               <button
                 onClick={() => setPanel('none')}
@@ -221,6 +231,32 @@ export function TitleScreen({ settings, onUpdateSettings, onPlay }: TitleScreenP
                 </label>
               </div>
             )}
+
+            {panel === 'unlocks' && (() => {
+              const prog = loadProgress();
+              return (
+                <div className="mt-4 space-y-2 text-sm max-h-[60vh] overflow-y-auto pr-1">
+                  <p className="text-slate-300 text-xs leading-relaxed pb-1">
+                    Kai's wrist bonded with a stolen VANTEX gravity core. Every core shard you collect, in any run, makes it stronger.
+                    <span className="block mt-1 font-mono-num text-[#22d3ee]">{prog.totalShards} SHARDS COLLECTED · {prog.bossDefeats} SENTINEL{prog.bossDefeats === 1 ? '' : 'S'} DOWN</span>
+                  </p>
+                  {UNLOCKS.map((u) => {
+                    const on = prog.unlocked.includes(u.id);
+                    return (
+                      <div key={u.id} className={`p-3 border-2 border-[#07070e] ${on ? 'bg-[#2a2310]' : 'bg-[#1a1535]'}`} style={{ boxShadow: on ? '3px 3px 0 #facc15' : '3px 3px 0 #07070e' }}>
+                        <div className="flex items-center justify-between gap-2">
+                          <strong className={`font-display text-lg tracking-wide ${on ? 'text-[#facc15]' : 'text-slate-200'}`}>{u.name}</strong>
+                          {on ? <Zap className="w-4 h-4 text-[#facc15] shrink-0" /> : <Lock className="w-4 h-4 text-slate-500 shrink-0" />}
+                        </div>
+                        <div className="text-[#22d3ee] text-xs font-semibold mt-0.5">{u.effect}</div>
+                        <div className="text-slate-400 text-xs italic mt-1">{u.origin}</div>
+                        {!on && <div className="text-slate-300 text-[11px] font-mono-num mt-1">{progressText(u, prog)}</div>}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
 
             {panel === 'credits' && (
               <div className="mt-4 space-y-3 text-sm text-slate-300 leading-relaxed">

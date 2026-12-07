@@ -217,6 +217,12 @@ export function renderGame(
     drawPlatform(ctx, plat, engine.elapsedTime, engine.player.gravityDir, patterns);
   }
 
+  // VANTEX energy barriers: closed until the area is cleared
+  for (const g of engine.gates) {
+    if (g.open || g.x < engine.camera.x - 80 || g.x > engine.camera.x + viewW + 80) continue;
+    drawEnergyBarrier(ctx, g.x, engine.gateRemaining(g), engine.elapsedTime, engine.camera.y, viewH);
+  }
+
   // Checkpoints
   for (const cp of engine.level.checkpoints) {
     if (cp.x < engine.camera.x - 90 || cp.x > engine.camera.x + viewW + 90) continue;
@@ -360,6 +366,30 @@ export function renderGame(
 
   // Theatrical Spider-Verse Film Grain + Radial Vignette + Comic Border + Boss Letterbox
   drawComicFrameOverlay(ctx, engine, viewW, viewH, patterns);
+
+  // Core Resonance unlock banner
+  const un = engine.unlockNotices[0];
+  if (un) {
+    const a = Math.min(1, un.t * 2, (3.2 - un.t) * 4);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, a);
+    const bw = Math.min(viewW - 40, 520), bx = (viewW - bw) / 2, by = viewH * 0.16;
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = '#07070e';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(bx + 14, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw - 14, by + 74); ctx.lineTo(bx, by + 74); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#07070e';
+    ctx.textAlign = 'center';
+    ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.fillText('CORE RESONANCE UNLOCKED', viewW / 2, by + 22);
+    ctx.font = '700 26px "Antonio", sans-serif';
+    ctx.fillText(un.name, viewW / 2, by + 50);
+    ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(un.effect, viewW / 2, by + 67);
+    ctx.restore();
+  }
 
   ctx.restore();
 }
@@ -1707,5 +1737,47 @@ function drawComicFrameOverlay(
   ctx.strokeStyle = gravityDir === -1 ? '#22d3ee' : '#07070e';
   ctx.lineWidth = gravityDir === -1 ? 6 : 5;
   ctx.strokeRect(2.5, 2.5, viewW - 5, viewH - 5);
+  ctx.restore();
+}
+
+
+function drawEnergyBarrier(ctx: CanvasRenderingContext2D, x: number, remaining: number, t: number, camY: number, viewH: number) {
+  const top = camY - viewH, bottom = camY + viewH * 2;
+  const pulse = 0.55 + 0.25 * Math.sin(t * 9) + MUS.beat * 0.35;
+  ctx.save();
+  // glow
+  const g = ctx.createLinearGradient(x - 40, 0, x + 40, 0);
+  g.addColorStop(0, 'rgba(244, 63, 142, 0)');
+  g.addColorStop(0.5, `rgba(244, 63, 142, ${0.35 * pulse})`);
+  g.addColorStop(1, 'rgba(244, 63, 142, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - 40, top, 80, bottom - top);
+  // laser bars
+  for (let i = -2; i <= 2; i++) {
+    ctx.strokeStyle = i === 0 ? '#ffffff' : '#f43f8e';
+    ctx.globalAlpha = i === 0 ? 0.9 : 0.6 * pulse;
+    ctx.lineWidth = i === 0 ? 3 : 2;
+    ctx.beginPath();
+    for (let y = top; y < bottom; y += 24) {
+      const jx = x + i * 7 + Math.sin(y * 0.05 + t * 14 + i) * 2.5;
+      if (y === top) ctx.moveTo(jx, y); else ctx.lineTo(jx, y);
+    }
+    ctx.stroke();
+  }
+  // label
+  ctx.globalAlpha = 1;
+  const ly = camY + viewH * 0.32;
+  ctx.fillStyle = '#07070e';
+  ctx.fillRect(x - 92, ly - 26, 184, 52);
+  ctx.strokeStyle = '#f43f8e';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x - 92, ly - 26, 184, 52);
+  ctx.fillStyle = '#f43f8e';
+  ctx.textAlign = 'center';
+  ctx.font = '700 12px "JetBrains Mono", monospace';
+  ctx.fillText('VANTEX LOCKDOWN', x, ly - 7);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 17px "Antonio", sans-serif';
+  ctx.fillText(remaining === 1 ? 'DEFEAT 1 ENEMY' : `DEFEAT ${remaining} ENEMIES`, x, ly + 16);
   ctx.restore();
 }
