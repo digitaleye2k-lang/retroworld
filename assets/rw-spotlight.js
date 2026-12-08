@@ -93,7 +93,7 @@ function mount(){
   const panel=document.getElementById('rwA11y'),th=document.getElementById('themeSelect'),bg=document.getElementById('bgSelect');
   if(!panel||!th||!bg)return false;if(document.getElementById('rwBgSet'))return true;
   const sec=document.createElement('div');sec.id='rwBgSet';sec.className='rw-bgset';
-  sec.innerHTML='<div class="rw-a11y-l">Background colour</div><div class="rw-swatches" role="radiogroup" aria-label="Background colour"></div><div class="rw-a11y-l">Background effect</div><div class="rw-fx" role="radiogroup" aria-label="Background effect"></div><label class="rw-sw"><input type="checkbox" data-crt><span><b>📺 Retro CRT effect</b><small>Old-TV scanlines over the site</small></span></label>';
+  sec.innerHTML='<div class="rw-a11y-l">Background colour</div><div class="rw-swatches" role="radiogroup" aria-label="Background colour"></div><div class="rw-a11y-l">Background effect</div><div class="rw-fx" role="radiogroup" aria-label="Background effect"></div><label class="rw-sw"><input type="checkbox" data-crt><span><b>📺 Retro CRT effect</b><small>Old-TV scanlines over the site</small></span></label><label class="rw-sw"><input type="checkbox" data-ads><span><b>💛 Show ads</b><small data-ads-note>Ads keep Retro World free for everyone</small></span></label>';
   const h=panel.querySelector('.rw-a11y-h');(h?h.nextSibling:panel.firstChild)?panel.insertBefore(sec,h?h.nextSibling:panel.firstChild):panel.appendChild(sec);
   const sw=sec.querySelector('.rw-swatches'),fx=sec.querySelector('.rw-fx');
   function paint(){
@@ -106,7 +106,34 @@ function mount(){
     if(a||b)setTimeout(paint,30)});
   const crt=sec.querySelector('[data-crt]');crt.checked=document.documentElement.classList.contains('rw-crt');
   crt.addEventListener('change',()=>{document.documentElement.classList.toggle('rw-crt',crt.checked);try{localStorage.setItem('rw_crt',crt.checked?'1':'0')}catch(e){}});
+  const ads=sec.querySelector('[data-ads]'),adsNote=sec.querySelector('[data-ads-note]');
+  if(/RetroWorldApp/.test(navigator.userAgent)){ads.closest('label').hidden=true}
+  ads.checked=!window.RW_ADS_OFF;
+  ads.addEventListener('change',()=>{
+    if(!ads.checked){ads.checked=true;askAdsOff(()=>{ads.checked=false;setAds(false);adsNote.textContent='Ads are off. Thanks for playing!'});return}
+    setAds(true);adsNote.textContent=document.querySelector('script[src*="adsbygoogle"]')?'Thank you for supporting Retro World! 💛':'Thank you! 💛 Ads return the next time the page loads'});
   new MutationObserver(()=>{if(!panel.hidden)paint()}).observe(panel,{attributes:true,attributeFilter:['hidden']});
   paint();return true}
 if(!mount()){let n=0;const t=setInterval(()=>{if(mount()||++n>40)clearInterval(t)},250)}
 })();
+
+/* ---------- Ads preference: asks nicely before switching ads off ---------- */
+function setAds(on){
+  window.RW_ADS_OFF=!on;
+  try{on?localStorage.removeItem('rw_ads_off'):localStorage.setItem('rw_ads_off','1')}catch(e){}
+  document.documentElement.classList.toggle('rw-ads-off',!on);
+  if(!on){window.RW_NO_ADS=true;document.documentElement.style.setProperty('--rw-ad-top','0px');document.documentElement.style.setProperty('--rw-ad-bot','0px')}
+}
+function askAdsOff(onConfirm){
+  if(document.getElementById('rwAdsAsk'))return;
+  const m=document.createElement('div');m.id='rwAdsAsk';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','rwAdsAskT');
+  m.innerHTML='<div class="rw-adsask-card"><div class="rw-adsask-ico">💛</div><h3 id="rwAdsAskT">Please consider leaving ads on</h3><p>We run Retro World with ads to keep it <b>free for you</b>. They pay for hosting and help us make new games, so please consider leaving them on.</p><div class="rw-adsask-btns"><button type="button" class="rw-adsask-keep">Keep ads on 💛</button><button type="button" class="rw-adsask-off">Turn off anyway</button></div></div>';
+  document.body.appendChild(m);
+  // keep the ⚙ menu open behind the dialog (it closes on outside clicks)
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>m.addEventListener(ev,e=>e.stopPropagation()));
+  const keep=m.querySelector('.rw-adsask-keep'),close=()=>{m.remove();document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};
+  keep.addEventListener('click',close);
+  m.querySelector('.rw-adsask-off').addEventListener('click',()=>{close();onConfirm()});
+  m.addEventListener('click',e=>{if(e.target===m)close()});
+  document.addEventListener('keydown',esc);keep.focus();
+}

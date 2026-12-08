@@ -1657,7 +1657,7 @@ html[data-vault="rainbow"] .hero h1,html[data-vault="rainbow"] .section-title{an
 @media(max-width:760px){.itch-promo{grid-template-columns:1fr;padding:18px}}
 /* AdSense auto ads: give auto-placed in-page ads a full row of their own so they never squeeze into the card grid or hero columns, and keep the game player + cookie notice clear of anchor ads (no ads are hidden) */.google-auto-placed{grid-column:1/-1!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;box-sizing:border-box;clear:both;margin:18px 0!important;overflow:hidden;text-align:center}.google-auto-placed ins.adsbygoogle{max-width:100%!important;margin-left:auto!important;margin-right:auto!important}#player.open{top:var(--rw-ad-top,0px);bottom:var(--rw-ad-bot,0px)}#rwNotice{bottom:calc(10px + var(--rw-ad-bot,0px))!important}
 </style>
-<script>window.RW_NO_ADS=/RetroWorldApp/.test(navigator.userAgent);if(!window.RETROWORLD_TV_DEVICE&&!window.RW_NO_ADS){const a=document.createElement('script');a.async=true;a.crossOrigin="anonymous";a.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";document.head.appendChild(a);}</script>
+<script>window.RW_ADS_OFF=(function(){try{return localStorage.getItem('rw_ads_off')==='1'}catch(e){return false}})();if(window.RW_ADS_OFF)document.documentElement.classList.add('rw-ads-off');window.RW_NO_ADS=/RetroWorldApp/.test(navigator.userAgent)||window.RW_ADS_OFF;if(!window.RETROWORLD_TV_DEVICE&&!window.RW_NO_ADS){const a=document.createElement('script');a.async=true;a.crossOrigin="anonymous";a.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";document.head.appendChild(a);}</script>
 <meta property="og:title" content="Retro World — 108 Free Retro Browser Games"><meta property="og:site_name" content="Retro World"><meta name="twitter:title" content="Retro World — 108 Free Retro Browser Games"><meta name="twitter:image" content="https://retroworld.eu.cc/assets/og-image.jpg">
 <meta property="og:description" content="108 free retro games in your browser: Neon Survivors, Grid Guardians, Bubble Pop, Sky Hop, Beat Up Mafia and more. No download.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://retroworld.eu.cc/">
@@ -4478,7 +4478,7 @@ function gameFrameReady(){
   }
 }
 function loadSideAdvertisement(){
-  if(!sideAdFrame||innerWidth<=760||window.RETROWORLD_TV_DEVICE||!RW_ADS.side)return;
+  if(!sideAdFrame||innerWidth<=760||window.RETROWORLD_TV_DEVICE||window.RW_NO_ADS||!RW_ADS.side)return;
   sideAdFrame.innerHTML='';sideAdFrame.appendChild(rwAdIns(RW_ADS.side,'display:block;width:160px;min-height:600px',{'data-ad-format':'auto','data-full-width-responsive':'true'}));rwAdPush()
 }
 function loadGameViaBlob(html,token){
@@ -4672,7 +4672,7 @@ window.dispatchEvent(new Event('rw-bridge-ready'));
 <link rel="stylesheet" href="assets/rw-console.css?v=16"><link rel="stylesheet" href="assets/rw-mobile.css?v=9"><link rel="stylesheet" href="assets/rw-mobile-neo.css?v=2">
 <link rel="stylesheet" href="assets/rw-polish.css?v=2"><script src="assets/rw-kids.js?v=2"></script>
 <script src="assets/rw-mobile.js?v=19" defer></script><script src="assets/rw-padbridge.js?v=5" defer></script><script src="assets/rw-easypad.js?v=3" defer></script><script src="assets/rw-console.js?v=23" defer></script><script src="assets/retro-upgrade.js?v=2" defer></script><script src="assets/rw-trophy.js?v=4" defer></script><script src="assets/rw-adblock.js?v=1" defer></script>
-<script src="assets/rw-appeal.js?v=4" defer></script><link rel="stylesheet" href="assets/rw-spotlight.css?v=10"><script src="assets/rw-spotlight.js?v=5" defer></script><script src="assets/rw-player.js?v=5" defer></script>
+<script src="assets/rw-appeal.js?v=4" defer></script><link rel="stylesheet" href="assets/rw-spotlight.css?v=11"><script src="assets/rw-spotlight.js?v=6" defer></script><script src="assets/rw-player.js?v=5" defer></script>
 <script src="assets/rw-polish.js?v=1"></script>
 <script src="assets/rw-live.js?v=1"></script>
 <div id="rwNotice" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;max-width:720px;margin:auto;background:#0e1424;color:#e9edf6;border:1px solid #344059;border-radius:12px;padding:12px 14px;font:13px/1.5 system-ui,Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)">Retro World stores your game progress and settings on your device, and ads (Google AdSense / AdMob) may use cookies or advertising IDs. See the <a href="privacy.html" style="color:#79eed4">Privacy Policy</a> and <a href="advertising.html" style="color:#79eed4">Advertising Policy</a>. <button id="rwNoticeOk" style="margin-left:8px;background:#79eed4;color:#082119;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">OK</button></div><script>(function(){var n=document.getElementById('rwNotice'),ok=false;try{ok=localStorage.getItem('rwNoticeOk')==='1'}catch(e){}if(!ok)n.style.display='block';document.getElementById('rwNoticeOk').onclick=function(){n.style.display='none';try{localStorage.setItem('rwNoticeOk','1')}catch(e){}}})();</script><script>

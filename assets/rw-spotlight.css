@@ -178,3 +178,20 @@ header nav a.nav-itch:hover{background:rgba(250,92,92,.14)!important;color:#fff!
 .rws-itch[hidden]{display:none}
 .rws-chips .itc{border-color:#fa5c5c;color:#ff8f8f}
 .rws-tile em.it{left:auto;right:8px;background:#fa5c5c;color:#fff}
+
+/* Ads switched off in ⚙ settings */
+html.rw-ads-off ins.adsbygoogle,html.rw-ads-off .google-auto-placed,html.rw-ads-off #rwBannerSection,html.rw-ads-off .retro-ad-slot,html.rw-ads-off .x-ad,html.rw-ads-off #rwMultiSection,html.rw-ads-off #sideAdFrame,html.rw-ads-off .rw-ad-strip,html.rw-ads-off iframe[id^="aswift"],html.rw-ads-off #rwAdblock{display:none!important}
+/* "Please consider leaving ads on" dialog */
+#rwAdsAsk{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,6,14,.72);backdrop-filter:blur(6px);animation:rwAdsIn .18s ease-out}
+@keyframes rwAdsIn{from{opacity:0}to{opacity:1}}
+#rwAdsAsk .rw-adsask-card{max-width:400px;width:100%;background:linear-gradient(180deg,#141a2e,#0b0f1d);border:1px solid rgba(255,214,102,.45);border-radius:18px;padding:26px 24px 20px;text-align:center;color:#eef2ff;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(255,200,80,.12);font-family:inherit}
+#rwAdsAsk .rw-adsask-ico{font-size:40px;line-height:1;margin-bottom:8px}
+#rwAdsAsk h3{margin:0 0 10px;font-size:20px;color:#ffd666;letter-spacing:.02em}
+#rwAdsAsk p{margin:0 0 18px;font-size:15px;line-height:1.5;color:#c9d2ea}
+#rwAdsAsk p b{color:#fff}
+#rwAdsAsk .rw-adsask-btns{display:flex;flex-direction:column;gap:8px}
+#rwAdsAsk button{font:inherit;cursor:pointer;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px}
+#rwAdsAsk .rw-adsask-keep{background:linear-gradient(180deg,#ffd666,#f0a92c);color:#1a1205;border:0;box-shadow:0 6px 18px rgba(240,169,44,.35)}
+#rwAdsAsk .rw-adsask-keep:hover{filter:brightness(1.07)}
+#rwAdsAsk .rw-adsask-off{background:transparent;color:#8d97b5;border:1px solid rgba(141,151,181,.35);font-weight:600;font-size:13px;padding:9px 14px}
+#rwAdsAsk .rw-adsask-off:hover{color:#c9d2ea}
