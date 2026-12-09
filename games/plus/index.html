@@ -12,8 +12,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-CI2kDXRl.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DmTiSwtT.css">
+    <script type="module" crossorigin src="./assets/index-CzxPCYog.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-4lARSVTI.css">
   </head>
   <body class="bg-[#080a10] text-[#f4ead5] antialiased selection:bg-[#d4a84f]/30 selection:text-[#fff6e0] overflow-hidden">
     <div id="root">
@@ -31,10 +31,10 @@
     </div>
   <script>
 (function(){var Q=new URLSearchParams(location.search).get('game');
-var M={zuma:['quetzal','QUETZAL','retroworld_zuma_best_v1'],ricochet:['ricochet-nova','RICOCHET NOVA','retroworld_ricochet_best_v1'],alchemy:['gilded-sigil','GILDED SIGIL','retroworld_gilded_sigil_best_v1'],pufflings:['pufflings','PUFFLINGS','retroworld_pufflings_best_v1'],lexicon:['tomekeeper','TOMEKEEPER','retroworld_tomekeeper_best_v1'],rockets:['sparkwright','SPARKWRIGHT','retroworld_sparkwright_best_v1'],vault:['grand-vault','GRAND VAULT','retroworld_grand_vault_best_v1'],magnet:['nebula-magnet','NEBULA MAGNET','retroworld_nebula_magnet_best_v1'],pegs:['astra-bounce','ASTRA BOUNCE','retroworld_astra_bounce_best_v1'],bubbles:['opal-lagoon','OPAL LAGOON','retroworld_opal_lagoon_best_v1'],mahjong:['jade-dynasty','JADE DYNASTY','retroworld_jade_dynasty_best_v1'],ludo:['royal-ludo','ROYAL LUDO','retroworld_royal_ludo_best_v1']};
+var M={zuma:['quetzal','QUETZAL','retroworld_zuma_best_v1'],ricochet:['ricochet-nova','RICOCHET NOVA','retroworld_ricochet_best_v1'],alchemy:['gilded-sigil','GILDED SIGIL','retroworld_gilded_sigil_best_v1'],pufflings:['pufflings','PUFFLINGS','retroworld_pufflings_best_v1'],lexicon:['tomekeeper','TOMEKEEPER','retroworld_tomekeeper_best_v1'],rockets:['sparkwright','SPARKWRIGHT','retroworld_sparkwright_best_v1'],vault:['grand-vault','GRAND VAULT','retroworld_grand_vault_best_v1'],magnet:['nebula-magnet','NEBULA MAGNET','retroworld_nebula_magnet_best_v1'],pegs:['astra-bounce','ASTRA BOUNCE','retroworld_astra_bounce_best_v1'],bubbles:['opal-lagoon','OPAL LAGOON','retroworld_opal_lagoon_best_v1'],mahjong:['jade-dynasty','JADE DYNASTY','retroworld_jade_dynasty_best_v1'],ludo:['royal-ludo','ROYAL LUDO','retroworld_royal_ludo_best_v1'],snooker:['imperial-snooker','IMPERIAL SNOOKER','retroworld_imperial_snooker_best_v1'],spider:['royal-spider','ROYAL SPIDER','retroworld_royal_spider_best_v1']};
 var m=M[Q];var EMB=false;try{EMB=parent!==window}catch(e){EMB=true}if(!m||!EMB)return;
 function send(t,x){try{parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:m[0]+'.html',title:m[1]},x||{}),'*')}catch(e){}}
-function best(){try{var o=JSON.parse(localStorage.getItem(m[2])||'null');if(!o)return 0;var v=+o.score||+o.best||0;if(!v&&o.wins)v=(+o.wins)*100;return v||0}catch(e){return 0}}
+function best(){try{var o=JSON.parse(localStorage.getItem(m[2])||'null');if(!o)return 0;var v=+o.score||+o.best||+o.bestScore||0;if(!v&&o.wins)v=(+o.wins)*100;return v||0}catch(e){return 0}}
 var last=best();send('start');
 setInterval(function(){var b=best();if(b>last){last=b;send('progress',{metric:'score',value:b,higherBetter:true})}},2000);
 // inside Retro World, the game's own "Retro World" / gallery buttons close the game instead
