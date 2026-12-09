@@ -35,7 +35,9 @@ var M={zuma:['quetzal','QUETZAL','retroworld_zuma_best_v1'],ricochet:['ricochet-
 var m=M[Q];var EMB=false;try{EMB=parent!==window}catch(e){EMB=true}if(!m||!EMB)return;
 function send(t,x){try{parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:m[0]+'.html',title:m[1]},x||{}),'*')}catch(e){}}
 function best(){try{var o=JSON.parse(localStorage.getItem(m[2])||'null');if(!o)return 0;var v=+o.score||+o.best||+o.bestScore||0;if(!v&&o.wins)v=(+o.wins)*100;return v||0}catch(e){return 0}}
-var last=best();send('start');
+function wins(){try{var o=JSON.parse(localStorage.getItem(m[2])||'null');return o&&+o.wins||0}catch(e){return 0}}
+var last=best(),lastW=wins();send('start');
+setInterval(function(){var w=wins();if(w>lastW){lastW=w;send('finish',{result:'win',score:best()})}},2000);
 setInterval(function(){var b=best();if(b>last){last=b;send('progress',{metric:'score',value:b,higherBetter:true})}},2000);
 // inside Retro World, the game's own "Retro World" / gallery buttons close the game instead
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,a');if(!b)return;var t=(b.textContent||'').replace(/\s+/g,' ').trim();
