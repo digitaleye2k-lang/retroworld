@@ -250,7 +250,7 @@
 
 
   /* ---------- special effects layer (all games) + driving effects ---------- */
-  var BLOOM=/neon-pod-rush|neon-pinball|marble-spiral|river-escape|hover-bike|pixel-racer|road-blaster-99/.test(file),bcv=null;
+  var BLOOM=/neon-pod-rush|marble-spiral|river-escape|hover-bike|pixel-racer|road-blaster-99/.test(file),bcv=null;
   var DRIVE=/hover-bike|neon-pod-rush|pixel-racer|road-blaster-99/.test(file);
   var perfN=0,perfS=0;var fxc,fxx,parts=[],pops=[],streaks=[],shk=0,flash=0,flashCol='255,60,90',pScore=null,pLives=null,maxSpd=1,pScroll=null,fxT=0,sCheck=0,spdN=.5,elapsed=0;
   function bigCanvas(){var l=[].slice.call(document.querySelectorAll('canvas')).filter(function(c){return c.id!=='rwfx2'});return l.sort(function(a,b){return b.width*b.height-a.width*a.height})[0]}
