@@ -172,6 +172,8 @@ body.pb-max #player .pb-exit:active{opacity:1}
 /* itch.io link in top bar */
 header nav a.nav-itch{color:#ff5d7a!important}
 header nav a.nav-itch:hover{background:rgba(250,92,92,.14)!important;color:#fff!important}
+header nav a.nav-apkpure{color:#2fd67f!important}
+header nav a.nav-apkpure:hover{background:rgba(36,205,119,.16)!important;color:#fff!important}
 /* itch.io in spotlight */
 .rws-itch{font:700 14px/1 var(--rws-font);padding:14px 18px;border-radius:999px;border:0;background:#fa5c5c;color:#fff;text-decoration:none;box-shadow:0 10px 26px -10px rgba(250,92,92,.8)}
 .rws-itch:hover{background:#ff7474}

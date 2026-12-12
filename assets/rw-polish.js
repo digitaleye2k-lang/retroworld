@@ -42,6 +42,7 @@
       var s = e.textContent.trim();
       if (e.tagName === 'A' && /NEW TAB/i.test(s)) { e.textContent = '↗ New tab'; e.setAttribute('aria-label', 'Open ' + t + ' in a new tab'); }
       else if (e.tagName === 'A' && /GUIDE/i.test(s)) { e.textContent = '📖 Guide'; e.setAttribute('aria-label', t + ' game guide and development notes'); }
+      else if (/APKPURE/i.test(s)) { e.setAttribute('aria-label', t + ' on APKPure (opens in a new tab)'); }
       else if (/ITCH/i.test(s)) { e.setAttribute('aria-label', t + ' on itch.io (opens in a new tab)'); }
       else if (e.classList.contains('rwr-btn')) { e.setAttribute('aria-label', 'Rate and review ' + t); }
       row.appendChild(e);
