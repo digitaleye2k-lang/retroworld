@@ -90,6 +90,7 @@ const thumbOf=id=>'assets/thumbs/'+id.replace(/\.html$/,'')+'.jpg';
 /* ---------- stats helpers for trophy tests ---------- */
 const st=(p,id)=>(p.stats&&p.stats[id])||null;
 const playedN=(p,id)=>{const s=st(p,id);return s?(s.plays||0):0};
+const IVA=(p,k)=>{const s=st(p,'iron-veil.html');return !!(s&&s.achievements&&s.achievements[k])};
 const bestN=(p,id)=>{const s=st(p,id);return s&&typeof s.best==='number'?s.best:0};
 const winsN=(p,id)=>{const s=st(p,id);return s?(s.wins||0):0};
 const allPlayed=(p,ids)=>ids.every(i=>playedN(p,i)>0);
@@ -198,7 +199,12 @@ const NEW_DEFS=[
   N('crs_play','💎','FIRST FACET','Play Crownstone.','bronze','CROWNSTONE',(a,p)=>playedN(p,CRS)>=1,null),
   N('crs_10k','👑','JEWELLER','Score 10,000 in Crownstone.','silver','CROWNSTONE',(a,p)=>bestN(p,CRS)>=10000,p=>[Math.min(bestN(p,CRS),10000),10000]),
   N('crs_50k','💍','CROWN JEWELS','Score 50,000 in Crownstone.','gold','CROWNSTONE',(a,p)=>bestN(p,CRS)>=50000,p=>[Math.min(bestN(p,CRS),50000),50000]),
-  N('nr_play','⚡','ROOFTOP COURIER','Play NEON//RUNNER.','bronze','NEON//RUNNER',(a,p)=>playedN(p,'neon-runner.html')>=1,null),
+  N('iv_play','🎖️','BEHIND ENEMY LINES','Play IRON VEIL.','bronze','IRON VEIL',(a,p)=>playedN(p,'iron-veil.html')>=1,null),
+  N('iv_m1','⚓','QUIET HARBOUR','Complete Operation 01 in IRON VEIL.','silver','IRON VEIL',(a,p)=>IVA(p,'iron_veil_mission_1_clear'),null),
+  N('iv_ghost','👻','GHOST OF THE VEIL','Finish an IRON VEIL mission without raising a single alarm.','gold','IRON VEIL',(a,p)=>IVA(p,'iron_veil_ghost'),null),
+  N('iv_srank','🏅','S-RANK OPERATIVE','Earn an S rating on an IRON VEIL mission.','gold','IRON VEIL',(a,p)=>IVA(p,'iron_veil_s_rank'),null),
+  N('iv_all','🎗️','OPERATION LONG NIGHT','Complete all six IRON VEIL operations.','platinum','IRON VEIL',(a,p)=>[1,2,3,4,5,6].every(i=>IVA(p,'iron_veil_mission_'+i+'_clear')),p=>[[1,2,3,4,5,6].filter(i=>IVA(p,'iron_veil_mission_'+i+'_clear')).length,6]),
+  N('nrun_play','⚡','ROOFTOP COURIER','Play NEON//RUNNER.','bronze','NEON//RUNNER',(a,p)=>playedN(p,'neon-runner.html')>=1,null),
   N('nr_5k','🌀','GRAVITY BENDER','Score 5,000 in NEON//RUNNER.','silver','NEON//RUNNER',(a,p)=>bestN(p,'neon-runner.html')>=5000,p=>[Math.min(bestN(p,'neon-runner.html'),5000),5000]),
   N('nr_clear','🏙️','NEON DISTRICT SAVED','Defeat the Sentinel and clear Level 01 in NEON//RUNNER.','gold','NEON//RUNNER',(a,p)=>{const s=st(p,'neon-runner.html');return !!(s&&s.achievements&&s.achievements.neon_district_clear)},null),
   N('plus_quetzal','🐍','QUETZAL','Play Quetzal.','bronze','RETRO WORLD PLUS',(a,p)=>playedN(p,'quetzal.html')>=1,null),
