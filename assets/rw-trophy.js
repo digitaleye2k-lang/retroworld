@@ -1,6 +1,7 @@
-/* RETRO WORLD — TROPHY ROOM
-   Separate from the profile: levels & ranks, tiered trophies with live progress, secret trophies,
-   daily check-in streak, weekly quests, Game of the Day, unlock celebrations. */
+/* RETRO WORLD — PROFILE & TROPHIES (v2, Dec 2026)
+   One simple panel: Trophies · Daily · Profile. ~100 hand-picked trophies, levels & XP,
+   daily check-in streak, weekly quests, showcase, small bottom pop-ups with cute sounds.
+   Everything stays on this device (localStorage via the page's profile store). */
 (()=>{
 'use strict';
 let R=null;
@@ -51,7 +52,7 @@ function rollWeek(p){
   if(r.week.key!==wk){
     r.week={key:wk,plays:0,uniq:[],wins:0,finishes:0,points:0,daily:0,checkins:0,gotd:0,claimed:{},swept:false,quests:makeQuests(p,wk)};
   }
-  if(!r.week.quests||!r.week.quests.length)r.week.quests=makeQuests(p,wk);
+  if(!r.week.quests||!r.week.quests.length||r.week.quests.some(q=>!qdef(q.k)))r.week.quests=makeQuests(p,wk);
   return r.week;
 }
 const QPOOL=[
@@ -59,9 +60,7 @@ const QPOOL=[
   {k:'wins',icon:'🏆',name:'WINNING STREAK',txt:n=>'Win '+n+' games',min:4,max:7,tok:400,xp:80,val:w=>w.wins},
   {k:'finishes',icon:'🏁',name:'FINISH WHAT YOU START',txt:n=>'Finish '+n+' game sessions',min:10,max:16,tok:350,xp:70,val:w=>w.finishes},
   {k:'points',icon:'💰',name:'POINT RUSH',txt:n=>'Bank '+R.fmt(n)+' points',min:3000,max:6000,step:500,tok:400,xp:80,val:w=>w.points},
-  {k:'daily',icon:'🎲',name:'DAILY GRINDER',txt:n=>'Complete '+n+' daily challenges',min:5,max:8,tok:500,xp:100,val:w=>w.daily},
   {k:'checkins',icon:'🔥',name:'SHOW UP',txt:n=>'Check in on '+n+' different days',min:4,max:6,tok:400,xp:80,val:w=>w.checkins},
-  {k:'gotd',icon:'⭐',name:'DAILY DRIVER',txt:n=>'Finish the Game of the Day on '+n+' days',min:3,max:4,tok:450,xp:90,val:w=>w.gotd},
   {k:'plays',icon:'🕹️',name:'INSERT COINS',txt:n=>'Start '+n+' game sessions',min:15,max:25,tok:300,xp:60,val:w=>w.plays}
 ];
 function makeQuests(p,wk){
@@ -329,39 +328,86 @@ function totalXp(p){
   return x;
 }
 
-/* ---------- celebration UI ---------- */
+/* ---------- the hand-picked trophy list (~100) ----------
+   [id, group, tier override (legacy trophies had none), description override]
+   Old unlocks of trophies not on this list stay in the save file but are no longer shown. */
+const G_LIFE='ARCADE LIFE',G_ACT='ACTION & ADVENTURE',G_RACE='RACING & SPORTS',G_PUZ='PUZZLES & BOARD GAMES',G_ARC='ARCADE CLASSICS';
+const GROUPS=[[G_LIFE,'🕹️'],[G_ACT,'⚔️'],[G_RACE,'🏁'],[G_PUZ,'🧩'],[G_ARC,'👾']];
+const CURATED=[
+  ['first_coin',G_LIFE,'bronze','Play your first game.'],['cabinet_hopper',G_LIFE,'bronze'],['explorer',G_LIFE,'silver'],['half_world',G_LIFE,'silver'],
+  ['almost_everywhere',G_LIFE,'gold'],['cartridge_master',G_LIFE,'platinum','Play 100 different games.'],
+  ['first_win',G_LIFE,'bronze'],['ten_wins',G_LIFE,'silver'],['fifty_wins',G_LIFE,'gold'],['hundred_wins',G_LIFE,'platinum'],
+  ['century',G_LIFE,'silver','Start 100 games.'],['five_hundred_credits',G_LIFE,'gold','Start 500 games.'],['favorite',G_LIFE,'bronze'],
+  ['streak_3',G_LIFE],['streak_7',G_LIFE],['streak_30',G_LIFE],['week_1',G_LIFE],['sweep_1',G_LIFE],
+  ['lvl_5',G_LIFE],['lvl_10',G_LIFE],['lvl_20',G_LIFE],['lvl_30',G_LIFE],
+  ['night_owl',G_LIFE],['early_bird',G_LIFE],['weekend_warrior',G_LIFE],['comeback',G_LIFE],
+  // action & adventure
+  ['gf_don',G_ACT],['sf_arcade',G_ACT],['sp_all',G_ACT],['ls_win',G_ACT],['bk_win',G_ACT],['dg_day8',G_ACT],['so_m3',G_ACT],['so_win',G_ACT],
+  ['gb_m5',G_ACT],['gb_win',G_ACT],['iv_m1',G_ACT],['iv_all',G_ACT],['jg_win',G_ACT,'gold'],['lu_win',G_ACT,'gold'],['hellbyte_win',G_ACT,'gold'],
+  ['win_sandblade',G_ACT,'gold'],['win_silentwire',G_ACT,'silver'],['kc_sky',G_ACT],['kc_space',G_ACT],['nr_clear',G_ACT],
+  ['block_all',G_ACT,'gold'],['br3_lv10',G_ACT],['surv_win',G_ACT],['td_win',G_ACT],['nr_boss',G_ACT],
+  // racing & sports
+  ['zt_finish',G_RACE],['zt_win',G_RACE],['apex_win',G_RACE,'silver'],['pixel_racer_campaign',G_RACE,'gold'],['road_blaster_campaign',G_RACE,'gold'],
+  ['pod_champion',G_RACE,'gold'],['rr_3k',G_RACE],['win_bowling',G_RACE,'silver'],['win_hoops',G_RACE,'silver'],['win_penalty',G_RACE,'silver'],
+  ['win_tennis',G_RACE,'silver'],['win_tabletennis',G_RACE,'silver'],['win_air',G_RACE,'silver'],['galactic_win',G_RACE,'gold'],
+  ['win_archery',G_RACE,'silver'],['win_dart',G_RACE,'silver'],['ring_champ',G_RACE,'gold'],
+  // puzzles & board games
+  ['win_snooker',G_PUZ,'silver'],['win_chess',G_PUZ,'gold'],['win_checkers',G_PUZ,'silver'],['win_ludo',G_PUZ,'bronze'],['win_snakes',G_PUZ,'bronze'],
+  ['win_c4',G_PUZ,'bronze'],['win_reversi',G_PUZ,'silver'],['win_bj',G_PUZ,'silver'],['sudoku_win',G_PUZ],['win_word',G_PUZ,'bronze'],
+  ['win_flood',G_PUZ,'silver'],['win_slide',G_PUZ,'silver'],['win_pipe',G_PUZ,'silver'],['win_mines',G_PUZ,'silver'],['puzzle_mind',G_PUZ,'gold'],
+  ['perfect_memory',G_PUZ,'silver'],['tile_titan',G_PUZ,'gold'],['crs_10k',G_PUZ],['plus_all',G_PUZ],
+  // arcade classics
+  ['win_pellet',G_ARC,'gold'],['score_rock',G_ARC,'silver'],['score_raptor',G_ARC,'silver'],['score_slice',G_ARC,'bronze'],['score_tower',G_ARC,'silver'],
+  ['flap_five',G_ARC,'bronze'],['pinball_1500',G_ARC,'gold'],['catapult_750',G_ARC,'silver'],['win_frog',G_ARC,'bronze'],['win_ninja',G_ARC,'silver'],
+  ['whack_champ',G_ARC,'silver'],['win_clicker',G_ARC,'silver'],['win_hunter',G_ARC,'silver'],['win_beat',G_ARC,'silver'],['hop_500',G_ARC]
+];
+const SECRET_IDS=['night_owl','early_bird','weekend_warrior','comeback'];
+let OLD_DEFS=[];
+function curate(){
+  OLD_DEFS=R.defs.slice();
+  const byId=new Map(OLD_DEFS.map(t=>[t.id,t]));const out=[];
+  CURATED.forEach(([id,grp,tier,desc])=>{const t=byId.get(id);if(!t)return;
+    t.cat=grp;if(tier)t.tier=tier;if(!t.tier)t.tier='silver';if(desc)t.desc=desc;if(SECRET_IDS.includes(id))t.hidden=true;out.push(t)});
+  R.defs.length=0;out.forEach(t=>R.defs.push(t));   // same array the page evaluates, so only these unlock now
+}
+/* one-time: keep everyone's level when the trophy list shrinks */
+function migrate(p){
+  if(!p)return;const r=rw(p);if(r.v2)return;
+  let old=0,now=0;const has=id=>p.trophies&&p.trophies[id];
+  OLD_DEFS.forEach(t=>{if(has(t.id))old+=xpOf(t)});
+  R.defs.forEach(t=>{if(has(t.id))now+=xpOf(t)});
+  if(old>now)r.xp=(r.xp||0)+(old-now);
+  r.v2=1;r.lvlSeen=levelInfo(totalXp(p)).level;
+}
+
+/* ---------- sounds (cute, short, from the site's own sfx) ---------- */
+const SFX={small:'assets/sfx/mus_musicbox_chime_quick.mp3',big:'assets/sfx/mus_vibraphone_chime.mp3',level:'assets/sfx/retro_power_up.mp3',coin:'assets/sfx/heart_collect.mp3'};
+const sfxCache={};
+function muted(){try{return localStorage.getItem('rwMute')==='1'||localStorage.getItem('rw_muted')==='1'||document.documentElement.classList.contains('rw-muted')}catch(e){return false}}
+function sound(k){
+  if(muted())return;
+  try{const a=(sfxCache[k]=sfxCache[k]||new Audio(SFX[k]));a.volume=k==='level'?.35:.45;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
+}
+
+/* ---------- small bottom pop-ups ---------- */
 let popQ=[],popBusy=false;
-function chime(tier){
-  try{if(localStorage.getItem('rwMute')==='1')return;
-    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    const c=chime.c=chime.c||new AC();if(c.state==='suspended')c.resume();
-    const base={bronze:523,silver:587,gold:659,platinum:784}[tier]||523,seq=tier==='platinum'?[0,4,7,12]:tier==='gold'?[0,4,7]:[0,7];
-    seq.forEach((s,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.09;o.type='triangle';o.frequency.value=base*Math.pow(2,s/12);
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.4)});
-  }catch(e){}
-}
-function confetti(col){
-  const cv=el('canvas','rwt-confetti');cv.width=innerWidth;cv.height=innerHeight;document.body.appendChild(cv);
-  const x=cv.getContext('2d'),cols=[col,'#ffe85c','#ff2bd6','#00ffff','#67ff67'],ps=[];
-  for(let i=0;i<90;i++)ps.push({x:innerWidth/2+(Math.random()-.5)*160,y:innerHeight*.28,vx:(Math.random()-.5)*11,vy:-Math.random()*9-3,s:4+Math.random()*5,c:cols[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4});
-  let f=0;(function tick(){f++;x.clearRect(0,0,cv.width,cv.height);ps.forEach(q=>{q.vy+=.32;q.x+=q.vx;q.y+=q.vy;q.r+=q.vr;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);x.restore()});
-    if(f<110)requestAnimationFrame(tick);else cv.remove()})();
-}
 function popup(o){popQ.push(o);if(!popBusy)nextPop()}
 function nextPop(){
   const o=popQ.shift();if(!o){popBusy=false;return}popBusy=true;
-  let host=$('#rwtPop');if(!host){host=el('div');host.id='rwtPop';document.body.appendChild(host)}
-  const col=o.col||(TIERS[o.tier]||{}).col||'#ffe85c';
-  const d=el('div','rwt-pop '+(o.tier||''),'<div class="rwt-pop-ic" style="--c:'+col+'">'+o.icon+'</div><div class="rwt-pop-tx"><small style="color:'+col+'">'+esc(o.kicker)+'</small><b>'+esc(o.title)+'</b><span>'+esc(o.sub||'')+'</span></div>');
-  d.style.setProperty('--c',col);host.appendChild(d);
-  requestAnimationFrame(()=>d.classList.add('in'));
-  chime(o.tier||'silver');if(o.tier==='gold'||o.tier==='platinum'||o.big)confetti(col);
-  d.addEventListener('click',()=>{if(RoomOpen())return;openRoom(o.tab||'trophies')});
-  setTimeout(()=>{d.classList.remove('in');d.classList.add('out');setTimeout(()=>{d.remove();nextPop()},350)},o.ms||3300);
+  let host=$('#rwxToasts');if(!host){host=el('div');host.id='rwxToasts';host.setAttribute('aria-live','polite');document.body.appendChild(host)}
+  // sit above the one-time cookie notice if it's showing
+  const nb=$('#rwNotice');host.style.bottom=nb&&nb.offsetParent!==null?(innerHeight-nb.getBoundingClientRect().top+10)+'px':'';
+  const col=o.col||(TIERS[o.tier]||{}).col||'#ffd23f';
+  const d=el('button','rwx-toast '+(o.tier||''),'<span class="rwx-toast-ic">'+o.icon+'</span><span class="rwx-toast-tx"><small>'+esc(o.kicker)+'</small><b>'+esc(o.title)+'</b></span>');
+  d.type='button';d.style.setProperty('--c',col);host.appendChild(d);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')));
+  sound(o.snd||(o.tier==='gold'||o.tier==='platinum'?'big':'small'));
+  d.addEventListener('click',()=>{if(!RoomOpen())openRoom(o.tab||'trophies')});
+  setTimeout(()=>{d.classList.remove('in');setTimeout(()=>{d.remove();nextPop()},300)},o.ms||2600);
 }
-const RoomOpen=()=>{const m=$('#rwtRoom');return m&&m.classList.contains('open')};
+const RoomOpen=()=>{const m=$('#rwtRoom');return !!(m&&m.classList.contains('open'))};
 
-/* ---------- XP / level feedback ---------- */
+/* ---------- XP / level ---------- */
 function addXp(p,n,quiet){
   const r=rw(p),before=levelInfo(totalXp(p)).level;
   r.xp=(r.xp||0)+n;
@@ -376,10 +422,11 @@ function checkLevel(p,quiet){
 }
 function levelUp(p,l){
   const rk=rankOf(l);rw(p).lvlSeen=l;
-  popup({icon:'⬆️',kicker:'LEVEL UP',title:'LEVEL '+l+' — '+rk.title,sub:rk.at===l?'NEW RANK UNLOCKED!':'Keep climbing!',col:rk.col,big:true,tab:'overview',tier:'gold',ms:3800});
+  popup({icon:'⬆️',kicker:'LEVEL UP',title:'Level '+l+(rk.at===l?' · '+rk.title:''),col:rk.col,snd:'level',tab:'trophies',ms:3000});
 }
 
-/* ---------- check-in ---------- */
+/* ---------- daily check-in (XP only) ---------- */
+const DAY_XP=[20,25,30,40,50,60,150];
 function checkinInfo(p){
   const s=rw(p).streak,t=today();
   if(s.last===t)return{claimed:true,count:s.count,day:((s.count-1)%7+7)%7};
@@ -400,27 +447,26 @@ function claimCheckin(){
   if(info.froze){s.freeze-=gap-1;r.flags.froze=true}
   if(s.last&&gap>7)r.flags.comeback=true;
   s.count=info.will;s.best=Math.max(s.best||0,s.count);s.last=t;
-  const rew=REWARDS[(s.count-1)%7];
-  R.cs(p).tokens+=rew.t;
+  const xp=DAY_XP[(s.count-1)%7];
   if(s.count%7===0)s.freeze=Math.min(2,(s.freeze||0)+1);
   r.cnt.checkins=(r.cnt.checkins||0)+1;
   const w=rollWeek(p);w.checkins++;
-  addXp(p,rew.x);
+  addXp(p,xp);
   R.evaluate(p,true);R.save();
-  popup({icon:rew.chest?'🎁':'🔥',kicker:'DAY '+s.count+' STREAK',title:'+'+R.fmt(rew.t)+' TOKENS  +'+rew.x+' XP',sub:info.froze?'Streak Freeze saved your streak! ❄️':rew.chest?'7-day bonus chest opened!':'Come back tomorrow for more!',col:'#ff8a3d',big:!!rew.chest,tab:'overview'});
+  popup({icon:'🔥',kicker:s.count+'-day streak',title:'+'+xp+' XP · see you tomorrow!',col:'#ff8a3d',snd:'coin',tab:'daily'});
   refreshAll();
 }
 
-/* ---------- weekly quests ---------- */
+/* ---------- weekly quests (XP only) ---------- */
 function questVal(p,q){const d=qdef(q.k);return Math.min(q.target,d?d.val(rollWeek(p)):0)}
 function claimQuest(i){
   const p=R.active();if(!p)return;const r=rw(p),w=rollWeek(p),q=w.quests[i],d=qdef(q.k);
-  if(w.claimed[i]||questVal(p,q)<q.target)return;
-  w.claimed[i]=true;R.cs(p).tokens+=d.tok;r.cnt.weekly=(r.cnt.weekly||0)+1;addXp(p,d.xp);
+  if(!d||w.claimed[i]||questVal(p,q)<q.target)return;
+  w.claimed[i]=true;r.cnt.weekly=(r.cnt.weekly||0)+1;addXp(p,d.xp*2);
+  popup({icon:d.icon,kicker:'Quest complete',title:d.name+' · +'+d.xp*2+' XP',col:'#36f2ff',snd:'coin',tab:'daily'});
   const all=w.quests.every((x,j)=>w.claimed[j]);
-  popup({icon:d.icon,kicker:'WEEKLY QUEST COMPLETE',title:d.name,sub:'+'+R.fmt(d.tok)+' tokens  +'+d.xp+' XP',col:'#00ffff',tab:'quests'});
-  if(all&&!w.swept){w.swept=true;r.cnt.sweep=(r.cnt.sweep||0)+1;R.cs(p).tokens+=1000;addXp(p,300);
-    popup({icon:'🧹',kicker:'FULL SWEEP BONUS',title:'+1,000 TOKENS  +300 XP',sub:'All weekly quests done!',col:'#ffd23f',big:true,tab:'quests',ms:4200})}
+  if(all&&!w.swept){w.swept=true;r.cnt.sweep=(r.cnt.sweep||0)+1;addXp(p,300);
+    popup({icon:'🧹',kicker:'All quests done!',title:'Weekly bonus · +300 XP',col:'#ffd23f',snd:'big',tab:'daily'})}
   R.evaluate(p,true);R.save();refreshAll();
 }
 
@@ -442,317 +488,204 @@ function onGame(ev){
     const v=Number(d.value);if(Number.isFinite(v)&&d.higherBetter!==false)w.points+=Math.max(0,Math.min(5000,v));
     if(d.result==='win'){w.wins++;if(room()){r.pd.xp+=15;r.xp+=15}}
     if(room()){r.pd.xp+=6;r.xp+=6}
-    // game of the day
-    if(r.gotd.day!==t)r.gotd={day:t,done:false};
-    if(!r.gotd.done&&d.gameId===gotdId(p)){
-      r.gotd.done=true;r.cnt.gotd=(r.cnt.gotd||0)+1;w.gotd++;R.cs(p).tokens+=150;r.xp+=60;
-      setTimeout(()=>popup({icon:'⭐',kicker:'GAME OF THE DAY',title:'+150 TOKENS  +60 XP',sub:nameOf(d.gameId)+' bonus claimed!',col:'#ffe85c',tab:'overview'}),900);
-    }
   }
-  // daily challenge completions (diff against what we already counted today)
-  try{
-    const dc=p.dailyChallenges;if(dc&&dc.date===t&&Array.isArray(dc.items)){
-      const done=dc.items.filter(c=>c.done).length;r.dayDone=r.dayDone&&r.dayDone.day===t?r.dayDone:{day:t,n:0,perfect:false};
-      if(done>r.dayDone.n){w.daily+=done-r.dayDone.n;r.xp+=40*(done-r.dayDone.n);r.dayDone.n=done}
-      if(done>=dc.items.length&&!r.dayDone.perfect){r.dayDone.perfect=true;r.cnt.perfect=(r.cnt.perfect||0)+1;r.xp+=100;
-        setTimeout(()=>popup({icon:'🎯',kicker:'PERFECT DAY',title:'ALL DAILY CHALLENGES DONE',sub:'+100 XP bonus',col:'#67ff67',tab:'quests'}),1500)}
-    }
-  }catch(e){}
 }
-function onAfter(){
-  const p=R.active();if(!p)return;
-  checkLevel(p);R.save();refreshAll();
-}
+function onAfter(){const p=R.active();if(!p)return;checkLevel(p);R.save();refreshAll()}
 
-/* ---------- unlock popups (called from evaluateTrophies) ---------- */
-let unlockQuiet=0;
+/* ---------- unlock pop-ups (called by the page's trophy check) ---------- */
 function unlocked(list){
-  const p=R.active();if(p){const r=rw(p);list.forEach(t=>{r.recent.unshift({id:t.id,at:Date.now()})});r.recent=r.recent.slice(0,12);r.unseen=(r.unseen||0)+list.length;try{R.cs(p).tokens+=list.reduce((n,t)=>n+((TIERS[t.tier]||TIERS.bronze).tok||0),0)}catch(e){}checkLevel(p)}
+  const p=R.active();if(p){const r=rw(p);list.forEach(t=>{r.recent.unshift({id:t.id,at:Date.now()})});r.recent=r.recent.slice(0,12);r.unseen=(r.unseen||0)+list.length;checkLevel(p)}
   const sorted=list.slice().sort((a,b)=>TIER_ORDER.indexOf(b.tier||'bronze')-TIER_ORDER.indexOf(a.tier||'bronze'));
-  sorted.slice(0,3).forEach(t=>{const T=TIERS[t.tier]||TIERS.bronze;
-    popup({icon:t.icon,kicker:'🏆 TROPHY UNLOCKED · '+T.name,title:t.name,sub:t.desc+'  (+'+T.xp+' XP  +'+T.tok+' tokens)',tier:t.tier,tab:'trophies'})});
-  if(sorted.length>3)popup({icon:'🏆',kicker:'MORE TROPHIES',title:'+'+(sorted.length-3)+' more unlocked!',sub:'Open the Trophy Room to see them all.',tier:'silver',tab:'trophies'});
+  sorted.slice(0,2).forEach(t=>popup({icon:t.icon,kicker:'Trophy unlocked · '+(TIERS[t.tier]||TIERS.bronze).name.toLowerCase(),title:t.name,tier:t.tier,tab:'trophies'}));
+  if(sorted.length>2)popup({icon:'🏆',kicker:'And more!',title:'+'+(sorted.length-2)+' more trophies',tier:'silver',tab:'trophies'});
   setTimeout(refreshAll,50);
 }
 
-/* ---------- Trophy Room modal ---------- */
-let room,curTab='overview',filt={tier:'all',cat:'all',status:'all',q:''};
+/* ---------- the panel ---------- */
+let room,curTab='trophies',show='all',creating=false;
 function buildRoom(){
-  room=el('div');room.id='rwtRoom';room.setAttribute('aria-hidden','true');room.setAttribute('role','dialog');room.setAttribute('aria-label','Trophy Room');
-  room.innerHTML='<div class="rwt-win"><div class="rwt-top"><h2>🏆 TROPHY ROOM</h2><button type="button" class="rwt-x" aria-label="Close trophy room">×</button></div>'+
-    '<div class="rwt-tabs" role="tablist"></div><div class="rwt-body"></div></div>';
+  room=el('div');room.id='rwtRoom';room.setAttribute('aria-hidden','true');room.setAttribute('role','dialog');room.setAttribute('aria-modal','true');room.setAttribute('aria-label','Your profile and trophies');
+  room.innerHTML='<div class="rwx-win"><button type="button" class="rwx-x" aria-label="Close">×</button><div class="rwx-body"></div></div>';
   document.body.appendChild(room);
-  const tabs=[['overview','🏠 OVERVIEW'],['trophies','🏆 TROPHIES'],['quests','🎯 QUESTS'],['rewards','🎁 REWARDS']];
-  const tb=$('.rwt-tabs',room);
-  tabs.forEach(([id,l])=>{const b=el('button','rwt-tab',l);b.type='button';b.dataset.tab=id;b.addEventListener('click',()=>{curTab=id;render()});tb.appendChild(b)});
-  $('.rwt-x',room).addEventListener('click',closeRoom);
+  $('.rwx-x',room).addEventListener('click',closeRoom);
   room.addEventListener('click',e=>{if(e.target===room)closeRoom()});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&RoomOpen())closeRoom()});
-  // stash for relocated profile sections
-  const stash=el('div','rwt-stash');stash.hidden=true;stash.id='rwtStash';room.appendChild(stash);
 }
 function openRoom(tab){
   const p=R.active();
-  if(!p){R.openOnboarding(true);return}
-  if(R.closeProfile)R.closeProfile();
+  creating=!p;
   if(tab)curTab=tab;
-  rollWeek(p);R.evaluate(p,false);rw(p).unseen=0;R.save();
-  try{R.render()}catch(e){}
-  room.classList.add('open');room.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  if(!['trophies','daily','me'].includes(curTab))curTab=curTab==='quests'?'daily':'trophies';
+  if(p){migrate(p);rollWeek(p);R.evaluate(p,false);rw(p).unseen=0;R.save()}
+  room.classList.add('open');room.setAttribute('aria-hidden','false');document.body.classList.add('rwx-lock');
   render();
-  if(tab==='rewards'){setTimeout(()=>{const t=$('.rwt-premium .premium-reward',room);if(t)t.scrollIntoView({block:'center',behavior:'smooth'})},120)}
+  setTimeout(()=>{const f=$('.rwx-tabs .on',room)||$('#rwxName',room);if(f)f.focus()},50);
 }
-function closeRoom(){room.classList.remove('open');room.setAttribute('aria-hidden','true');if(!$('#player.open'))document.body.style.overflow='';refreshAll()}
+function closeRoom(){room.classList.remove('open');room.setAttribute('aria-hidden','true');document.body.classList.remove('rwx-lock');refreshAll()}
 
+function counts(p){const out={total:R.defs.length,done:0};R.defs.forEach(t=>{if(p.trophies&&p.trophies[t.id])out.done++});return out}
+function medal(t,has){
+  const T=TIERS[t.tier]||TIERS.bronze,secret=t.hidden&&!has;
+  return '<span class="rwx-medal '+t.tier+(has?' has':'')+'" style="--c:'+T.col+'"><i>'+(secret?'❓':t.icon)+'</i></span>';
+}
+function head(p){
+  const li=levelInfo(totalXp(p)),rk=rankOf(li.level),av=R.avatar(p.avatar),c=counts(p),pct=Math.round(100*li.into/li.need);
+  return '<div class="rwx-head" style="--rk:'+rk.col+'"><button type="button" class="rwx-av" data-tab="me" title="Change picture">'+esc(av.icon)+'</button>'+
+    '<div class="rwx-who"><b>'+esc(p.name)+'</b><span>Level '+li.level+' · <em>'+rk.title+'</em></span><div class="rwx-xp" title="'+li.into+' / '+li.need+' XP"><i style="width:'+pct+'%"></i></div></div>'+
+    '<div class="rwx-stats"><span><b>🏆 '+c.done+'</b>/'+c.total+'</span><span><b>🔥 '+streakNow(p)+'</b> day'+(streakNow(p)===1?'':'s')+'</span></div></div>'+
+    '<div class="rwx-tabs" role="tablist">'+[['trophies','🏆 Trophies'],['daily','🔥 Daily'+(attention(p)?' <i class="rwx-dot"></i>':'')],['me','👤 Profile']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(curTab===k)+'" class="'+(curTab===k?'on':'')+'" data-tab="'+k+'">'+l+'</button>').join('')+'</div>';
+}
 function render(){
-  if(!room)return;
-  const p=R.active();if(!p)return;
-  $$('.rwt-tab',room).forEach(b=>b.classList.toggle('on',b.dataset.tab===curTab));
-  const body=$('.rwt-body',room);
-  // park the moved nodes before wiping so their listeners survive
-  const stash=$('#rwtStash');$$('.rwt-keep',body).forEach(n=>stash.appendChild(n));
-  if(!render.busy&&(curTab==='quests'||curTab==='rewards')){render.busy=true;try{R.render()}catch(e){}render.busy=false}
-  body.innerHTML='';
-  ({overview:renderOverview,trophies:renderTrophies,quests:renderQuests,rewards:renderRewards})[curTab](body,p);
-  body.scrollTop=0;
-}
-function refreshAll(){
-  try{refreshBtn()}catch(e){}try{refreshToday()}catch(e){}try{refreshProfileCard()}catch(e){}
-  if(room&&RoomOpen()){const body=$('.rwt-body',room),sy=body.scrollTop;if(!(curTab==='trophies'&&document.activeElement&&document.activeElement.id==='rwtSearch')){render();body.scrollTop=sy}}
-}
-
-/* counts */
-function counts(p){
-  const a=R.agg(p),out={total:R.defs.length,done:0,tiers:{bronze:0,silver:0,gold:0,platinum:0}};
-  R.defs.forEach(t=>{if(p.trophies[t.id]){out.done++;out.tiers[t.tier]++}});return out;
-}
-function profileHead(p){
-  const li=levelInfo(totalXp(p)),rk=rankOf(li.level),av=R.avatar(p.avatar),r=rw(p),c=counts(p);
-  const pct=Math.round(100*li.into/li.need);
-  return '<div class="rwt-hero" style="--rk:'+rk.col+'"><div class="rwt-av">'+esc(av.icon)+'<i>'+li.level+'</i></div><div class="rwt-hero-tx"><b>'+esc(p.name)+'</b><span class="rwt-rank">'+rk.title+'</span>'+
-    '<div class="rwt-xp"><i style="width:'+pct+'%"></i></div><small>LEVEL '+li.level+' · '+R.fmt(li.into)+' / '+R.fmt(li.need)+' XP to next</small></div>'+
-    '<div class="rwt-hero-st"><div><b>🔥 '+streakNow(p)+'</b><small>DAY STREAK</small></div><div><b>🏆 '+c.done+'/'+c.total+'</b><small>TROPHIES</small></div><div><b>🎟️ '+R.fmt(R.cs(p).tokens)+'</b><small>TOKENS</small></div></div></div>';
-}
-
-/* overview */
-function renderOverview(body,p){
-  const r=rw(p),c=counts(p),ci=checkinInfo(p),g=gotdId(p),w=rollWeek(p);
-  let h=profileHead(p);
-  h+='<div class="rwt-tiers">'+TIER_ORDER.map(t=>'<span style="--c:'+TIERS[t].col+'"><i></i>'+TIERS[t].name+' <b>'+c.tiers[t]+'</b></span>').join('')+'</div>';
-  // showcase
-  h+='<h3 class="rwt-h">:: SHOWCASE <small>pin up to 3 unlocked trophies</small></h3><div class="rwt-show">';
-  for(let i=0;i<3;i++){const id=r.pinned[i],t=id&&R.defs.find(x=>x.id===id);
-    h+=t&&p.trophies[t.id]?'<div class="rwt-sc '+t.tier+'" style="--c:'+TIERS[t.tier].col+'"><span>'+t.icon+'</span><b>'+esc(t.name)+'</b><small>'+TIERS[t.tier].name+'</small></div>':'<div class="rwt-sc empty"><span>＋</span><small>Pin a trophy from the TROPHIES tab</small></div>'}
-  h+='</div>';
-  // check-in
-  h+='<h3 class="rwt-h">:: DAILY CHECK-IN <small>resets in '+hms(untilMidnight())+'</small></h3><div class="rwt-cal">';
-  const cur=ci.claimed?ci.day:ci.day;
-  REWARDS.forEach((rw_,i)=>{
-    const done=ci.claimed?i<=ci.day:i<ci.day,now=!ci.claimed&&i===ci.day;
-    h+='<div class="rwt-day'+(done?' done':'')+(now?' now':'')+(rw_.chest?' chest':'')+'"><small>DAY '+(i+1)+'</small><span>'+(done?'✅':rw_.chest?'🎁':'🎟️')+'</span><b>'+rw_.t+'</b><em>+'+rw_.x+'xp</em></div>'});
-  h+='</div><div class="rwt-ci"><button type="button" id="rwtClaim" class="rwt-btn big"'+(ci.claimed?' disabled':'')+'>'+(ci.claimed?'✔ CHECKED IN TODAY':'🎁 CLAIM TODAY\'S REWARD')+'</button><span>'+
-    '❄️ Streak Freezes: <b>'+(r.streak.freeze||0)+'</b> — a freeze automatically covers one missed day. Earn one every 7 days.'+(ci.froze?' <i>A freeze will be used!</i>':'')+'</span></div>';
-  // game of the day
-  if(g){const done=r.gotd.day===today()&&r.gotd.done;
-    h+='<h3 class="rwt-h">:: GAME OF THE DAY <small>new pick in '+hms(untilMidnight())+'</small></h3><div class="rwt-gotd"><img alt="" src="'+thumbOf(g)+'"><div><b>'+esc(nameOf(g))+'</b><p>Finish a run today for <b>+150 tokens</b> and <b>+60 XP</b>.</p>'+
-      (done?'<span class="rwt-ok">✔ BONUS CLAIMED</span>':'<button type="button" class="rwt-btn" data-play="'+esc(g)+'">▶ PLAY NOW</button>')+'</div></div>'}
-  // up next
-  const a=R.agg(p),near=R.defs.filter(t=>!p.trophies[t.id]&&!t.hidden).map(t=>({t,pr:progress(t,a,p)})).filter(x=>x.pr&&x.pr[0]>0)
-    .sort((x,y)=>(y.pr[0]/y.pr[1])-(x.pr[0]/x.pr[1])).slice(0,4);
-  if(near.length){h+='<h3 class="rwt-h">:: UP NEXT <small>closest trophies</small></h3><div class="rwt-next">'+near.map(x=>tcard(x.t,p,a,true)).join('')+'</div>'}
-  // recent
-  const rec=r.recent.map(x=>R.defs.find(t=>t.id===x.id)).filter(Boolean).slice(0,6);
-  if(rec.length)h+='<h3 class="rwt-h">:: RECENT UNLOCKS</h3><div class="rwt-recent">'+rec.map(t=>'<span style="--c:'+TIERS[t.tier].col+'" title="'+esc(t.name)+'">'+t.icon+'<b>'+esc(t.name)+'</b></span>').join('')+'</div>';
-  body.innerHTML=h;
-  const cb=$('#rwtClaim',body);if(cb)cb.addEventListener('click',claimCheckin);
-  bindCommon(body);
+  if(!room)return;const body=$('.rwx-body',room),p=R.active();
+  if(creating||!p){renderCreate(body,!p);return}
+  let h=head(p)+'<div class="rwx-pane">';
+  h+=({trophies:paneTrophies,daily:paneDaily,me:paneMe})[curTab](p)+'</div>';
+  body.innerHTML=h;bind(body,p);
 }
 
 /* trophies */
-function tcard(t,p,a,compact){
-  const T=TIERS[t.tier]||TIERS.bronze,has=!!p.trophies[t.id],pr=!has?progress(t,a,p):null,pinned=rw(p).pinned.includes(t.id);
-  const secret=t.hidden&&!has;
-  let h='<div class="rwt-tc '+t.tier+(has?' has':'')+(secret?' secret':'')+'" style="--c:'+T.col+'" data-id="'+esc(t.id)+'">';
-  h+='<div class="rwt-tc-ic">'+(secret?'❓':has?t.icon:'🔒')+'</div><div class="rwt-tc-tx"><b>'+(secret?'SECRET TROPHY':esc(t.name))+'</b><small>'+(secret?'Hidden — discovered by playing in unexpected ways.':esc(t.desc))+'</small>';
-  if(pr){const pc=Math.round(100*pr[0]/pr[1]);h+='<div class="rwt-bar"><i style="width:'+pc+'%"></i></div><em>'+R.fmt(pr[0])+' / '+R.fmt(pr[1])+' · '+pc+'%</em>'}
-  h+='</div><div class="rwt-tc-m"><span class="rwt-pill">'+T.rar+'</span><span class="rwt-xpv">+'+T.xp+' XP · +'+T.tok+' 🎟️</span>';
-  if(has&&!compact)h+='<button type="button" class="rwt-pin'+(pinned?' on':'')+'" data-pin="'+esc(t.id)+'" title="Pin to showcase">'+(pinned?'📌':'📍')+'</button>';
-  h+='</div></div>';return h;
+function paneTrophies(p){
+  const a=R.agg(p),r=rw(p);let h='';
+  const pins=r.pinned.map(id=>R.defs.find(t=>t.id===id)).filter(t=>t&&p.trophies[t.id]);
+  h+='<div class="rwx-show"><small>Showcase</small>'+[0,1,2].map(i=>{const t=pins[i];return t?'<div class="rwx-sc">'+medal(t,true)+'<b>'+esc(t.name)+'</b></div>':'<div class="rwx-sc empty"><span class="rwx-medal"><i>📌</i></span><b>Pin a trophy</b></div>'}).join('')+'</div>';
+  h+='<div class="rwx-filter">'+[['all','All'],['has','Earned'],['todo','To do']].map(([k,l])=>'<button type="button" data-show="'+k+'" class="'+(show===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  GROUPS.forEach(([g,ic])=>{
+    let list=R.defs.filter(t=>t.cat===g);const done=list.filter(t=>p.trophies[t.id]).length;
+    if(show==='has')list=list.filter(t=>p.trophies[t.id]);if(show==='todo')list=list.filter(t=>!p.trophies[t.id]);
+    if(!list.length)return;
+    list.sort((x,y)=>(p.trophies[y.id]?1:0)-(p.trophies[x.id]?1:0)||TIER_ORDER.indexOf(x.tier)-TIER_ORDER.indexOf(y.tier));
+    h+='<h3 class="rwx-h"><span>'+ic+' '+g.toLowerCase()+'</span><em>'+done+' / '+R.defs.filter(t=>t.cat===g).length+'</em></h3><div class="rwx-grid">';
+    list.forEach(t=>{const has=!!p.trophies[t.id],secret=t.hidden&&!has,pr=!has&&!secret?progress(t,a,p):null,pin=r.pinned.includes(t.id);
+      h+='<div class="rwx-t'+(has?' has':'')+'" title="'+esc(secret?'Secret trophy':t.desc)+'">'+medal(t,has)+'<b>'+esc(secret?'Secret':t.name)+'</b><small>'+esc(secret?'Keep playing to discover it':t.desc)+'</small>'+
+        (pr&&pr[0]>0?'<span class="rwx-bar"><i style="width:'+Math.round(100*pr[0]/pr[1])+'%"></i></span>':'')+
+        (has?'<button type="button" class="rwx-pin'+(pin?' on':'')+'" data-pin="'+esc(t.id)+'" aria-label="'+(pin?'Unpin':'Pin to showcase')+'">'+(pin?'📌':'📍')+'</button>':'')+'</div>'});
+    h+='</div>';
+  });
+  return h;
 }
-function renderTrophies(body,p){
-  const a=R.agg(p),cats=['all',...new Set(R.defs.map(t=>t.cat||'COLLECTOR'))].sort((x,y)=>x==='all'?-1:y==='all'?1:x.localeCompare(y));
-  let h=profileHead(p);
-  h+='<div class="rwt-filters"><input id="rwtSearch" type="search" placeholder="SEARCH TROPHIES…" value="'+esc(filt.q)+'" aria-label="Search trophies">'+
-    '<select id="rwtStatus" aria-label="Status">'+[['all','ALL'],['unlocked','UNLOCKED'],['locked','LOCKED'],['progress','IN PROGRESS']].map(x=>'<option value="'+x[0]+'"'+(filt.status===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>'+
-    '<select id="rwtCat" aria-label="Category">'+cats.map(c=>'<option value="'+c+'"'+(filt.cat===c?' selected':'')+'>'+(c==='all'?'ALL CATEGORIES':c)+'</option>').join('')+'</select></div>';
-  h+='<div class="rwt-chips">'+['all',...TIER_ORDER].map(t=>'<button type="button" data-tier="'+t+'" class="'+(filt.tier===t?'on':'')+'"'+(t!=='all'?' style="--c:'+TIERS[t].col+'"':'')+'>'+(t==='all'?'ALL TIERS':TIERS[t].name)+'</button>').join('')+'</div>';
-  h+='<div class="rwt-grid" id="rwtGrid"></div>';
-  body.innerHTML=h;
-  const grid=$('#rwtGrid',body);
-  const draw=()=>{
-    const q=filt.q.trim().toLowerCase();
-    let list=R.defs.filter(t=>{
-      const has=!!p.trophies[t.id],pr=!has&&progress(t,a,p);
-      if(filt.tier!=='all'&&t.tier!==filt.tier)return false;
-      if(filt.cat!=='all'&&(t.cat||'COLLECTOR')!==filt.cat)return false;
-      if(filt.status==='unlocked'&&!has)return false;
-      if(filt.status==='locked'&&has)return false;
-      if(filt.status==='progress'&&!(pr&&pr[0]>0))return false;
-      if(q&&!(t.hidden&&!has)&&!(t.name+' '+t.desc).toLowerCase().includes(q))return false;
-      if(q&&t.hidden&&!has)return false;
-      return true});
-    list.sort((x,y)=>{
-      const hx=p.trophies[x.id]?1:0,hy=p.trophies[y.id]?1:0;if(filt.status==='all'&&hx!==hy)return hx-hy;
-      const px=progress(x,a,p),py=progress(y,a,p),fx=px?px[0]/px[1]:0,fy=py?py[0]/py[1]:0;
-      if(!hx&&fx!==fy)return fy-fx;return TIER_ORDER.indexOf(y.tier)-TIER_ORDER.indexOf(x.tier)});
-    grid.innerHTML=list.length?list.map(t=>tcard(t,p,a)).join(''):'<p class="rwt-empty">No trophies match — try another filter.</p>';
-  };
-  draw();
-  $('#rwtSearch',body).addEventListener('input',e=>{filt.q=e.target.value;draw()});
-  $('#rwtStatus',body).addEventListener('change',e=>{filt.status=e.target.value;draw()});
-  $('#rwtCat',body).addEventListener('change',e=>{filt.cat=e.target.value;draw()});
-  $$('.rwt-chips button',body).forEach(b=>b.addEventListener('click',()=>{filt.tier=b.dataset.tier;$$('.rwt-chips button',body).forEach(x=>x.classList.toggle('on',x===b));draw()}));
-  bindCommon(body);
+/* daily */
+function paneDaily(p){
+  const r=rw(p),ci=checkinInfo(p),w=rollWeek(p);let h='';
+  h+='<div class="rwx-card"><div class="rwx-card-h"><b>Daily check-in</b><small>'+(ci.claimed?'Back in '+hms(untilMidnight()):'Come every day to build your streak')+'</small></div><div class="rwx-days">';
+  DAY_XP.forEach((x,i)=>{const done=ci.claimed?i<=ci.day:i<ci.day,now=!ci.claimed&&i===ci.day;
+    h+='<div class="rwx-day'+(done?' done':'')+(now?' now':'')+(i===6?' big':'')+'"><small>Day '+(i+1)+'</small><span>'+(done?'✓':i===6?'🎁':'🔥')+'</span><b>+'+x+'</b></div>'});
+  h+='</div><button type="button" class="rwx-btn" id="rwxClaim"'+(ci.claimed?' disabled':'')+'>'+(ci.claimed?'✓ Checked in today':'Check in · +'+DAY_XP[ci.day]+' XP')+'</button>'+
+    '<p class="rwx-note">❄️ '+(r.streak.freeze||0)+' streak freeze'+((r.streak.freeze||0)===1?'':'s')+': a freeze saves your streak if you miss a day. You get one every 7 days.</p></div>';
+  h+='<div class="rwx-card"><div class="rwx-card-h"><b>Weekly quests</b><small>New quests in '+hms(untilMonday())+'</small></div>';
+  w.quests.forEach((q,i)=>{const d=qdef(q.k);if(!d)return;const v=questVal(p,q),done=v>=q.target,cl=!!w.claimed[i],pc=Math.round(100*v/q.target);
+    h+='<div class="rwx-q'+(cl?' claimed':done?' ready':'')+'"><span class="rwx-q-ic">'+(cl?'✓':d.icon)+'</span><div><b>'+d.txt(q.target)+'</b><span class="rwx-bar"><i style="width:'+pc+'%"></i></span><small>'+R.fmt(v)+' / '+R.fmt(q.target)+'</small></div>'+
+      (cl?'<em>Done</em>':'<button type="button" class="rwx-btn sm" data-claim="'+i+'"'+(done?'':' disabled')+'>+'+d.xp*2+' XP</button>')+'</div>'});
+  h+='<p class="rwx-note">Finish all '+w.quests.length+' for a <b>+300 XP</b> weekly bonus'+(w.swept?' ✓':'')+'.</p></div>';
+  return h;
 }
+/* profile */
+function avatarGrid(sel){
+  return '<div class="rwx-avs" role="radiogroup" aria-label="Pick a picture">'+R.idn.avatars.map(a=>'<button type="button" role="radio" aria-checked="'+(a.id===sel)+'" data-av="'+esc(a.id)+'" title="'+esc(a.name)+'" class="'+(a.id===sel?'on':'')+'">'+a.icon+'</button>').join('')+'</div>';
+}
+function paneMe(p){
+  const store=R.store(),list=Object.values(store.profiles||{}),ag=R.agg(p);let h='';
+  h+='<div class="rwx-card"><div class="rwx-card-h"><b>Name &amp; picture</b></div><div class="rwx-name"><input id="rwxName" maxlength="24" value="'+esc(p.name)+'" aria-label="Player name"><button type="button" class="rwx-btn sm" id="rwxSaveName">Save</button></div>'+avatarGrid(p.avatar)+'</div>';
+  h+='<div class="rwx-mini"><span><b>'+R.fmt(ag.unique)+'</b>games played</span><span><b>'+R.fmt(ag.plays)+'</b>sessions</span><span><b>'+R.fmt(ag.wins)+'</b>wins</span></div>';
+  h+='<div class="rwx-card"><div class="rwx-card-h"><b>Players on this device</b><small>Great for families: everyone gets their own trophies</small></div><div class="rwx-players">'+
+    list.map(q=>{const li=levelInfo(totalXp(q));return '<button type="button" class="rwx-pl'+(q.id===p.id?' on':'')+'" data-switch="'+esc(q.id)+'"><span>'+esc(R.avatar(q.avatar).icon)+'</span><b>'+esc(q.name)+'</b><small>Level '+li.level+'</small></button>'}).join('')+
+    '<button type="button" class="rwx-pl add" id="rwxAdd"><span>＋</span><b>New player</b><small>Start fresh</small></button></div>'+
+    (list.length>1?'<div class="rwx-del" id="rwxDelWrap"><button type="button" class="rwx-link danger" id="rwxDel">Delete '+esc(p.name)+'…</button></div>':'')+'</div>';
+  h+='<div class="rwx-card"><div class="rwx-card-h"><b>Backup</b><small>Your progress is saved on this device only, never on our servers</small></div>'+
+    '<div class="rwx-row"><button type="button" class="rwx-btn ghost" id="rwxExport">⬇ Download backup</button><button type="button" class="rwx-btn ghost" id="rwxImport">⬆ Restore backup</button></div>'+
+    '<p class="rwx-note">Clearing your browser or private browsing can erase it, so download a backup now and then. It also moves your progress to another browser or device.</p>'+
+    '<div class="rwx-id"><small>Retro ID</small><code>'+esc(R.serial(p))+'</code><button type="button" class="rwx-link" id="rwxCopy">Copy</button></div></div>';
+  return h;
+}
+/* first time / new player */
+let pick=null;
+function renderCreate(body,first){
+  const avs=R.idn.avatars;if(!pick||!avs.some(a=>a.id===pick))pick=avs[Math.floor(Math.random()*Math.min(24,avs.length))].id;
+  const av=R.avatar(pick);
+  body.innerHTML='<div class="rwx-create"><div class="rwx-big-av">'+esc(av.icon)+'</div><h2>'+(first?'Make your player':'New player')+'</h2>'+
+    '<p>Collect trophies, level up and keep a daily streak. No sign-up, no email: it all stays on this device.</p>'+
+    '<input id="rwxName" maxlength="24" placeholder="Your player name" aria-label="Player name" autocomplete="off">'+avatarGrid(pick)+
+    '<button type="button" class="rwx-btn big" id="rwxGo">Start playing ▶</button>'+
+    '<div class="rwx-row c">'+(first?'<button type="button" class="rwx-link" id="rwxImport">Restore a backup instead</button>':'<button type="button" class="rwx-link" id="rwxBack">← Back</button>')+'</div></div>';
+  const go=()=>{const n=$('#rwxName',body).value.trim();if(!n){$('#rwxName',body).focus();$('#rwxName',body).classList.add('bad');return}
+    const q=R.create(n,pick);creating=false;curTab='trophies';migrate(q);rollWeek(q);R.evaluate(q,false);checkLevel(q,true);R.save();render();refreshAll();sound('coin')};
+  $('#rwxGo',body).addEventListener('click',go);
+  $('#rwxName',body).addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  $$('[data-av]',body).forEach(b=>b.addEventListener('click',()=>{pick=b.dataset.av;$('.rwx-big-av',body).textContent=R.avatar(pick).icon;$$('[data-av]',body).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}));
+  const im=$('#rwxImport',body);if(im)im.addEventListener('click',restore);
+  const bk=$('#rwxBack',body);if(bk)bk.addEventListener('click',()=>{creating=false;render()});
+}
+function restore(){const b=$('#profileImport');if(b)b.click();const f=$('#profileImportFile');if(f){f.addEventListener('change',()=>setTimeout(()=>{creating=false;const p=R.active();if(p){migrate(p);R.save()}if(RoomOpen())render();refreshAll()},500),{once:true})}}
 
-/* quests */
-function renderQuests(body,p){
-  const w=rollWeek(p);let h=profileHead(p);
-  h+='<h3 class="rwt-h">:: WEEKLY QUESTS <small>reset in '+hms(untilMonday())+'</small></h3><div class="rwt-quests">';
-  w.quests.forEach((q,i)=>{
-    const d=qdef(q.k),v=questVal(p,q),done=v>=q.target,cl=!!w.claimed[i],pc=Math.round(100*v/q.target);
-    h+='<div class="rwt-q'+(cl?' claimed':done?' ready':'')+'"><div class="rwt-q-ic">'+(cl?'✅':d.icon)+'</div><div class="rwt-q-tx"><b>'+d.name+'</b><small>'+d.txt(q.target)+'</small><div class="rwt-bar"><i style="width:'+pc+'%"></i></div><em>'+R.fmt(v)+' / '+R.fmt(q.target)+'</em></div>'+
-      '<div class="rwt-q-r"><span>+'+R.fmt(d.tok)+' 🎟️</span><span>+'+d.xp+' XP</span>'+(cl?'<b class="rwt-ok">CLAIMED</b>':'<button type="button" class="rwt-btn" data-claim="'+i+'"'+(done?'':' disabled')+'>CLAIM</button>')+'</div></div>'});
-  const nclaim=w.quests.filter((q,i)=>w.claimed[i]).length;
-  h+='</div><div class="rwt-sweep'+(w.swept?' ok':'')+'">🧹 <b>FULL SWEEP BONUS</b> — claim all 4 quests for <b>+1,000 tokens +300 XP</b> <span>'+nclaim+'/4</span></div>';
-  h+='<h3 class="rwt-h">:: DAILY CHALLENGES <small>reset in '+hms(untilMidnight())+'</small></h3><div class="rwt-slot" data-slot="daily"></div>';
-  body.innerHTML=h;
-  mount('daily',$('[data-slot=daily]',body));
+function bind(body,p){
+  $$('[data-tab]',body).forEach(b=>b.addEventListener('click',()=>{curTab=b.dataset.tab;render();const t=$('.rwx-tabs .on',room);if(t)t.focus()}));
+  $$('[data-show]',body).forEach(b=>b.addEventListener('click',()=>{show=b.dataset.show;render()}));
+  $$('[data-pin]',body).forEach(b=>b.addEventListener('click',()=>togglePin(b.dataset.pin)));
+  const c=$('#rwxClaim',body);if(c)c.addEventListener('click',claimCheckin);
   $$('[data-claim]',body).forEach(b=>b.addEventListener('click',()=>claimQuest(+b.dataset.claim)));
-  bindCommon(body);
-}
-function renderRewards(body,p){
-  const li=levelInfo(totalXp(p));
-  let h=profileHead(p);
-  h+='<h3 class="rwt-h">:: PREMIUM GAME REWARDS <small>earn tokens + trophies to unlock</small></h3><div class="rwt-slot rwt-premium" data-slot="premium"></div>';
-  h+='<h3 class="rwt-h">:: RANK LADDER</h3><div class="rwt-ranks">'+RANKS.map(r=>{const on=li.level>=r[0];return '<div class="'+(on?'on':'')+'" style="--c:'+r[2]+'"><span>'+(on?'★':'🔒')+'</span><b>'+r[1]+'</b><small>LEVEL '+r[0]+'</small></div>'}).join('')+'</div>';
-  h+='<p class="rwt-note">Level up by unlocking trophies, finishing games, completing quests and checking in. Your rank shows on your profile and in the Trophy Room header.</p>';
-  body.innerHTML=h;
-  mount('premium',$('[data-slot=premium]',body));
-  bindCommon(body);
-}
-/* relocated profile sections */
-const relocated={};
-function relocate(){
-  const modal=$('#profileModal');if(!modal)return;
-  const hs=$$('h3.profile-section-title',modal),find=t=>hs.find(h=>h.textContent.includes(t));
-  const hd=find('DAILY RANDOM'),hp=find('PREMIUM GAME'),ht=find('TROPHY CABINET'),hg=find('GAME RECORDS');
-  if(!hd||!hp||!ht)return;
-  const grab=(from,to)=>{const out=[];let n=from.nextElementSibling;while(n&&n!==to){out.push(n);n=n.nextElementSibling}return out};
-  const wrap=(nodes)=>{const d=el('div','rwt-keep');nodes.forEach(n=>d.appendChild(n));return d};
-  relocated.daily=wrap(grab(hd,hp));relocated.premium=wrap(grab(hp,ht));
-  const grid=$('#trophyGrid');if(grid){const g=el('div','rwt-keep');g.hidden=true;g.appendChild(grid);relocated.grid=g;$('#rwtStash').appendChild(g)}
-  hd.remove();hp.remove();ht.remove();
-  $('#rwtStash').appendChild(relocated.daily);$('#rwtStash').appendChild(relocated.premium);
-  // profile gets a compact trophy-room card instead
-  const sum=$('.profile-summary',modal);
-  if(sum){const c=el('div','rwt-pcard');c.id='rwtPCard';sum.parentNode.insertBefore(c,sum.nextSibling)}
-}
-function mount(k,host){const n=relocated[k];if(n&&host){n.hidden=false;host.appendChild(n)}}
-function bindCommon(body){
-  $$('[data-play]',body).forEach(b=>b.addEventListener('click',()=>{playGame(b.dataset.play)}));
-  $$('[data-pin]',body).forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();togglePin(b.dataset.pin)}));
-  $$('.rwt-next .rwt-tc',body).forEach(c=>c.addEventListener('click',()=>{curTab='trophies';filt={tier:'all',cat:'all',status:'progress',q:''};render()}));
+  // profile
+  const nm=$('#rwxName',body),sv=$('#rwxSaveName',body);
+  if(nm&&sv){const save=()=>{const v=R.clean(nm.value);p.name=v;R.save();try{R.idn.refresh()}catch(e){}render();popup({icon:'✏️',kicker:'Saved',title:'Hi, '+v+'!',col:'#36f2ff',snd:'coin',tab:'me',ms:1800})};
+    sv.addEventListener('click',save);nm.addEventListener('keydown',e=>{if(e.key==='Enter')save()})}
+  $$('.rwx-pane [data-av]',body).forEach(b=>b.addEventListener('click',()=>{p.avatar=b.dataset.av;R.save();try{R.idn.refresh()}catch(e){}render()}));
+  $$('[data-switch]',body).forEach(b=>b.addEventListener('click',()=>{if(b.dataset.switch===p.id)return;R.switchTo(b.dataset.switch);const q=R.active();migrate(q);rollWeek(q);R.evaluate(q,false);checkLevel(q,true);R.save();render();refreshAll();popup({icon:R.avatar(q.avatar).icon,kicker:'Now playing as',title:q.name,col:'#36f2ff',snd:'coin',tab:'me',ms:1800})}));
+  const add=$('#rwxAdd',body);if(add)add.addEventListener('click',()=>{creating=true;pick=null;render()});
+  const del=$('#rwxDel',body);if(del)del.addEventListener('click',()=>{$('#rwxDelWrap',body).innerHTML='<span>Delete <b>'+esc(p.name)+'</b> and all their trophies? This can’t be undone.</span><button type="button" class="rwx-btn sm danger" id="rwxDelYes">Delete</button><button type="button" class="rwx-link" id="rwxDelNo">Cancel</button>';
+    $('#rwxDelYes',body).addEventListener('click',()=>{if(R.remove(p.id)){const q=R.active();if(q){migrate(q);R.save()}render();refreshAll()}});$('#rwxDelNo',body).addEventListener('click',render)});
+  const ex=$('#rwxExport',body);if(ex)ex.addEventListener('click',()=>{const b=$('#profileExport');if(b)b.click()});
+  const im=$('#rwxImport',body);if(im)im.addEventListener('click',restore);
+  const cp=$('#rwxCopy',body);if(cp)cp.addEventListener('click',()=>{try{navigator.clipboard.writeText(R.serial(p));cp.textContent='Copied ✓'}catch(e){}});
 }
 function togglePin(id){
   const p=R.active();if(!p)return;const r=rw(p),i=r.pinned.indexOf(id);
   if(i>=0)r.pinned.splice(i,1);else{r.pinned.push(id);if(r.pinned.length>3)r.pinned.shift()}
-  R.save();render();refreshProfileCard();
-}
-function playGame(id){
-  const b=$('button.play[data-game="'+id+'"]');if(!b)return;
-  closeRoom();setTimeout(()=>b.click(),60);
+  R.save();render();
 }
 
-/* ---------- header button ---------- */
+/* ---------- header buttons ---------- */
 let tbtn;
 function buildBtn(){
   const pb=$('#profileBtn');if(!pb||!pb.parentNode)return;
-  tbtn=el('button','rwt-launch','<span class="rwt-launch-ic">🏆</span><span class="rwt-launch-tx"><b id="rwtLvl">TROPHIES</b><small id="rwtSub">ROOM · QUESTS</small></span><i class="rwt-dot" hidden></i>');
-  tbtn.type='button';tbtn.id='rwtBtn';tbtn.setAttribute('aria-label','Open Trophy Room');
+  tbtn=el('button','rwt-launch','<span class="rwt-launch-ic">🏆</span><span class="rwt-launch-tx"><b id="rwtLvl">TROPHIES</b><small id="rwtSub"></small></span><i class="rwt-dot" hidden></i>');
+  tbtn.type='button';tbtn.id='rwtBtn';tbtn.setAttribute('aria-label','Open trophies');
   pb.parentNode.insertBefore(tbtn,pb.nextSibling);
-  tbtn.addEventListener('click',()=>openRoom());
+  tbtn.addEventListener('click',()=>openRoom('trophies'));
+  // the profile button opens the same panel (runs before the page's old profile screens)
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#profileBtn');if(!b)return;e.preventDefault();e.stopImmediatePropagation();openRoom('me')},true);
 }
 function attention(p){
-  const r=rw(p),w=rollWeek(p);
-  const ci=checkinInfo(p);if(!ci.claimed)return true;
-  if(w.quests.some((q,i)=>!w.claimed[i]&&questVal(p,q)>=q.target))return true;
-  return false;
+  const w=rollWeek(p);
+  if(!checkinInfo(p).claimed)return true;
+  return w.quests.some((q,i)=>!w.claimed[i]&&qdef(q.k)&&questVal(p,q)>=q.target);
 }
 function refreshBtn(){
-  if(!tbtn)return;const p=R.active();
-  const dot=$('.rwt-dot',tbtn);
-  if(!p){$('#rwtLvl').textContent='TROPHIES';$('#rwtSub').textContent='JOIN & EARN';dot.hidden=false;return}
+  if(!tbtn)return;const p=R.active(),dot=$('.rwt-dot',tbtn);
+  if(!p){dot.hidden=true;return}
   const li=levelInfo(totalXp(p)),rk=rankOf(li.level);
-  $('#rwtLvl').textContent='LV '+li.level+' · '+rk.title;$('#rwtSub').textContent=attention(p)?'REWARDS READY!':'ROOM · QUESTS';
+  $('#rwtLvl').textContent='LV '+li.level;tbtn.title='Level '+li.level+' · '+rk.title+' · trophies';
   tbtn.style.setProperty('--rk',rk.col);dot.hidden=!attention(p)&&!(rw(p).unseen>0);
-  tbtn.classList.toggle('hot',attention(p));
 }
-
-/* ---------- front-page "Today" strip ---------- */
-function buildToday(){
-  const host=$('#rwRails');if(!host||!host.parentNode)return;
-  const d=el('section','rwt-today');d.id='rwtToday';d.setAttribute('aria-label','Daily rewards');
-  host.parentNode.insertBefore(d,host);
-}
-function refreshToday(){
-  const d=$('#rwtToday');if(!d)return;const p=R.active();
-  if(!p){d.innerHTML='<div class="rwt-t-main"><span class="rwt-t-ic">🏆</span><div><b>Earn trophies, level up &amp; collect daily rewards</b><small>Free local profile — no email, no password. Streaks, weekly quests and a Game of the Day.</small></div></div><button type="button" class="rwt-btn big" id="rwtJoin">CREATE FREE PROFILE</button>';
-    $('#rwtJoin',d).addEventListener('click',()=>R.openOnboarding(true));return}
-  const r=rw(p),w=rollWeek(p),ci=checkinInfo(p),g=gotdId(p),li=levelInfo(totalXp(p)),rk=rankOf(li.level);
-  const streak=streakNow(p);
-  const q=w.quests.filter((x,i)=>w.claimed[i]).length,gdone=r.gotd.day===today()&&r.gotd.done;
-  d.innerHTML='<div class="rwt-t-card"><span class="rwt-t-ic">🔥</span><div><b>'+streak+'-DAY STREAK</b><small>'+(ci.claimed?'Checked in ✔ · back in '+hms(untilMidnight()):'Check in for +'+REWARDS[ci.day].t+' tokens')+'</small></div>'+(ci.claimed?'':'<button type="button" class="rwt-btn" id="rwtT1">CLAIM</button>')+'</div>'+
-    (g?'<div class="rwt-t-card"><img alt="" src="'+thumbOf(g)+'"><div><b>GAME OF THE DAY</b><small>'+esc(nameOf(g))+(gdone?' · bonus claimed ✔':' · +150 🎟️')+'</small></div>'+(gdone?'':'<button type="button" class="rwt-btn" id="rwtT2">PLAY</button>')+'</div>':'')+
-    '<div class="rwt-t-card"><span class="rwt-t-ic">🎯</span><div><b>WEEKLY QUESTS '+q+'/4</b><small>Resets in '+hms(untilMonday())+'</small></div><button type="button" class="rwt-btn ghost" id="rwtT3">VIEW</button></div>'+
-    '<div class="rwt-t-card lvl" style="--rk:'+rk.col+'"><span class="rwt-t-ic">⬆️</span><div><b>LEVEL '+li.level+' · '+rk.title+'</b><small>'+R.fmt(li.need-li.into)+' XP to next level</small></div><button type="button" class="rwt-btn ghost" id="rwtT4">TROPHY ROOM</button></div>';
-  const on=(id,f)=>{const b=$(id,d);if(b)b.addEventListener('click',f)};
-  on('#rwtT1',claimCheckin);on('#rwtT2',()=>playGame(g));on('#rwtT3',()=>openRoom('quests'));on('#rwtT4',()=>openRoom('overview'));
-}
-
-/* ---------- profile modal: small trophy card ---------- */
-function refreshProfileCard(){
-  const c=$('#rwtPCard');if(!c)return;const p=R.active();if(!p)return;
-  const li=levelInfo(totalXp(p)),rk=rankOf(li.level),r=rw(p),cn=counts(p);
-  const pins=r.pinned.map(id=>R.defs.find(t=>t.id===id)).filter(t=>t&&p.trophies[t.id]);
-  c.innerHTML='<div class="rwt-pc-l" style="--rk:'+rk.col+'"><b>LV '+li.level+'</b><span>'+rk.title+'</span></div><div class="rwt-pc-m"><div class="rwt-xp"><i style="width:'+Math.round(100*li.into/li.need)+'%"></i></div><small>'+cn.done+'/'+cn.total+' trophies · '+R.fmt(R.cs(p).tokens)+' tokens'+
-    (pins.length?' · '+pins.map(t=>t.icon).join(' '):'')+'</small></div><button type="button" class="rwt-btn" id="rwtPOpen">🏆 OPEN TROPHY ROOM</button>';
-  $('#rwtPOpen',c).addEventListener('click',()=>openRoom('overview'));
+function refreshAll(){
+  try{refreshBtn()}catch(e){}
+  if(room&&RoomOpen()&&!creating){const pane=$('.rwx-body',room),sy=pane.scrollTop,f=document.activeElement;if(f&&f.id==='rwxName')return;render();pane.scrollTop=sy}
 }
 
 /* ---------- init ---------- */
 function init(){
-  // tier/category metadata for existing trophies
   R.defs.forEach(classify);
-  // add new trophies once
   NEW_DEFS.forEach(n=>{if(!R.defs.some(t=>t.id===n.id))R.defs.push(n)});
+  curate();
   window.RWP_UI={unlocked,openRoom,closeRoom};
-  buildRoom();relocate();buildBtn();buildToday();
+  R.openOnboarding=()=>openRoom('me');R.openProfile=()=>openRoom('me');
+  // older page code may still open the retired sign-up / profile / chooser screens: show the new panel instead
+  ['onboardingModal','profileModal','profileChooserModal'].forEach(id=>{const m=document.getElementById(id);if(!m)return;
+    new MutationObserver(()=>{if(m.classList.contains('open')){m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.classList.remove('onboarding-open','profile-open','profile-chooser-open');if(!RoomOpen())openRoom('me')}}).observe(m,{attributes:true,attributeFilter:['class']})});
+  buildRoom();buildBtn();
   window.addEventListener('rw-game-event',onGame);window.addEventListener('rw-after-event',onAfter);
   const p=R.active();
-  if(p){
-    const r=rw(p);rollWeek(p);
-    const fresh=r.lvlSeen==null;
-    R.evaluate(p,!fresh);   // pick up the new trophies; celebrate them for returning players
-    checkLevel(p,true);R.save();
-  }
+  if(p){migrate(p);rollWeek(p);const fresh=rw(p).lvlSeen==null;R.evaluate(p,!fresh);checkLevel(p,true);R.save()}
   refreshAll();
-  // keep countdowns / buttons fresh; react to profile switches
-  setInterval(()=>{if(document.hidden)return;const q=R.active();if(q){rollWeek(q)}refreshBtn();refreshToday();if(RoomOpen()&&curTab==='overview')render()},60000);
+  setInterval(()=>{if(document.hidden)return;const q=R.active();if(q)rollWeek(q);refreshBtn()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll()});
-  let lastName=null,lastId=null;const mo=$('#profileHeaderName');if(mo)new MutationObserver(()=>{const q=R.active(),nm=q?q.name+'|'+q.id:'';if(nm===lastName)return;const first=lastName===null;lastName=nm;if(first)return;if(q){rollWeek(q);R.evaluate(q,false);checkLevel(q,true)}refreshAll()}).observe(mo,{childList:true,characterData:true,subtree:true});
-  // first visit after the profile exists: nudge the check-in
-  if(p&&!checkinInfo(p).claimed)setTimeout(()=>RoomOpen()||popup({icon:'🎁',kicker:'DAILY REWARD READY',title:'Check in to keep your streak',sub:'Tap to open the Trophy Room',col:'#ff8a3d',tab:'overview',ms:4200}),2200);
 }
 window.addEventListener('rw-bridge-ready',boot);
 if(window.RWP)boot();else window.addEventListener('load',()=>setTimeout(boot,0));
