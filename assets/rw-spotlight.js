@@ -108,10 +108,14 @@ function mount(){
   crt.addEventListener('change',()=>{document.documentElement.classList.toggle('rw-crt',crt.checked);try{localStorage.setItem('rw_crt',crt.checked?'1':'0')}catch(e){}});
   const ads=sec.querySelector('[data-ads]'),adsNote=sec.querySelector('[data-ads-note]');
   if(/RetroWorldApp/.test(navigator.userAgent)){ads.closest('label').hidden=true}
-  ads.checked=!window.RW_ADS_OFF;
+  const left=()=>{const t=Math.max(1,Math.ceil(((window.RW_ADS_OFF_UNTIL||0)-Date.now())/60000)),h=Math.floor(t/60),m=t%60;return h?h+'h'+(m?' '+m+'m':''):m+' min'};
+  const paintAds=()=>{ads.checked=!window.RW_ADS_OFF;adsNote.textContent=window.RW_ADS_OFF?'Ad-free for '+left()+' · ads come back on by themselves':'Ads keep Retro World free for everyone'};
+  paintAds();
   ads.addEventListener('change',()=>{
-    if(!ads.checked){ads.checked=true;askAdsOff(()=>{ads.checked=false;setAds(false);adsNote.textContent='Ads are off. Thanks for playing!'});return}
+    if(!ads.checked){ads.checked=true;askAdsOff(()=>{setAds(false);paintAds()});return}
     setAds(true);adsNote.textContent=document.querySelector('script[src*="adsbygoogle"]')?'Thank you for supporting Retro World! 💛':'Thank you! 💛 Ads return the next time the page loads'});
+  window.addEventListener('rw-ads-change',paintAds);
+  setInterval(()=>{if(window.RW_ADS_OFF&&!panel.hidden)paintAds()},30000);
   new MutationObserver(()=>{if(!panel.hidden)paint()}).observe(panel,{attributes:true,attributeFilter:['hidden']});
   paint();return true}
 if(!mount()){let n=0;const t=setInterval(()=>{if(mount()||++n>40)clearInterval(t)},250)}
@@ -119,15 +123,31 @@ if(!mount()){let n=0;const t=setInterval(()=>{if(mount()||++n>40)clearInterval(t
 
 /* ---------- Ads preference: asks nicely before switching ads off ---------- */
 function setAds(on){
-  window.RW_ADS_OFF=!on;
-  try{on?localStorage.removeItem('rw_ads_off'):localStorage.setItem('rw_ads_off','1')}catch(e){}
+  const until=on?0:Date.now()+(window.RW_ADS_OFF_MS||18e6);
+  window.RW_ADS_OFF=!on;window.RW_ADS_OFF_UNTIL=until;
+  try{on?localStorage.removeItem('rw_ads_off_until'):localStorage.setItem('rw_ads_off_until',String(until))}catch(e){}
   document.documentElement.classList.toggle('rw-ads-off',!on);
   if(!on){window.RW_NO_ADS=true;document.documentElement.style.setProperty('--rw-ad-top','0px');document.documentElement.style.setProperty('--rw-ad-bot','0px')}
+  scheduleAdsBack();
+  try{window.dispatchEvent(new Event('rw-ads-change'))}catch(e){}
 }
+/* The 5-hour ad-free break ends by itself, even if the page stays open */
+let adsBackTimer=0;
+function scheduleAdsBack(){
+  clearTimeout(adsBackTimer);
+  if(!window.RW_ADS_OFF)return;
+  const ms=(window.RW_ADS_OFF_UNTIL||0)-Date.now();
+  adsBackTimer=setTimeout(()=>{
+    setAds(true);
+    window.RW_NO_ADS=/RetroWorldApp/.test(navigator.userAgent);
+    if(!window.RW_NO_ADS&&!window.RETROWORLD_TV_DEVICE&&!document.querySelector('script[src*="adsbygoogle"]')){const a=document.createElement('script');a.async=true;a.crossOrigin='anonymous';a.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';document.head.appendChild(a)}
+  },Math.max(1000,Math.min(ms,2147483000)));
+}
+scheduleAdsBack();
 function askAdsOff(onConfirm){
   if(document.getElementById('rwAdsAsk'))return;
   const m=document.createElement('div');m.id='rwAdsAsk';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','rwAdsAskT');
-  m.innerHTML='<div class="rw-adsask-card"><div class="rw-adsask-ico">💛</div><h3 id="rwAdsAskT">Please consider leaving ads on</h3><p>We run Retro World with ads to keep it <b>free for you</b>. They pay for hosting and help us make new games, so please consider leaving them on.</p><div class="rw-adsask-btns"><button type="button" class="rw-adsask-keep">Keep ads on 💛</button><button type="button" class="rw-adsask-off">Turn off anyway</button></div></div>';
+  m.innerHTML='<div class="rw-adsask-card"><div class="rw-adsask-ico">💛</div><h3 id="rwAdsAskT">Please consider leaving ads on</h3><p>We run Retro World with ads to keep it <b>free for you</b>. They pay for hosting and help us make new games, so please consider leaving them on.</p><p class="rw-adsask-small">Need a break? You can go ad-free for <b>5 hours</b>. After that, ads come back on by themselves.</p><div class="rw-adsask-btns"><button type="button" class="rw-adsask-keep">Keep ads on 💛</button><button type="button" class="rw-adsask-off">Go ad-free for 5 hours</button></div></div>';
   document.body.appendChild(m);
   // keep the ⚙ menu open behind the dialog (it closes on outside clicks)
   ['pointerdown','mousedown','touchstart','click'].forEach(ev=>m.addEventListener(ev,e=>e.stopPropagation()));

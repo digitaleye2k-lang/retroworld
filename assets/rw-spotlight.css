@@ -197,3 +197,5 @@ html.rw-ads-off ins.adsbygoogle,html.rw-ads-off .google-auto-placed,html.rw-ads-
 #rwAdsAsk .rw-adsask-keep:hover{filter:brightness(1.07)}
 #rwAdsAsk .rw-adsask-off{background:transparent;color:#8d97b5;border:1px solid rgba(141,151,181,.35);font-weight:600;font-size:13px;padding:9px 14px}
 #rwAdsAsk .rw-adsask-off:hover{color:#c9d2ea}
+
+#rwAdsAsk .rw-adsask-small{font-size:13px;margin:-8px 0 16px;color:#9aa5c4}
