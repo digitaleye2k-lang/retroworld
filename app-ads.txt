@@ -1,4 +1,4 @@
-# app-ads.txt for Retro World and Shadow Protocol (Digital Eye)
+# app-ads.txt for Retro World, Shadow Protocol and ZEROTORQUE (Digital Eye)
 # https://iabtechlab.com/ads-txt/
 
 # Google AdMob
