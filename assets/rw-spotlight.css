@@ -199,3 +199,7 @@ html.rw-ads-off ins.adsbygoogle,html.rw-ads-off .google-auto-placed,html.rw-ads-
 #rwAdsAsk .rw-adsask-off:hover{color:#c9d2ea}
 
 #rwAdsAsk .rw-adsask-small{font-size:13px;margin:-8px 0 16px;color:#9aa5c4}
+
+/* ---------- ⚙ Background colour: make the chosen colour clearly visible ---------- */
+html[data-theme] body{background:radial-gradient(1200px 700px at 12% -10%,color-mix(in srgb,var(--cyan) 34%,transparent),transparent 64%),radial-gradient(1000px 620px at 100% 0,color-mix(in srgb,var(--mag) 24%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--theme-glow) 90%,#000) 0%,var(--theme-deep) 62%,#020207 100%)!important;background-attachment:fixed!important}
+html[data-theme]{--rws-glass:color-mix(in srgb,var(--theme-glow) 55%,rgba(6,6,16,.62));--rws-line:color-mix(in srgb,var(--cyan) 22%,rgba(255,255,255,.08));--rws-acc:var(--cyan);--rw-bg2:color-mix(in srgb,var(--theme-glow) 40%,#0c0d18);--rw-line:color-mix(in srgb,var(--cyan) 20%,#23263d)}
