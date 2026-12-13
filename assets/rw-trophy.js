@@ -90,6 +90,7 @@ const thumbOf=id=>'assets/thumbs/'+id.replace(/\.html$/,'')+'.jpg';
 /* ---------- stats helpers for trophy tests ---------- */
 const st=(p,id)=>(p.stats&&p.stats[id])||null;
 const playedN=(p,id)=>{const s=st(p,id);return s?(s.plays||0):0};
+const ZTA=(p,k)=>{const s=st(p,'zerotorque.html');return !!(s&&s.achievements&&s.achievements[k])};
 const IVA=(p,k)=>{const s=st(p,'iron-veil.html');return !!(s&&s.achievements&&s.achievements[k])};
 const bestN=(p,id)=>{const s=st(p,id);return s&&typeof s.best==='number'?s.best:0};
 const winsN=(p,id)=>{const s=st(p,id);return s?(s.wins||0):0};
@@ -199,6 +200,12 @@ const NEW_DEFS=[
   N('crs_play','💎','FIRST FACET','Play Crownstone.','bronze','CROWNSTONE',(a,p)=>playedN(p,CRS)>=1,null),
   N('crs_10k','👑','JEWELLER','Score 10,000 in Crownstone.','silver','CROWNSTONE',(a,p)=>bestN(p,CRS)>=10000,p=>[Math.min(bestN(p,CRS),10000),10000]),
   N('crs_50k','💍','CROWN JEWELS','Score 50,000 in Crownstone.','gold','CROWNSTONE',(a,p)=>bestN(p,CRS)>=50000,p=>[Math.min(bestN(p,CRS),50000),50000]),
+  N('zt_play','🏎️','IGNITION','Play ZEROTORQUE.','bronze','ZEROTORQUE',(a,p)=>playedN(p,'zerotorque.html')>=1,null),
+  N('zt_finish','🏁','CHEQUERED FLAG','Finish a race in ZEROTORQUE.','bronze','ZEROTORQUE',(a,p)=>ZTA(p,'zt_finish'),null),
+  N('zt_podium','🥉','PODIUM FINISH','Finish in the top three in a ZEROTORQUE race.','silver','ZEROTORQUE',(a,p)=>ZTA(p,'zt_podium'),null),
+  N('zt_win','🏆','FIRST PAST THE FLAG','Win a race in ZEROTORQUE.','gold','ZEROTORQUE',(a,p)=>ZTA(p,'zt_win'),null),
+  N('zt_clean_win','✨','CLEAN SWEEP','Win a ZEROTORQUE race without a single incident.','gold','ZEROTORQUE',(a,p)=>ZTA(p,'zt_clean_win'),null),
+  N('zt_new_car','🔑','NEW KEYS','Buy a new car at the ZEROTORQUE dealership.','silver','ZEROTORQUE',(a,p)=>ZTA(p,'zt_new_car'),null),
   N('iv_play','🎖️','BEHIND ENEMY LINES','Play IRON VEIL.','bronze','IRON VEIL',(a,p)=>playedN(p,'iron-veil.html')>=1,null),
   N('iv_m1','⚓','QUIET HARBOUR','Complete Operation 01 in IRON VEIL.','silver','IRON VEIL',(a,p)=>IVA(p,'iron_veil_mission_1_clear'),null),
   N('iv_ghost','👻','GHOST OF THE VEIL','Finish an IRON VEIL mission without raising a single alarm.','gold','IRON VEIL',(a,p)=>IVA(p,'iron_veil_ghost'),null),

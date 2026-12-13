@@ -199,7 +199,7 @@
     mount();
     var inGame = !!frame(), n = gameName();
     // Games with their own complete touch controls don't need (and would be covered by) the Easy controls button
-    var ownTouch = false; try { ownTouch = /\/games\/(plus|iron-veil|neon-runner)\//.test(frame().src || ''); } catch (e) {}
+    var ownTouch = false; try { ownTouch = /\/games\/(plus|iron-veil|neon-runner|zerotorque)\//.test(frame().src || ''); } catch (e) {}
     gBtn.style.display = inGame && touchDev && !editing && !ownTouch ? 'block' : 'none';
     if (inGame) { try { var fr = frame().getBoundingClientRect(); gBtn.style.top = Math.max(8, fr.top + 8) + 'px'; gBtn.style.left = Math.max(8, fr.left + 8) + 'px'; tip.style.top = Math.max(50, fr.top + 50) + 'px'; } catch (e) {} }
     if (!inGame) { if (live) show(false); tip.style.display = 'none'; lastGame = ''; return; }
