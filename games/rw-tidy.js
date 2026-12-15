@@ -7,7 +7,7 @@
   var me=document.currentScript;
   try{if(window.parent===window)return}catch(e){}
   var HIDE=(me&&me.getAttribute('data-hide'))||'', PAUSE=(me&&me.getAttribute('data-pause'))||'', AUTO=!!(me&&me.hasAttribute('data-auto'));
-  var AUD=/^(un)?mute\b|^toggle (music|sound|audio)|^(music|sound|audio)\b/i, PAU=/^(pause|resume)\b/i;
+  var AUD=/^(un)?mute\b|^toggle (music|sound|audio|sfx)|^(music|sound|audio|sfx)\b/i, PAU=/^(pause|resume)\b/i;
 
   // PlusGames keep one shared audio setting: turn sound back on, the site's mute button handles muting now
   try{var K='crownstone_audio_prefs_v1',p=JSON.parse(localStorage.getItem(K)||'null');

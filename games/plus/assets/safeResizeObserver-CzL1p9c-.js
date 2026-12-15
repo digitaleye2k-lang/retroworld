@@ -1,0 +1,1 @@
+function e(e){if(typeof ResizeObserver>`u`)return null;let t=0,n=!1,r=new ResizeObserver(()=>{n||(t&&cancelAnimationFrame(t),t=requestAnimationFrame(()=>{t=0,n||e()}))});return{observe:(e,t)=>r.observe(e,t),unobserve:e=>r.unobserve(e),disconnect:()=>{n=!0,t&&=(cancelAnimationFrame(t),0),r.disconnect()}}}export{e as t};
