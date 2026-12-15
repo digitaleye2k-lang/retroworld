@@ -310,6 +310,14 @@ public class MainActivity extends Activity {
             final String v = "portrait".equals(o) || "landscape".equals(o) ? o : "auto";
             prefs.edit().putString("orient", v).apply(); runOnUiThread(() -> applyOrientation(v));
         }
+        /** Temporary rotation while a landscape game is open ("" = back to the player's own setting). Not saved. */
+        @JavascriptInterface public void setGameOrientation(String o) {
+            runOnUiThread(() -> {
+                if ("landscape".equals(o)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                else if ("portrait".equals(o)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+                else applyOrientation(prefs.getString("orient", "auto"));
+            });
+        }
         @JavascriptInterface public boolean getImmersive() { return immersiveOn; }
         @JavascriptInterface public void setImmersive(boolean on) { immersiveOn = on; prefs.edit().putBoolean("immersive", on).apply(); runOnUiThread(MainActivity.this::immersive); }
         @JavascriptInterface public boolean getKeepScreenOn() { return prefs.getBoolean("keepOn", true); }

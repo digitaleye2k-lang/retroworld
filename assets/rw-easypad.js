@@ -43,6 +43,21 @@
   function frame() { var f = document.getElementById('gameframe'); return f && document.body.classList.contains('game-active') ? f : null; }
   function gameName() { var f = frame(); try { if (!f) return ''; var u = (f.src || '').split('?')[0].split('#')[0], m = u.match(/\/games\/([^\/]+)\/[^\/]*$/); if (m && m[1] !== 'cartridges') return m[1] + '.html'; return u.split('/').pop(); } catch (e) { return ''; } }
   var AUTO_ON = { 'stick-ops.html': 1 }; // games with no touch controls of their own
+  /* In the Android app: landscape games turn the phone sideways while they're open (only when rotation is on Auto). */
+  var LAND = {};
+  ['gun-fu','stick-fury','last-stand','ghostblade','neon-runner','stick-ops','neon-survivors','hellbyte-93','sandblade-1990','ring-king',
+   'jungle-gunship','lonely-universe','rock-blaster','neon-rift','dead-ground','shadow-protocol','silent-wire','breakout-45','zerotorque',
+   'iron-veil','block-rig','block-rig-3d'].forEach(function (n) { LAND[n + '.html'] = 1; });
+  var turned = false;
+  function orientTick() {
+    if (!N || !N.setGameOrientation) return;
+    var n = gameName(), pref = 'auto';
+    try { pref = N.getOrientation ? N.getOrientation() : 'auto'; } catch (e) {}
+    var want = !!(n && LAND[n] && pref === 'auto');
+    if (want && !turned) { turned = true; try { N.setGameOrientation('landscape'); } catch (e) {} }
+    else if (!want && turned) { turned = false; try { N.setGameOrientation(''); } catch (e) {} }
+  }
+  if (N) setInterval(orientTick, 600);
   function isPointerGame(n) { var P = window.RWPadBridge && RWPadBridge.pointer; if (!P) return false; return P.has(n) || P.has(n.replace(/\.html$/, '')); }
   function wantedFor(n) { if (!n) return false; if (S.games[n] === 1) return true; if (S.games[n] === 0) return false; if (AUTO_ON[n]) return true; return S.all && !isPointerGame(n); }
   function patchFrame() {
