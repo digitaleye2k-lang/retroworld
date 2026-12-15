@@ -65,7 +65,7 @@ import android.window.OnBackInvokedDispatcher;
 /** Retro World — opens the site in Mobile Mode, full screen, as an app. */
 public class MainActivity extends Activity {
     private static final String HOME = "https://retroworld.eu.cc/?view=mobile&app=1";
-    private static final String VERSION = "1.4.0";
+    private static final String VERSION = "1.4.1";
     private SharedPreferences prefs;
     private boolean immersiveOn = true;
     private static final int FILE_REQ = 7;
