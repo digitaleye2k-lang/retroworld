@@ -57,11 +57,15 @@ import android.os.Build;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.webkit.JavascriptInterface;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 /** Retro World — opens the site in Mobile Mode, full screen, as an app. */
 public class MainActivity extends Activity {
     private static final String HOME = "https://retroworld.eu.cc/?view=mobile&app=1";
-    private static final String VERSION = "1.2.0";
+    private static final String VERSION = "1.4.0";
     private SharedPreferences prefs;
     private boolean immersiveOn = true;
     private static final int FILE_REQ = 7;
@@ -85,6 +89,7 @@ public class MainActivity extends Activity {
     private final Handler h = new Handler();
     private boolean inGame = false;
     private long gameStart = 0, lastInterstitial = 0;
+    private OnBackInvokedCallback backCb;
 
     @SuppressLint({"SetJavaScriptEnabled"})
     @Override
@@ -107,6 +112,21 @@ public class MainActivity extends Activity {
         col.addView(banner, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        // Android 15+ draws apps edge to edge: keep the page clear of the status bar, navigation bar and camera cutout
+        root.setOnApplyWindowInsetsListener((v, ins) -> {
+            int l, t, r, bt;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                l = i.left; t = i.top; r = i.right; bt = i.bottom;
+            } else { l = ins.getSystemWindowInsetLeft(); t = ins.getSystemWindowInsetTop(); r = ins.getSystemWindowInsetRight(); bt = ins.getSystemWindowInsetBottom(); }
+            v.setPadding(l, t, r, bt);
+            return ins;
+        });
+        // Android 13+ (and required on Android 16): back gestures go through OnBackInvokedDispatcher
+        if (Build.VERSION.SDK_INT >= 33) {
+            backCb = this::handleBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCb);
+        }
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -125,6 +145,8 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.setBackgroundColor(0xFF121316);
+        // the site shows AdSense ads: register this WebView with the Google Mobile Ads SDK (WebView API for Ads)
+        try { MobileAds.registerWebView(web); } catch (Throwable ignored) { }
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         web.setWebViewClient(new WebViewClient() {
@@ -305,6 +327,15 @@ public class MainActivity extends Activity {
     }
 
     private void immersive() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c == null) return;
+            if (immersiveOn) {
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                c.hide(WindowInsets.Type.systemBars());
+            } else c.show(WindowInsets.Type.systemBars());
+            return;
+        }
         if (!immersiveOn) { getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE); return; }
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -314,7 +345,7 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
     @Override protected void onPause() { super.onPause(); web.onPause();  }
     @Override protected void onResume() { super.onResume(); web.onResume(); immersive();  }
-    @Override protected void onDestroy() { h.removeCallbacksAndMessages(null); if (nativeAd != null) nativeAd.destroy(); if (web != null) { root.removeView(web); web.destroy(); } super.onDestroy(); }
+    @Override protected void onDestroy() { h.removeCallbacksAndMessages(null); if (Build.VERSION.SDK_INT >= 33 && backCb != null) getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCb); if (nativeAd != null) nativeAd.destroy(); if (web != null) { root.removeView(web); web.destroy(); } super.onDestroy(); }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         if (req == FILE_REQ && filePathCb != null) {
@@ -323,7 +354,8 @@ public class MainActivity extends Activity {
         } else super.onActivityResult(req, res, data);
     }
 
-    @Override public void onBackPressed() {
+    @Override public void onBackPressed() { handleBack(); }
+    private void handleBack() {
         if (customView != null) { web.getWebChromeClient().onHideCustomView(); return; }
         // let the page handle Back first (close game / detail sheet), then exit on double press
         web.evaluateJavascript("(function(){var s=document.getElementById('rwEPs');if(s&&s.classList.contains('on')){s.classList.remove('on');return 'h'}var p=document.getElementById('player');if(p&&p.classList.contains('open')){var c=p.querySelector('.close,.player-x');if(c){c.click();return 'h'}}"

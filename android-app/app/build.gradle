@@ -1,13 +1,13 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'eu.cc.retroworld'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'eu.cc.retroworld'
         minSdk 24
-        targetSdk 34
-        versionCode 3
-        versionName '1.2.0'
+        targetSdk 36
+        versionCode 10
+        versionName '1.4.0'
         manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
         resValue 'string', 'admob_native_id', ADMOB_NATIVE_ID
         resValue 'string', 'admob_interstitial_id', ADMOB_INTERSTITIAL_ID
@@ -26,11 +26,12 @@ android {
             minifyEnabled false
         }
     }
+    bundle { language { enableSplit = false } }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
 dependencies {
-    implementation 'com.google.android.gms:play-services-ads:23.3.0'
-    implementation 'com.google.android.ump:user-messaging-platform:3.0.0'
+    implementation 'com.google.android.gms:play-services-ads:23.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
 }

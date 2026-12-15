@@ -13,16 +13,23 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.7' }
-      - name: Build release APK
+        with: { gradle-version: '8.13' }
+      - name: Build release APK and Play Store bundle (AAB)
         working-directory: android-app
-        run: gradle --no-daemon assembleRelease
-      - name: Collect APK
-        run: cp android-app/app/build/outputs/apk/release/app-release.apk RetroWorld.apk
+        run: gradle --no-daemon assembleRelease bundleRelease
+      - name: Collect APK and AAB
+        run: |
+          cp android-app/app/build/outputs/apk/release/app-release.apk RetroWorld.apk
+          cp android-app/app/build/outputs/bundle/release/app-release.aab RetroWorld-playstore.aab
+          ls -la RetroWorld.apk RetroWorld-playstore.aab
       - uses: actions/upload-artifact@v4
-        with: { name: RetroWorld-apk, path: RetroWorld.apk }
+        with:
+          name: RetroWorld-android
+          path: |
+            RetroWorld.apk
+            RetroWorld-playstore.aab
       - name: Publish release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete android-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create android-latest RetroWorld.apk --title "Retro World Android app" --notes "Sideload this APK on Android (allow install from unknown sources)." --latest=false
+          gh release create android-latest RetroWorld.apk RetroWorld-playstore.aab --title "Retro World Android app" --notes "RetroWorld.apk: sideload on Android. RetroWorld-playstore.aab: upload to Google Play Console." --latest=false
