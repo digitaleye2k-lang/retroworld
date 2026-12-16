@@ -100,7 +100,8 @@ const lvlOf=p=>levelInfo(totalXp(p)).level;
 const ACH=(p,id,k)=>{const s=st(p,id);return !!(s&&s.achievements&&s.achievements[k])};
 const GF='gun-fu.html',SF='stick-fury.html',SP='shadow-protocol.html',LS='last-stand.html',BK='breakout-45.html',STICKG=[GF,SF,SP];
 const NEWG=['neon-survivors.html','grid-guardians.html','sky-hop.html','neon-sudoku.html'];
-const RLM='realm-rise.html',RR='rail-rush.html',DG='dead-ground.html',KC='kitty-climb.html',CRS='crownstone.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html';
+const RLM='realm-rise.html',RR='rail-rush.html',DG='dead-ground.html',KC='kitty-climb.html',CRS='crownstone.html',SO='stick-ops.html',GBL='ghostblade.html',BR3='block-rig-3d.html',NR='neon-rift.html',NR2='neon-rift-2.html';
+const ACHNR=(p,k)=>ACH(p,NR,k)||ACH(p,NR2,k),PLNR=p=>playedN(p,NR)+playedN(p,NR2),BNR=p=>Math.max(bestN(p,NR),bestN(p,NR2));
 
 /* ---------- new trophies ---------- */
 const N=(id,icon,name,desc,tier,cat,test,prog,hidden)=>({id,icon,name,desc,tier,cat,test,prog,hidden:!!hidden,fresh:true});
@@ -276,12 +277,12 @@ const NEW_DEFS=[
   N('br3_lv10','🏁','3D MASTER BUILDER','Clear all 10 Block Rig 3D levels.','gold','BLOCK RIG 3D',(a,p)=>ACH(p,BR3,'lv10'),null),
   N('br3_stars','🌟','PERFECT RIG 3D','Earn all 30 stars in Block Rig 3D.','platinum','BLOCK RIG 3D',(a,p)=>ACH(p,BR3,'stars30'),null),
   // neon rift
-  N('nr_play','🔷','ENTER THE RIFT','Play Neon Rift.','bronze','NEON RIFT',(a,p)=>playedN(p,NR)>=1,null),
-  N('nr_w4','🔶','WARMED UP','Reach wave 4 in Neon Rift.','bronze','NEON RIFT',(a,p)=>ACH(p,NR,'wave4')||ACH(p,NR,'wave8'),null),
-  N('nr_boss','💠','RIFT BREAKER','Destroy a Neon Rift boss.','silver','NEON RIFT',(a,p)=>ACH(p,NR,'boss'),null),
-  N('nr_w12','🔺','DEEP RIFT','Reach wave 12 in Neon Rift.','gold','NEON RIFT',(a,p)=>ACH(p,NR,'wave12'),null),
-  N('nr_score','🎶','ON THE BEAT','Score 25,000 in Neon Rift.','gold','NEON RIFT',(a,p)=>bestN(p,NR)>=25000,p=>[bestN(p,NR),25000]),
-  N('nr_w16','🌀','RIFT LORD','Reach wave 16 in Neon Rift.','platinum','NEON RIFT',(a,p)=>ACH(p,NR,'wave16'),null),
+  N('nr_play','🔷','ENTER THE RIFT','Play Neon Rift.','bronze','NEON RIFT',(a,p)=>PLNR(p)>=1,null),
+  N('nr_w4','🔶','WARMED UP','Reach wave 4 in Neon Rift.','bronze','NEON RIFT',(a,p)=>ACHNR(p,'wave4')||ACHNR(p,'wave8'),null),
+  N('nr_boss','💠','RIFT BREAKER','Destroy a Neon Rift boss.','silver','NEON RIFT',(a,p)=>ACHNR(p,'boss'),null),
+  N('nr_w12','🔺','DEEP RIFT','Reach wave 12 in Neon Rift.','gold','NEON RIFT',(a,p)=>ACHNR(p,'wave12'),null),
+  N('nr_score','🎶','ON THE BEAT','Score 25,000 in Neon Rift.','gold','NEON RIFT',(a,p)=>BNR(p)>=25000,p=>[BNR(p),25000]),
+  N('nr_w16','🌀','RIFT LORD','Reach wave 16 in Neon Rift.','platinum','NEON RIFT',(a,p)=>ACHNR(p,'wave16'),null),
   // secrets
   N('night_owl','🦉','NIGHT OWL','Play a game between midnight and 5 AM.','silver','SECRET',(a,p)=>!!rw(p).flags.night,null,true),
   N('early_bird','🐦','EARLY BIRD','Play a game between 5 AM and 8 AM.','silver','SECRET',(a,p)=>!!rw(p).flags.early,null,true),
