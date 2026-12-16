@@ -45,7 +45,7 @@
   var AUTO_ON = { 'stick-ops.html': 1 }; // games with no touch controls of their own
   /* In the Android app: landscape games turn the phone sideways while they're open (only when rotation is on Auto). */
   var LAND = {};
-  ['gun-fu','stick-fury','last-stand','ghostblade','neon-runner','stick-ops','neon-survivors','hellbyte-93','sandblade-1990','ring-king',
+  ['gun-fu','stick-fury','last-stand','ghostblade','neon-runner','stick-ops','hellbyte-93','sandblade-1990','ring-king',
    'jungle-gunship','lonely-universe','rock-blaster','neon-rift','neon-rift-2','dead-ground','shadow-protocol','silent-wire','breakout-45','zerotorque',
    'iron-veil','block-rig','block-rig-3d'].forEach(function (n) { LAND[n + '.html'] = 1; });
   var turned = false;
