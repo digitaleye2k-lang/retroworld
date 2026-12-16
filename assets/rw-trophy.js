@@ -297,7 +297,7 @@ const LADDER={unique:[[24,'gold'],[12,'silver']],wins:[[100,'platinum'],[50,'gol
   points:[[250000,'platinum'],[100000,'gold'],[25000,'silver']],tokens:[[10000,'platinum'],[5000,'gold'],[1000,'silver']],
   challenges:[[50,'gold'],[20,'silver'],[10,'silver']],maxScore:[[10000,'gold'],[2000,'silver']],finishes:[[50,'gold'],[20,'silver']]};
 const KINDCAT={unique:'EXPLORER',plays:'EXPLORER',wins:'CHAMPION',finishes:'CHAMPION',points:'SCORE',maxScore:'SCORE',challenges:'QUESTS',tokens:'QUESTS'};
-const PLAT=new Set(['cartridge_master','fang_campaign_clear','dust_campaign_clear','popshot_campaign_clear']);
+const PLAT=new Set(['cartridge_master','fang_campaign_clear','popshot_campaign_clear']);
 const GOLD=new Set(['hellbyte_win','galactic_win','boss_win','pixel_racer_campaign','hover_bike_campaign','road_blaster_campaign','epic_trinity','premium_sky_reward','premium_galactic_reward','premium_hellbyte_reward','deep_catalog','almost_everywhere']);
 function classify(t){
   if(t.tier)return;

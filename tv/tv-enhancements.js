@@ -25,7 +25,7 @@
   function menuOwned() { return (body.classList.contains('rw-console') || body.classList.contains('rw-mobile')) && !inGame() && !currentDialog(); }
   function currentDialog() {
     // Topmost first: focus must not escape a dialog to elements behind it.
-    for (const sel of ['#adminViewerModal.open','#dustDemoModal.open','#reportModal.open',
+    for (const sel of ['#adminViewerModal.open','#reportModal.open',
       '#profileModal.open','#profileChooserModal.open','#onboardingModal.open']) {
       const el = document.querySelector(sel);
       if (el) return el;
@@ -88,7 +88,7 @@
     if (inGame()) { document.getElementById('closeBtn')?.click(); return; }
     const actions = [
       ['#adminViewerModal.open','#adminViewerClose'],
-      ['#dustDemoModal.open','#dustDemoClose'],
+      
       ['#reportModal.open','#reportClose'],
       ['#profileModal.open','#profileClose'],
       ['#profileChooserModal.open','#profileChooserGuest'],
