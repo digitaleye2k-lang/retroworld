@@ -3,14 +3,15 @@ on:
   push:
     branches: [tmp-media-fetch]
 permissions:
-  contents: read
+  contents: write
 jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download voiceover clips
         run: |
-          mkdir vo && cd vo
+          mkdir -p vo && cd vo
           curl -fsSL -o intro.mp3    https://cdn.ttsforfree.com/audio_merge/c8176662-c879-472b-bc86-b21c487fa834.mp3
           curl -fsSL -o newgames.mp3 https://cdn.ttsforfree.com/audio_merge/a1e241f4-7dd2-448d-9024-7d0976847647.mp3
           curl -fsSL -o neonrift.mp3 https://cdn.ttsforfree.com/audio_merge/688fda60-d021-4887-afba-319aa52bb033.mp3
@@ -20,8 +21,10 @@ jobs:
           curl -fsSL -o settings.mp3 https://cdn.ttsforfree.com/audio_merge/2eb95177-29a1-4843-ac25-9f227102aff0.mp3
           curl -fsSL -o outro.mp3    https://cdn.ttsforfree.com/audio/20261217/1d0c60b6-744c-44b7-b808-a1c5302f75db.mp3
           ls -la
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vo
-          path: vo/
-          retention-days: 1
+      - name: Commit clips to this temporary branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vo/*.mp3
+          git commit -m "tmp: voiceover clips"
+          git push
