@@ -2456,7 +2456,7 @@ html[data-vault="rainbow"] .hero h1,html[data-vault="rainbow"] .section-title{an
     <span id="gameLoadText">Preparing game engine</span>
   </div>
 </div>
-<iframe id="gameframe" loading="eager" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="fullscreen; autoplay" allowfullscreen title="Retro game"></iframe>
+<iframe id="gameframe" loading="eager" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-downloads" allow="fullscreen; autoplay" allowfullscreen title="Retro game"></iframe>
 
 </div>
 </div>
@@ -3814,14 +3814,23 @@ profileRename.addEventListener('click',()=>{
 profileDelete.addEventListener('click',()=>{
   const ids=Object.keys(profileStore.profiles);
   if(ids.length<=1){showProfileToast('KEEP AT LEAST ONE LOCAL PROFILE');return}
+  removeProfileGameSaves(profileStore.profiles[profileStore.activeId]);
   delete profileStore.profiles[profileStore.activeId];
   profileStore.activeId=Object.keys(profileStore.profiles)[0];
   saveProfiles();renderProfile();showProfileToast('PROFILE DELETED');
 });
 
+/* Game saves that belong to a Retro World profile (keyed by its Retro ID serial). ZEROTORQUE stores
+   each profile's career under this key: keep in step with src/data/rwProfile.ts in the ZEROTORQUE repo. */
+const ZT_SAVE_KEY=s=>'build_rush_save_v4__rw_'+String(s||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,40);
+function profileGameSaves(p){const out={};try{const k=ZT_SAVE_KEY(p.serial),v=localStorage.getItem(k);if(v)out.zerotorque=v}catch(e){}return out}
+function restoreProfileGameSaves(p,games){try{if(games&&typeof games.zerotorque==='string'){JSON.parse(games.zerotorque);localStorage.setItem(ZT_SAVE_KEY(p.serial),games.zerotorque)}}catch(e){}}
+function removeProfileGameSaves(p){try{if(p&&p.serial){localStorage.removeItem(ZT_SAVE_KEY(p.serial));localStorage.removeItem(ZT_SAVE_KEY(p.serial).replace('_v4__','_v4_backup__'))}}catch(e){}}
 profileExport.addEventListener('click',()=>{
   const p=activeProfile();if(!p)return;
+  const games=profileGameSaves(p);
   const payload={format:'RETRO_WORLD_SAVE',version:2,exportedAt:new Date().toISOString(),profile:p};
+  if(Object.keys(games).length)payload.games=games;
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='retro-world-'+p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+ensureProfileSerial(p).toLowerCase()+'.json';
@@ -3846,6 +3855,7 @@ profileImportFile.addEventListener('change',()=>{
       p.id=existingId||profileId();
       p.updatedAt=new Date().toISOString();
       profileStore.profiles[p.id]=p;profileStore.activeId=p.id;
+      restoreProfileGameSaves(p,payload.games);
       saveProfiles();markOnboardingSeen();closeOnboarding();renderProfile();showProfileToast('SAVE LOADED: '+p.name+'<br><b>'+p.serial+'</b>');
     }catch(e){showProfileToast('INVALID RETRO WORLD SAVE')}
     profileImportFile.value='';
@@ -4363,7 +4373,7 @@ window.__profileAdminDebug={openChooser:openProfileChooserV3,select:selectProfil
 
 function rwpCreate(name,avatar){const p=blankProfile(cleanName(name));if(avatar&&PROFILE_AVATARS.some(a=>a.id===avatar))p.avatar=avatar;profileStore.profiles[p.id]=p;profileStore.activeId=p.id;try{markOnboardingSeen()}catch(e){}try{profileChosenThisLoad=true}catch(e){}saveProfiles();return p}
 function rwpSwitch(id){if(!profileStore.profiles[id])return;profileStore.activeId=id;try{profileChosenThisLoad=true}catch(e){}saveProfiles()}
-function rwpRemove(id){if(!profileStore.profiles[id]||Object.keys(profileStore.profiles).length<2)return false;delete profileStore.profiles[id];if(profileStore.activeId===id)profileStore.activeId=Object.keys(profileStore.profiles)[0];saveProfiles();return true}
+function rwpRemove(id){if(!profileStore.profiles[id]||Object.keys(profileStore.profiles).length<2)return false;removeProfileGameSaves(profileStore.profiles[id]);delete profileStore.profiles[id];if(profileStore.activeId===id)profileStore.activeId=Object.keys(profileStore.profiles)[0];saveProfiles();return true}
 window.RWP={store:()=>profileStore,create:rwpCreate,switchTo:rwpSwitch,remove:rwpRemove,clean:cleanName,serial:ensureProfileSerial,idn:{avatars:PROFILE_AVATARS,accs:IDN_ACCS,themes:IDN_THEMES,colors:IDN_COLORS,anims:IDN_ANIMS,titles:IDN_TITLES,mottos:IDN_MOTTOS,render:renderAvatarChooser,refresh:refreshProfileButton},agg:aggregates,active:activeProfile,save:saveProfiles,agg:aggregates,defs:TROPHY_DEFS,titles:TITLES,toast:showProfileToast,evaluate:evaluateTrophies,render:renderProfile,openProfile:openProfile,closeProfile:closeProfile,openOnboarding:openOnboarding,dayKey:localDayKey,fmt:fmtNumber,cs:challengeStats,unlocked:premiumGameUnlocked,avatar:avatarDef,premium:PREMIUM_GAMES,ensureDaily:ensureDailyChallenges};
 window.dispatchEvent(new Event('rw-bridge-ready'));
 })();
