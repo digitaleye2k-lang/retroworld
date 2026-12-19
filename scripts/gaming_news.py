@@ -14,7 +14,6 @@ FEEDS = [
     # (source name, feed url, default category)
     ("Time Extension", "https://www.timeextension.com/feeds/latest", "retro"),
     ("Retro Dodo", "https://retrododo.com/feed/", "retro"),
-    ("Gaming Retro", "https://gamingretro.co.uk/feed/", "retro"),
     ("Retro Handhelds", "https://retrohandhelds.gg/feed/", "retro"),
     ("Nintendo Life", "https://www.nintendolife.com/feeds/latest", "games"),
     ("Push Square", "https://www.pushsquare.com/feeds/latest", "games"),
