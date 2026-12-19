@@ -32,7 +32,11 @@ RETRO_WORDS = re.compile(r"\b(retro|classic|arcade archives|console archives|rem
                          r"16-bit|8-bit|pixel|sega|snes|nes|n64|mega drive|amiga|c64|spectrum|atari|"
                          r"anniversary|collection|'?[89]0s)\b", re.I)
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "gaming-news.json")
-MAX_ITEMS, PER_SOURCE, MAX_AGE_DAYS = 60, 10, 21
+MAX_ITEMS, MAX_AGE_DAYS = 60, 21
+PER_SOURCE = {"retro": 12, "games": 5}  # keep the mix retro-first
+# Community threads, polls, buying guides and deal lists are not news
+SKIP = re.compile(r"^(talking point|poll|guide|psa|deals?|weekly|soapbox)\b|what are (you|we|we all) (all )?playing|"
+                  r"\b(best deals|deals? (on|for)|reduced by|% off|sale 20\d\d|vehicle location)\b", re.I)
 UA = "Mozilla/5.0 (compatible; RetroWorldNewsBot/1.0; +https://retroworld.eu.cc/news.html)"
 
 
@@ -115,7 +119,7 @@ def main(sample_dir=None):
                 data = fetch(url)
             got = 0
             for title, link, date in parse_feed(data):
-                if not title or not link.startswith(("https://", "http://")):
+                if not title or not link.startswith(("https://", "http://")) or SKIP.search(title):
                     continue
                 if date and (now - date).days > MAX_AGE_DAYS:
                     continue
@@ -127,7 +131,7 @@ def main(sample_dir=None):
                               "date": (date or now).strftime("%Y-%m-%dT%H:%MZ"),
                               "cat": categorise(title, default)})
                 got += 1
-                if got >= PER_SOURCE:
+                if got >= PER_SOURCE[default]:
                     break
             report.append(f"{source}: {got}")
         except Exception as e:  # one broken feed must not stop the rest
