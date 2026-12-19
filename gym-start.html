@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GymStart: free beginner gym coach (previously First Rep) | Retro World</title>
+<meta name="description" content="GymStart (previously called First Rep) is a free gym coach for beginners: weekly plans, step-by-step exercise demos, a voice coach, timers, your own workouts, Gym Games and progress tracking. Download GymStart 3.11 for Android here. Coming soon to Google Play and APKPure.">
+<link rel="canonical" href="https://retroworld.eu.cc/gym-start.html">
+<meta property="og:title" content="GymStart: your first gym plan, step by step">
+<meta property="og:description" content="A free, simple gym coach for beginners from DIGITALE EYE Softwares. Previously known as First Rep.">
+<meta property="og:image" content="https://retroworld.eu.cc/assets/apps/gym-start/feature.jpg">
+<link rel="icon" href="assets/apps/gym-start/icon-192.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"GymStart","alternateName":"First Rep","operatingSystem":"Android, iOS (web app)","applicationCategory":"HealthApplication","softwareVersion":"3.11","description":"A free, simple gym coach for beginners: weekly plans, step-by-step exercise demos, a voice coach, set timers, your own workouts, Gym Games, food tips and progress tracking.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"downloadUrl":"https://retroworld.eu.cc/assets/apps/gym-start/GymStart-3.11.apk","image":"https://retroworld.eu.cc/assets/apps/gym-start/icon-512.png","author":{"@type":"Organization","name":"DIGITALE EYE Softwares"}}</script>
+<style>
+:root{--ink:#f8f8ff;--cyan:#00ffff;--mag:#ff2bd6;--yellow:#ffe85c;--green:#67ff67;--red:#ff4b64;--muted:#9aa0c9;--theme-glow:#24164f;--theme-deep:#090713}
+html[data-theme="matrix"]{--cyan:#59ff59;--mag:#a7ff35;--yellow:#e5ff75;--green:#00ff88;--red:#ff6b6b;--theme-glow:#123516;--theme-deep:#031006}
+html[data-theme="amber"]{--cyan:#ffb33b;--mag:#ff7a00;--yellow:#ffe090;--green:#ffc552;--red:#ff5c35;--theme-glow:#4c2b09;--theme-deep:#160b02}
+html[data-theme="purple"]{--cyan:#c58cff;--mag:#ff5df1;--yellow:#ffd4ff;--green:#86ffde;--red:#ff5e8b;--theme-glow:#391257;--theme-deep:#12051a}
+html[data-theme="red"]{--cyan:#ff5f5f;--mag:#ff954d;--yellow:#ffe36c;--green:#ffba66;--red:#ff3131;--theme-glow:#4a1010;--theme-deep:#160303}
+html[data-theme="ice"]{--cyan:#86dcff;--mag:#a9a2ff;--yellow:#effcff;--green:#90ffe0;--red:#ff8ca5;--theme-glow:#123351;--theme-deep:#04101c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:radial-gradient(circle at 50% -10%,var(--theme-glow) 0,var(--theme-deep) 42%,#020207 100%);font-family:"Courier New",monospace;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.1;background:repeating-linear-gradient(to bottom,transparent 0 3px,#fff 4px);mix-blend-mode:overlay;z-index:99}
+.shell{width:min(1180px,94vw);margin:auto}
+header{border-bottom:3px solid var(--cyan);background:#000c;position:sticky;top:0;z-index:20;backdrop-filter:blur(7px)}
+header .shell{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 0}
+.logo{font-weight:900;letter-spacing:3px;color:var(--cyan);text-decoration:none;font-size:20px;text-shadow:3px 3px 0 #542165}
+header nav{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}
+header nav a{color:#e9ebf7;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:1px}
+header nav a:hover,header nav a[aria-current]{color:var(--yellow)}
+.back{display:inline-block;margin:22px 0 0;color:var(--muted);text-decoration:none;font-size:13px}
+.back:hover{color:var(--yellow)}
+.intro{margin:26px 0 30px}
+.eyebrow{color:var(--mag);font-size:12px;letter-spacing:3px;font-weight:700}
+h1{margin:8px 0 10px;color:var(--cyan);font-size:clamp(32px,5vw,54px);letter-spacing:2px;text-shadow:4px 4px 0 #3a1550}
+.lead{color:#d8daf0;line-height:1.75;max-width:820px;font-size:15px}
+.app{border:2px solid #3a3566;background:linear-gradient(180deg,#0d0b22,#080713);box-shadow:7px 7px 0 #05050b;padding:26px;margin-bottom:36px}
+.app-top{display:grid;grid-template-columns:132px 1fr;gap:22px;align-items:center}
+.app-icon{width:132px;height:132px;border-radius:28px;box-shadow:0 0 0 3px #1b1a36,0 10px 30px rgba(0,0,0,.5);display:block}
+.app h2,.app h1{margin:0;font-size:clamp(28px,4vw,40px);color:#fff;letter-spacing:1px}
+.app .by{color:var(--muted);font-size:13px;margin-top:4px}
+.tagline{color:var(--yellow);font-weight:700;margin:10px 0 0;font-size:15px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{border:1px solid #3a3566;background:#0a0a18;color:#c9cbe6;padding:5px 9px;font-size:11px;letter-spacing:1px;font-weight:700}
+.chip.free{border-color:var(--green);color:var(--green)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;border:2px solid var(--green);color:var(--green);background:#08160b;padding:13px 18px;font:700 13px "Courier New",monospace;letter-spacing:1px;box-shadow:4px 4px 0 #113418;transition:transform .1s}
+.btn:hover{background:var(--green);color:#001204;transform:translate(-1px,-1px)}
+.btn small{display:block;font-size:10px;opacity:.8;font-weight:400;letter-spacing:0;margin-top:2px}
+.btn .ico{font-size:22px;line-height:1}
+.btn.web{border-color:var(--cyan);color:var(--cyan);background:#071419;box-shadow:4px 4px 0 #0a3640}
+.btn.web:hover{background:var(--cyan);color:#001113}
+.btn.src{border-color:#6a6f9c;color:#c9cbe6;background:#0c0c1c;box-shadow:4px 4px 0 #1b1b33}
+.btn.src:hover{background:#c9cbe6;color:#0c0c1c}
+.btn.store{border-color:#24cd77;color:#fff;background:linear-gradient(180deg,#24cd77,#16a85d);box-shadow:4px 4px 0 #0c5a33}
+.btn.store:hover{background:#fff;color:#0f8a4b}
+.chip.apkpure{border-color:#24cd77;color:#24cd77}
+.fine{color:#7d82a8;font-size:11px;line-height:1.6;margin-top:8px}
+.shots-wrap{position:relative;margin:24px -8px 4px}
+.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 8px 16px;scrollbar-width:thin}
+.shot{flex:none;width:clamp(170px,22vw,230px);scroll-snap-align:start;margin:0;cursor:zoom-in}
+.shot img{width:100%;height:auto;aspect-ratio:540/1168;object-fit:cover;display:block;border-radius:18px;border:3px solid #23224a;box-shadow:0 10px 24px rgba(0,0,0,.45);background:#f3efe8}
+.shot figcaption{font-size:11px;color:var(--muted);text-align:center;margin-top:7px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:22px}
+.box{border:1px solid #34365c;background:#090a18;padding:18px}
+.box h3{margin:0 0 10px;color:var(--cyan);font-size:16px;letter-spacing:1px}
+.box p,.box li{color:#c3c6e0;font-size:13.5px;line-height:1.7}
+.box ul,.box ol{margin:0;padding-left:20px}
+.box li{margin:3px 0}
+.box b{color:#fff}
+.box a{color:var(--yellow)}
+.stack{display:flex;flex-direction:column;gap:18px}
+.new{border-color:var(--mag)}
+.new h3{color:var(--mag)}
+.soon{border:2px dashed #3a3566;padding:22px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:40px}
+.soon b{color:var(--yellow)}
+footer{padding:28px 0 50px;color:#777da6;text-align:center;font-size:12px}
+footer a{color:inherit}
+#lb{position:fixed;inset:0;z-index:200;background:rgba(2,2,8,.92);display:none;align-items:center;justify-content:center;padding:20px}
+#lb.on{display:flex}
+#lb img{max-height:92vh;max-width:92vw;width:auto;height:auto;object-fit:contain;border-radius:20px;border:3px solid #2a2950}
+#lb button{position:absolute;top:14px;right:16px;font:900 26px monospace;background:none;border:0;color:#fff;cursor:pointer}
+#lb .nav{top:50%;transform:translateY(-50%);font-size:40px;padding:10px}
+#lb .prev{left:8px;right:auto}#lb .next{right:8px}
+@media(max-width:780px){.app{padding:18px}.app-top{grid-template-columns:84px 1fr;gap:14px}.app-icon{width:84px;height:84px;border-radius:19px}.grid{grid-template-columns:1fr}.actions .btn{flex:1 1 100%;justify-content:center}}
+@media(max-width:520px){header nav{margin-left:0;gap:12px}header nav a{font-size:12px}}
+.ad-panel{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:22px;border:2px solid var(--mag);background:linear-gradient(135deg,#20123c,#0a0a18);padding:16px}
+.ad-thumb{position:relative;width:150px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:3px solid #2a2950;cursor:pointer;padding:0;background:#000}
+.ad-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ad-thumb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;text-shadow:0 3px 10px #000;background:rgba(0,0,0,.25)}
+.ad-panel h3{margin:0 0 6px;color:var(--mag);font-size:16px;letter-spacing:1px}
+.ad-panel p{margin:0 0 12px;color:#c3c6e0;font-size:13.5px;line-height:1.6}
+.btn.ad{border-color:var(--mag);color:var(--mag);background:#1a0818;box-shadow:4px 4px 0 #4a1040;cursor:pointer}
+.btn.ad:hover{background:var(--mag);color:#1a0010}
+#adbox{position:fixed;inset:0;z-index:210;background:rgba(2,2,8,.94);display:none;align-items:center;justify-content:center;padding:16px}
+#adbox.on{display:flex}
+#adbox video{max-height:90vh;max-width:92vw;width:auto;height:auto;aspect-ratio:9/16;border-radius:16px;border:3px solid #2a2950;background:#000}
+#adbox button{position:absolute;top:14px;right:16px;font:900 26px monospace;background:none;border:0;color:#fff;cursor:pointer}
+@media(max-width:520px){.ad-panel{grid-template-columns:1fr;justify-items:center;text-align:center}}
+#guide,#first-rep{scroll-margin-top:84px}
+.guide{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:start;margin-top:22px;border:2px solid var(--yellow);background:linear-gradient(135deg,#221b06,#0a0a18);padding:18px}
+.guide-cover{display:block;border:3px solid #2a2950;box-shadow:5px 5px 0 #05050b;transition:transform .12s}
+.guide-cover:hover{transform:translate(-2px,-2px)}
+.guide-cover img{width:100%;height:auto;display:block}
+.guide h3{margin:0 0 6px;color:var(--yellow);font-size:17px;letter-spacing:1px}
+.guide p{margin:0 0 12px;color:#c3c6e0;font-size:13.5px;line-height:1.6}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:0 0 14px;padding:0;list-style:none;counter-reset:ch}
+.toc li{color:#c9cbe6;font-size:12.5px;line-height:1.5;counter-increment:ch}
+.toc em{font-style:normal;color:var(--green);font-size:10px;font-weight:700;letter-spacing:1px;margin-left:4px}
+.toc li::before{content:counter(ch);display:inline-block;width:22px;color:var(--red);font-weight:900}
+.btn.guidebtn{border-color:var(--yellow);color:var(--yellow);background:#1a1606;box-shadow:4px 4px 0 #4a3a08}
+.btn.guidebtn:hover{background:var(--yellow);color:#1a1400}
+@media(max-width:700px){.guide{grid-template-columns:1fr}.guide-cover{max-width:200px;margin:0 auto}.toc{grid-template-columns:1fr}}
+.chip.new37{border-color:var(--mag);color:var(--mag)}
+.whatsnew{margin-top:20px;border:2px solid var(--green);background:linear-gradient(135deg,#0a1f10,#0a0a18);padding:16px}
+.whatsnew h3{margin:0 0 12px;color:var(--green);font-size:16px;letter-spacing:1px}
+.wn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wn-grid div{background:#0b1512;border:1px solid #1f3a2a;padding:10px 12px;color:#bfc6d8;font-size:12.5px;line-height:1.5}
+.wn-grid i{font-style:normal;font-size:20px;display:block;margin-bottom:4px}
+.wn-grid b{display:block;color:#fff;font-size:13.5px;margin-bottom:2px}
+@media(max-width:900px){.wn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.wn-grid{grid-template-columns:1fr}}
+.app{scroll-margin-top:120px}.shot.wide{width:clamp(280px,46vw,460px)}.shot.wide img{aspect-ratio:16/9}.shot.tall img{aspect-ratio:9/16}
+.gs-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center;margin:8px 0 22px}
+.gs-hero .feat{width:100%;height:auto;aspect-ratio:1024/500;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.12);display:block;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.gs-prev{display:inline-block;margin:6px 0 2px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:12.5px;color:#d9dbf2}
+.gs-prev b{color:#fff}
+.stores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.store{border-radius:12px;padding:14px 16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+.store b{display:block;font-size:15px;color:#fff;margin-bottom:4px}.store span{font-size:12.5px;color:#b9bcd9;line-height:1.45}
+.store .tag{display:inline-block;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.08em;padding:4px 7px;border-radius:6px;margin-bottom:8px}
+.store.live{border-color:rgba(46,204,113,.55);background:rgba(46,204,113,.08)}.store.live .tag{background:#2ecc71;color:#06210f}
+.store.upcoming .tag{background:rgba(255,255,255,.14);color:#e8e9ff}
+@media(max-width:760px){.gs-hero{grid-template-columns:1fr}.stores{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="shell"><a class="logo" href="index.html">RETRO WORLD</a><nav><a href="index.html#games">GAMES</a><a href="index.html#new">WHAT'S NEW</a><a href="apps.html">APPS</a><a href="gym-start.html" aria-current="page">GYMSTART</a><a href="news.html">NEWS &amp; UPDATES</a><a href="about.html">ABOUT</a><a class="nav-itch" href="https://digitaleye2k.itch.io/" target="_blank" rel="noopener" title="Retro World games on itch.io">ITCH.IO ↗</a><a class="nav-itch nav-apkpure" href="https://apkpure.com/developer?id=42990280" target="_blank" rel="noopener" title="Retro World apps on APKPure">APKPURE ↗</a></nav></div></header>
+<main class="shell">
+
+<article class="app" id="gymstart">
+ <div class="gs-hero">
+  <div>
+   <div class="app-top" style="margin:0">
+    <img class="app-icon" src="assets/apps/gym-start/icon-192.png" alt="GymStart app icon" width="132" height="132">
+    <div>
+     <h1 style="margin:0">GymStart</h1>
+     <div class="by">by DIGITALE EYE Softwares · version 3.11 · updated 14 December 2026</div>
+     <div class="gs-prev">Previously known as <b>First Rep</b>. Same app, new name and icon.</div>
+    </div>
+   </div>
+   <p class="tagline" style="margin-top:14px">New to the gym? GymStart tells you exactly what to do, how to do it, and when you're ready to lift more.</p>
+   <div class="chips"><span class="chip free">FREE</span><span class="chip">ANDROID APK · 2.8 MB</span><span class="chip">IPHONE &amp; ANY PHONE (WEB APP)</span><span class="chip">WORKS OFFLINE</span><span class="chip">NO ACCOUNT</span><span class="chip new37">NEW: VERSION 3.11</span></div>
+  </div>
+  <img class="feat" src="assets/apps/gym-start/feature.jpg" alt="GymStart: Beginner Gym Coach" width="1024" height="500">
+ </div>
+
+ <div class="stores">
+  <div class="store live"><span class="tag">AVAILABLE NOW</span><b>Retro World</b><span>Download the GymStart 3.11 APK straight from this page.</span></div>
+  <div class="store upcoming"><span class="tag">COMING SOON</span><b>Google Play</b><span>GymStart is on its way to the Play Store.</span></div>
+  <div class="store upcoming"><span class="tag">COMING SOON</span><b>APKPure</b><span>GymStart will be on APKPure soon too.</span></div>
+ </div>
+
+ <div class="actions">
+  <a class="btn" href="assets/apps/gym-start/GymStart-3.11.apk" download="GymStart-3.11.apk"><span class="ico">⬇</span><span>DOWNLOAD FOR ANDROID<small>GymStart-3.11.apk · 2.8 MB</small></span></a>
+  <a class="btn web" href="https://digitaleye2k-lang.github.io/first_rep_public_release/" target="_blank" rel="noopener"><span class="ico">📱</span><span>OPEN ON IPHONE / ANY PHONE<small>Web app · add to home screen</small></span></a>
+  <a class="btn guidebtn" href="#guide"><span class="ico">📘</span><span>READ THE GUIDE<small>24 pages · PDF</small></span></a>
+ </div>
+ <p class="fine">Free, supported by occasional ads (Google AdMob) between workouts, never in the middle of a set. Want a break? Watch one short video for 3 days with no ads. The iPhone / web version has no ads. Your workouts stay on your phone. <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a> · <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/changelog.html" target="_blank" rel="noopener" style="color:inherit">Full update history</a></p>
+
+ <div class="whatsnew"><h3>✨ NEW IN 3.11</h3><div class="wn-grid"><div><i>🏋️</i><b>New name: GymStart</b>First Rep is now called GymStart, with a new icon. Everything else stays the same, and all your workouts are still here.</div><div><i>📦</i><b>Smaller download</b>Under 3 MB.</div><div><i>🎬</i><b>3 days with no ads</b>Watch one short video and GymStart is ad-free for 3 days. Ads now come from Google AdMob.</div><div><i>🗣️</i><b>Voice coach</b>Talks you through sets, rest ("ten seconds left") and what's next, in English or Urdu.</div><div><i>🔥</i><b>Streaks &amp; 17 badges</b>Build a weekly streak in Stats, from "First workout" to the "100 kg club".</div><div><i>📱</i><b>Home screen widget</b>Next workout, streak, door code and a Start button (Android).</div></div></div>
+
+ <div class="guide" id="guide"><a class="guide-cover" href="assets/apps/gym-start/GymStart-Guide.pdf" target="_blank" rel="noopener" aria-label="Open the GymStart complete guide (PDF)"><img src="assets/apps/gym-start/guide-cover.jpg" alt="GymStart: The Complete Guide cover" width="496" height="702" loading="lazy"></a>
+  <div><h3>📘 THE COMPLETE GUIDE</h3><p>24 illustrated pages covering everything GymStart can do, from installing the app and your first workout to building your own workouts, Gym Games, food, stats, timer sounds, your door code and staying safe. New to the gym? Read chapters 1–3 before your first visit, then chapter 5 at the gym. Written for version 3.7; the newest extras (voice coach, badges, widget) are explained inside the app.</p>
+  <ol class="toc"><li>Welcome and quick start</li><li>Install the app</li><li>Build your plan</li><li>Find your way around</li><li>Do a workout</li><li>Your week</li><li>Popular moves</li><li>Your own workouts</li><li>Gym Games (beta)</li><li>Food</li><li>Stats and your coach</li><li>Save and settings</li><li>Stay safe</li><li>Questions and fixes</li></ol>
+  <div class="actions" style="margin:0"><a class="btn guidebtn" href="assets/apps/gym-start/GymStart-Guide.pdf" target="_blank" rel="noopener"><span class="ico">📖</span><span>READ THE GUIDE<small>Opens the PDF · 24 pages</small></span></a><a class="btn src" href="assets/apps/gym-start/GymStart-Guide.pdf" download="GymStart-Guide.pdf"><span class="ico">⬇</span><span>DOWNLOAD PDF<small>4.4 MB</small></span></a></div></div></div>
+
+ <div class="shots-wrap"><div class="shots" id="shots">
+  <figure class="shot tall"><img src="assets/apps/gym-start/today.jpg" alt="GymStart: Today screen with the week strip, Door code and Voice buttons and Start workout" loading="lazy" width="540" height="960"><figcaption>TODAY'S WORKOUT</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/howto.jpg" alt="GymStart: Leg press card with sets, reps and a step-by-step demo" loading="lazy" width="540" height="960"><figcaption>HOW-TO DEMOS</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/share.jpg" alt="GymStart: Share picture of a 4-week streak, ready for Instagram" loading="lazy" width="540" height="960"><figcaption>SHARE PICTURES</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/badges.jpg" alt="GymStart: 4-week streak and badges in Stats" loading="lazy" width="540" height="960"><figcaption>STREAKS &amp; BADGES</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/voice.jpg" alt="GymStart: Voice coach settings in English or Urdu, and the gym entry code" loading="lazy" width="540" height="960"><figcaption>VOICE COACH</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/firstweek.jpg" alt="GymStart: First week tips: what to bring and gym manners" loading="lazy" width="540" height="960"><figcaption>FIRST WEEK TIPS</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/moves.jpg" alt="GymStart: Hip thrust in the Moves library with a science check" loading="lazy" width="540" height="960"><figcaption>MOVES LIBRARY</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/coach.jpg" alt="GymStart: Coach review: what you are doing right" loading="lazy" width="540" height="960"><figcaption>COACH REVIEW</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/builder.jpg" alt="GymStart: Workout builder with sets, reps and reordering" loading="lazy" width="540" height="960"><figcaption>YOUR OWN WORKOUTS</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/games.jpg" alt="GymStart: Dice Duel in Gym Games (beta)" loading="lazy" width="540" height="960"><figcaption>GYM GAMES</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/food.jpg" alt="GymStart: Daily food checklist for losing weight" loading="lazy" width="540" height="960"><figcaption>FOOD CHECKLIST</figcaption></figure>
+  <figure class="shot tall"><img src="assets/apps/gym-start/door.jpg" alt="GymStart: Gym door code in big numbers at the entrance" loading="lazy" width="540" height="960"><figcaption>GYM DOOR CODE</figcaption></figure>
+ </div></div>
+
+ <div class="grid">
+  <div class="stack">
+   <div class="box">
+    <h3>WHAT IT DOES</h3>
+    <ul>
+     <li><b>A simple plan that fits your week</b>: pick your gym days and goal and GymStart builds a full-body plan around the machines most gyms have, with sets, reps and a starting weight.</li>
+     <li><b>See how every move is done</b>: a moving stick-figure demo, plain-English steps and what it works.</li>
+     <li><b>Voice coach</b> in English or Urdu, so your phone can stay in your pocket.</li>
+     <li><b>First week tips</b> for gym nerves: what to bring, gym manners, what to do if a machine is taken.</li>
+     <li><b>Log as you go</b>, with a rest timer and your choice of sound, also in the Android notification bar.</li>
+     <li><b>Your own workouts</b>: build, reorder and swap any day's session.</li>
+     <li><b>Moves library</b> sorted by body part and by when to do them, each with a science check.</li>
+     <li><b>Stats, streaks and 17 badges</b>, plus a coach review of your week.</li>
+     <li><b>Share pictures</b> of your workout or a new badge. They never show your weight.</li>
+     <li><b>Gym Games (beta)</b>: dice, a spinning wheel, cards, bingo and a boss battle.</li>
+     <li><b>Handy extras</b>: home screen widget, gym door code, music controls, daily food checklist and 12 colour themes.</li>
+    </ul>
+   </div>
+   <div class="box">
+    <h3>PRIVACY</h3>
+    <p>No account and no sign-up: your workouts, body weight, notes and custom workouts stay only on your phone, and you can back them up to a file whenever you like. Your gym door code is never included in backups. The free Android app shows occasional ads from Google AdMob; in the UK and EU you are asked first and can change your choice in the app. <a href="https://digitaleye2k-lang.github.io/first_rep_public_release/privacy-policy.html" target="_blank" rel="noopener">Read the full privacy policy</a>.</p>
+   </div>
+  </div>
+  <div class="stack">
+   <div class="box">
+    <h3>INSTALL ON ANDROID</h3>
+    <ol>
+     <li>Tap <b>Download for Android</b> above.</li>
+     <li>Open <b>GymStart-3.11.apk</b> from your downloads.</li>
+     <li>If your phone asks, allow <b>Install unknown apps</b> for your browser, then tap <b>Install</b>.</li>
+     <li>Already have First Rep? Install GymStart over it: it's the same app, and all your workouts are kept.</li>
+    </ol>
+    <p class="fine" style="margin-top:8px">Android 7.0 or newer. Google Play and APKPure versions are coming soon.</p>
+   </div>
+   <div class="box">
+    <h3>INSTALL ON IPHONE</h3>
+    <ol>
+     <li>Tap <b>Open on iPhone / any phone</b> above. Use <b>Safari</b>.</li>
+     <li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+     <li>It opens like a normal app, even offline.</li>
+    </ol>
+   </div>
+   <div class="box new">
+    <h3>UPDATE HISTORY</h3>
+    <p><b>3.11</b> (14 Dec): First Rep is now called GymStart, with a new icon. Smaller download.<br><b>3.10</b> (13 Dec): ads now from Google AdMob; watch one short video for 3 days with no ads.<br><b>3.9</b> (13 Dec): voice coach in English or Urdu, first week cards, streaks and 17 badges, share pictures, Android home screen widget.<br><b>3.8</b> (10 Dec): 7 new colour themes (12 in all), workout controls in the Android notification bar.<br><b>3.7</b> (3 Dec): timer sounds, your own workouts, swap workouts, gym door code, music controls, Gym Games (beta), new guide.<br><a href="https://digitaleye2k-lang.github.io/first_rep_public_release/changelog.html" target="_blank" rel="noopener">See every update →</a></p>
+   </div>
+  </div>
+ </div>
+ <p class="fine" style="margin-top:18px">GymStart is a fitness guide, not medical advice. If you have a health condition, check with your doctor before starting a new exercise plan.</p>
+</article>
+</main>
+<footer>RETRO WORLD © DIGITAL EYE • <a href="index.html">HOME</a> • <a href="apps.html">APPS</a> • <a href="gym-start.html">GYMSTART</a> • <a href="about.html#contact">CONTACT</a> • <a href="privacy.html">PRIVACY POLICY</a> • <a href="advertising.html">ADVERTISING POLICY</a></footer>
+<div id="lb" role="dialog" aria-label="Screenshot viewer"><button class="nav prev" aria-label="Previous">‹</button><img alt=""><button class="x" aria-label="Close">✕</button><button class="nav next" aria-label="Next">›</button></div>
+<script>
+try{var t=localStorage.getItem('retroWorldTheme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
+(function(){var imgs=[].slice.call(document.querySelectorAll('.shot img')),lb=document.getElementById('lb'),im=lb.querySelector('img'),i=0;
+function show(n){i=(n+imgs.length)%imgs.length;im.src=imgs[i].src;im.alt=imgs[i].alt;lb.classList.add('on')}
+var all=imgs;all.forEach(function(e){e.addEventListener('click',function(){var g=e.closest('.shots');imgs=[].slice.call(g?g.querySelectorAll('.shot img'):all);show(imgs.indexOf(e))})});
+lb.querySelector('.x').onclick=function(){lb.classList.remove('on')};lb.querySelector('.prev').onclick=function(e){e.stopPropagation();show(i-1)};lb.querySelector('.next').onclick=function(e){e.stopPropagation();show(i+1)};
+lb.addEventListener('click',function(e){if(e.target===lb)lb.classList.remove('on')});
+addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});})();
+</script>
+<script src="assets/rw-leave.js?v=1" defer></script></body></html>
