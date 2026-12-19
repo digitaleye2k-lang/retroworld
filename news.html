@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>News &amp; Updates | Retro World — Digital Eye</title><meta name="description" content="Latest Retro World news: new games, trophy room updates, Beat Up Mafia releases and everything from Digital Eye."><link rel="canonical" href="https://retroworld.eu.cc/news.html"><meta name="theme-color" content="#090713"><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="assets/retro-theme.css"><style>:root{--ink:#f8f8ff;--cyan:#00ffff;--mag:#ff2bd6;--yellow:#ffe85c;--green:#67ff67;--red:#ff4b64;--muted:#9aa0c9}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>News &amp; Updates | Retro World — Digital Eye</title><meta name="description" content="Retro World news and updates from Digital Eye, plus gaming news from around the web: highlights and the latest headlines about games, retro games and retro consoles."><link rel="canonical" href="https://retroworld.eu.cc/news.html"><meta name="theme-color" content="#090713"><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="assets/retro-theme.css"><style>:root{--ink:#f8f8ff;--cyan:#00ffff;--mag:#ff2bd6;--yellow:#ffe85c;--green:#67ff67;--red:#ff4b64;--muted:#9aa0c9}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink);background:radial-gradient(circle at 50% -10%,#24164f 0,#090713 42%,#020207 100%);font-family:"Courier New",monospace;min-height:100vh}
@@ -193,12 +193,46 @@ body.admin-viewer-open{overflow:hidden!important}
 @media(max-width:700px){.ad-news{grid-template-columns:1fr}.ad-video{max-width:320px;margin:0 auto}}
 #first-rep-37 .news-checks span{font-size:12.5px;line-height:1.5;color:#c8cbea}
 #first-rep-37 .news-checks b{color:#fff}
+
+.news-tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 6px}
+.news-tabs button{font:inherit;font-size:13px;letter-spacing:.06em;cursor:pointer;padding:10px 16px;border:2px solid var(--muted);background:#120b24;color:var(--ink);box-shadow:3px 3px 0 #080411}
+.news-tabs button[aria-selected="true"]{border-color:var(--cyan);color:#061016;background:var(--cyan)}
+.news-tabs button:focus-visible,.gn-filters button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.gn-intro{text-align:center;color:#cfd2ee;max-width:760px;margin:14px auto 6px;line-height:1.55}
+.gn-filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 10px}
+.gn-filters button{font:inherit;font-size:12px;cursor:pointer;padding:7px 12px;border:1px solid #4b4573;background:#0f0a1f;color:#d7d9f5;border-radius:999px}
+.gn-filters button[aria-pressed="true"]{border-color:var(--yellow);color:#151000;background:var(--yellow)}
+.gn-h{margin:26px 0 12px;font-size:16px;letter-spacing:.08em;color:var(--yellow)}
+.gn-h small{display:block;font-size:11.5px;letter-spacing:0;color:var(--muted);margin-top:4px;font-weight:400}
+.gn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.gn-card{border:2px solid #3a2f63;background:linear-gradient(160deg,#1b1133,#0b1824);padding:14px 15px 12px;box-shadow:4px 4px 0 #080411;display:flex;flex-direction:column}
+.gn-card h4{margin:8px 0 6px;font-size:16px;line-height:1.3;color:#fff}
+.gn-card p{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:#cfd2ee;flex:1}
+.gn-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gn-ico{font-size:20px}
+.gn-tag{font-size:10.5px;letter-spacing:.08em;padding:3px 7px;border:1px solid}
+.gn-games{color:var(--cyan);border-color:var(--cyan)}.gn-retro{color:var(--mag);border-color:var(--mag)}.gn-consoles{color:var(--green);border-color:var(--green)}
+.gn-date{font-size:11px;color:var(--muted);margin-left:auto}
+.gn-src{font-size:12px;color:var(--muted)}.gn-src a{color:#7cf3ff}
+.gn-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.gn-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #2d2550;background:#0e0a1c}
+.gn-list li a{color:#fff;text-decoration:none;font-size:14.5px;line-height:1.4}
+.gn-list li a:hover{color:var(--cyan);text-decoration:underline}
+.gn-list .meta{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.gn-list .gn-tag{flex:none;margin-top:2px}
+.gn-empty,.gn-note{color:var(--muted);font-size:12.5px;text-align:center;margin:14px auto;max-width:760px;line-height:1.5}
+.gn-card[hidden],.gn-list li[hidden]{display:none}
 </style></head><body>
 <header class="np-head"><div class="shell"><a class="np-logo" href="index.html">RETRO WORLD</a><nav><a href="index.html#games">GAMES</a><a href="index.html#new">WHAT'S NEW</a><a href="apps.html">APPS</a><a href="gym-start.html">GYMSTART</a><a href="news.html">NEWS &amp; UPDATES</a><a href="about.html">ABOUT</a><a class="nav-itch" href="https://digitaleye2k.itch.io/" target="_blank" rel="noopener" title="Retro World games on itch.io">ITCH.IO ↗</a><a class="nav-itch nav-apkpure" href="https://apkpure.com/developer?id=42990280" target="_blank" rel="noopener" title="Retro World apps on APKPure">APKPURE ↗</a></nav></div></header>
 <main class="shell np-main"><a class="np-back" href="index.html">← BACK TO THE GAMES</a>
 <section class="news-section" id="news" aria-labelledby="newsTitle">
   <div class="news-kicker">:: DIGITAL EYE BULLETIN // LATEST</div>
   <h2 class="news-heading" id="newsTitle">NEWS &amp; UPDATES</h2>
+<div class="news-tabs" role="tablist" aria-label="News sections">
+  <button role="tab" id="t-site" aria-controls="tab-site" aria-selected="true">📰 RETRO WORLD NEWS</button>
+  <button role="tab" id="t-gaming" aria-controls="tab-gaming" aria-selected="false">🎮 GAMING NEWS</button>
+</div>
+<div id="tab-site" role="tabpanel" aria-labelledby="t-site">
 <article class="epic-news" id="gymstart"><div class="news-meta"><span class="news-chip hot">NEW NAME</span><span class="news-chip">GYMSTART 3.11</span><span class="news-chip">19 DECEMBER 2026</span></div><h3>First Rep is now GymStart 🏋️</h3><p>Our free gym coach for beginners has a new name, a new icon and its own page on Retro World. Same app, same features: if you already use First Rep, install GymStart over it and all your workouts are kept.</p>
 <div class="news-checks"><span><b>📲 Available now on Retro World</b>: download the GymStart 3.11 APK straight from the <a href="gym-start.html" style="color:#7cf3ff">GymStart page</a>.</span><span><b>🛒 Coming soon</b>: GymStart is on its way to Google Play and APKPure.</span><span><b>📘 Updated guide</b>: the complete 24-page guide now carries the GymStart name.</span><span><b>📦 Smaller download</b>: under 3 MB, with a voice coach, streaks and badges, share pictures and a home screen widget.</span></div>
 <p><a href="gym-start.html" style="color:#7cf3ff">Get GymStart →</a> Questions or ideas? Email <a href="mailto:digitaleye2k@proton.me" style="color:#7cf3ff">digitaleye2k@proton.me</a>.</p></article>
@@ -307,8 +341,72 @@ body.admin-viewer-open{overflow:hidden!important}
     <div class="news-mini"><b>02 // BREAK IT</b><span>If something freezes, looks wrong, loses progress or controls badly, send us a report.</span></div>
     <div class="news-mini"><b>03 // SHAPE IT</b><span>Tell us which features should be added, simplified, improved or removed before a wider release.</span></div>
   </div>
+</div>
+<div id="tab-gaming" role="tabpanel" aria-labelledby="t-gaming" hidden>
+  <p class="gn-intro">The best of gaming, retro games and retro consoles from around the web. Short highlights in our own words, plus the latest headlines from gaming sites, refreshed twice a day. Every story links to the original article.</p>
+  <div class="gn-filters" role="group" aria-label="Filter gaming news">
+    <button data-f="all" aria-pressed="true">ALL</button><button data-f="games" aria-pressed="false">🎮 GAMES</button><button data-f="retro" aria-pressed="false">👾 RETRO GAMES</button><button data-f="consoles" aria-pressed="false">🕹️ RETRO CONSOLES</button>
+  </div>
+  <h3 class="gn-h">⭐ HIGHLIGHTS <small>Picked by the Retro World team · updated 19 December 2026</small></h3>
+  <div class="gn-grid">
+<article class="gn-card" data-cat="games"><div class="gn-top"><span class="gn-ico" aria-hidden="true">🏆</span><span class="gn-tag gn-games">GAMES</span><span class="gn-date">11 DEC 2026</span></div><h4>GTA VI sweeps The Game Awards</h4><p>Grand Theft Auto VI won Game of the Year and eight awards in total, the second-biggest haul in the show's history. House House's Big Walk took three, Ocarina of Time beat GTA to Best Art Direction, and a remaster of The Simpsons: Hit &amp; Run was announced on the night.</p><div class="gn-src">Read more: <a href="https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners/" target="_blank" rel="noopener">VGC ↗</a> · <a href="https://www.kuow.org/npr-news/2026-12-10/the-game-awards-all-2026-winners-and-nominees" target="_blank" rel="noopener">NPR ↗</a></div></article>
+<article class="gn-card" data-cat="retro"><div class="gn-top"><span class="gn-ico" aria-hidden="true">🏁</span><span class="gn-tag gn-retro">RETRO GAMES</span><span class="gn-date">25 DEC 2026</span></div><h4>Super Mario Kart Deluxe arrives on Christmas Day</h4><p>The years-in-the-making fan ROM hack by MrL314 and ScouBsmk finally has a date. It adds eight new characters, six extra cups, new multiplayer modes and faster speed classes to the 1992 SNES original, and it's built to run on real hardware.</p><div class="gn-src">Read more: <a href="https://retrododo.com/super-mario-kart-deluxe-rom-hack-gets-a-festive-release-date/" target="_blank" rel="noopener">Retro Dodo ↗</a> · <a href="https://www.timeextension.com/news/2026/09/after-years-of-hard-work-one-of-the-most-ambitious-super-mario-kart-snes-hacks-of-all-time-finally-has-a-release-date" target="_blank" rel="noopener">Time Extension ↗</a></div></article>
+<article class="gn-card" data-cat="consoles"><div class="gn-top"><span class="gn-ico" aria-hidden="true">🕹️</span><span class="gn-tag gn-consoles">RETRO CONSOLES</span><span class="gn-date">DECEMBER 2026</span></div><h4>Analogue Super Nt+ and Mega Sg+ ship this month</h4><p>Analogue's new FPGA takes on the SNES and the Mega Drive are due to ship in December at $219.99 each. Like the originals, they play real cartridges, with the hardware recreated in FPGA rather than emulated.</p><div class="gn-src">Read more: <a href="https://maketecheasier.com/analogue-super-nt-plus-mega-sg-plus/" target="_blank" rel="noopener">Make Tech Easier ↗</a></div></article>
+<article class="gn-card" data-cat="consoles"><div class="gn-top"><span class="gn-ico" aria-hidden="true">💾</span><span class="gn-tag gn-consoles">RETRO CONSOLES</span><span class="gn-date">DECEMBER 2026</span></div><h4>The full-size Amiga 1200 slips again</h4><p>Retro Games Ltd has pushed its THEA1200 back again, from 4 December to 15 December, and apologised to fans who have waited a long time. It's the latest in a run of delays for the full-size Amiga replica, which also plays Amiga 500 and 4000 games.</p><div class="gn-src">Read more: <a href="https://www.timeextension.com/news/2026/11/thea1200s-release-date-has-slipped-again-but-should-still-hopefully-arrive-in-time-for-christmas" target="_blank" rel="noopener">Time Extension ↗</a></div></article>
+<article class="gn-card" data-cat="consoles"><div class="gn-top"><span class="gn-ico" aria-hidden="true">🎮</span><span class="gn-tag gn-consoles">RETRO CONSOLES</span><span class="gn-date">13 DEC 2026</span></div><h4>Atari Gamestation Go lands in the UK and Europe</h4><p>My Arcade's Atari handheld, with around 200 games built in, is now shipping outside the US: £149.99 at Argos and Menkind in the UK, and €179.99 across Europe.</p><div class="gn-src">Read more: <a href="https://www.timeextension.com/features/retro-recap-commodore-cex-and-conker-all-the-classic-gaming-news-from-the-past-week" target="_blank" rel="noopener">Time Extension ↗</a></div></article>
+<article class="gn-card" data-cat="retro"><div class="gn-top"><span class="gn-ico" aria-hidden="true">🐿️</span><span class="gn-tag gn-retro">RETRO GAMES</span><span class="gn-date">13 DEC 2026</span></div><h4>Cancelled Conker 64 played start to finish</h4><p>Rare co-founder Tim Stamper's YouTube series In Tim's World showed a full playthrough of Twelve Tales: Conker 64, the N64 game that was scrapped before it became Conker's Bad Fur Day, along with old design documents and demos.</p><div class="gn-src">Read more: <a href="https://www.timeextension.com/features/retro-recap-commodore-cex-and-conker-all-the-classic-gaming-news-from-the-past-week" target="_blank" rel="noopener">Time Extension ↗</a></div></article>
+<article class="gn-card" data-cat="retro"><div class="gn-top"><span class="gn-ico" aria-hidden="true">🏪</span><span class="gn-tag gn-retro">RETRO GAMES</span><span class="gn-date">13 DEC 2026</span></div><h4>CeX opens a retro-only department in Birmingham</h4><p>CeX's new retro department on Bull Street buys and sells retro games, consoles and computers, including imports and machines from Atari, BBC, Commodore, Dragon and Sinclair.</p><div class="gn-src">Read more: <a href="https://www.timeextension.com/features/retro-recap-commodore-cex-and-conker-all-the-classic-gaming-news-from-the-past-week" target="_blank" rel="noopener">Time Extension ↗</a></div></article>
+<article class="gn-card" data-cat="consoles"><div class="gn-top"><span class="gn-ico" aria-hidden="true">🌐</span><span class="gn-tag gn-consoles">RETRO CONSOLES</span><span class="gn-date">13 DEC 2026</span></div><h4>Online play comes to a real SNES</h4><p>New sd2snes+ Link firmware for SD2SNES and FX Pak Pro flash carts adds online play, cloud saves and RetroAchievements to original Super Nintendo hardware. It needs a small ESP32-S3 add-on that costs about $10.</p><div class="gn-src">Read more: <a href="https://www.timeextension.com/features/retro-recap-commodore-cex-and-conker-all-the-classic-gaming-news-from-the-past-week" target="_blank" rel="noopener">Time Extension ↗</a></div></article>
+<article class="gn-card" data-cat="consoles"><div class="gn-top"><span class="gn-ico" aria-hidden="true">🟥</span><span class="gn-tag gn-consoles">RETRO CONSOLES</span><span class="gn-date">12 NOV 2026</span></div><h4>The Neo Geo AES is back</h4><p>SNK and Plaion Replai's Neo Geo AES+ launched on 12 November at £179.99 / $249.99. It plays original AES cartridges, a far cry from the original's price, which would be over $1,600 in today's money.</p><div class="gn-src">Read more: <a href="https://www.techradar.com/gaming/gaming-accessories/think-the-ps5-pro-is-too-expensive-this-infamously-pricey-gaming-console-is-coming-back-from-the-dead" target="_blank" rel="noopener">TechRadar ↗</a> · <a href="https://hothardware.com/news/neogeo-aes-classic-console-retro-gaming" target="_blank" rel="noopener">HotHardware ↗</a></div></article>
+<article class="gn-card" data-cat="retro"><div class="gn-top"><span class="gn-ico" aria-hidden="true">🤖</span><span class="gn-tag gn-retro">RETRO GAMES</span><span class="gn-date">24 NOV 2026</span></div><h4>Atari homebrew awards cancelled over AI games</h4><p>The Atari Homebrew Awards have been cancelled after a flood of AI-made games. "I saw no path forward," said the awards' organiser.</p><div class="gn-src">Read more: <a href="https://www.timeextension.com/news/2026/11" target="_blank" rel="noopener">Time Extension ↗</a></div></article>
+  </div>
+  <h3 class="gn-h">📡 LATEST HEADLINES <small id="gnUpdated">Loading…</small></h3>
+  <ol class="gn-list" id="gnList" aria-live="polite"></ol>
+  <p class="gn-empty" id="gnEmpty" hidden>No headlines in this section right now. Try another filter.</p>
+  <p class="gn-note">Headlines come from the public news feeds of Time Extension, Retro Dodo, Gaming Retro, Retro Handhelds, Nintendo Life, Push Square, Pure Xbox, VGC, Eurogamer and Rock Paper Shotgun. Each one opens the original article on that site. Retro World isn't affiliated with these sites.</p>
+</div>
 </section>
 </main>
 <footer>RETRO WORLD © DIGITAL EYE • <a href="index.html" style="color:inherit">HOME</a> • <a href="apps.html" style="color:inherit">APPS</a> • <a href="about.html#contact" style="color:inherit">CONTACT</a> • <a href="privacy.html" style="color:inherit">PRIVACY POLICY</a> • <a href="advertising.html" style="color:inherit">ADVERTISING POLICY</a></footer>
 <script>try{var t=localStorage.getItem('retroWorldTheme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>
+(function(){
+  var tabs={site:document.getElementById('t-site'),gaming:document.getElementById('t-gaming')};
+  var panels={site:document.getElementById('tab-site'),gaming:document.getElementById('tab-gaming')};
+  var loaded=false;
+  function show(name,push){
+    for(var k in tabs){var on=k===name;tabs[k].setAttribute('aria-selected',on);panels[k].hidden=!on;tabs[k].tabIndex=on?0:-1}
+    if(push)history.replaceState(null,'',name==='gaming'?'#gaming':location.pathname+location.search);
+    if(name==='gaming'&&!loaded){loaded=true;load()}
+  }
+  tabs.site.onclick=function(){show('site',true)};tabs.gaming.onclick=function(){show('gaming',true)};
+  document.querySelector('.news-tabs').addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=tabs.site.getAttribute('aria-selected')==='true'?'gaming':'site';show(n,true);tabs[n].focus()}});
+  function fromHash(){var h=location.hash.slice(1);if(h==='gaming'){show('gaming')}else{show('site');if(h){var el=document.getElementById(h);if(el)el.scrollIntoView()}}}
+  window.addEventListener('hashchange',fromHash);fromHash();
+  var CAT={games:'GAMES',retro:'RETRO',consoles:'CONSOLES'},filter='all';
+  function apply(){
+    document.querySelectorAll('.gn-card').forEach(function(c){c.hidden=filter!=='all'&&c.dataset.cat!==filter});
+    var any=false;document.querySelectorAll('#gnList li').forEach(function(li){var h=filter!=='all'&&li.dataset.cat!==filter;li.hidden=h;if(!h)any=true});
+    document.getElementById('gnEmpty').hidden=any||!document.querySelectorAll('#gnList li').length;
+  }
+  document.querySelectorAll('.gn-filters button').forEach(function(b){b.onclick=function(){filter=b.dataset.f;document.querySelectorAll('.gn-filters button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});apply()}});
+  function ago(d){var m=Math.round((Date.now()-d)/60000);if(m<60)return Math.max(1,m)+' min ago';var h=Math.round(m/60);if(h<48)return h+' h ago';return Math.round(h/24)+' days ago'}
+  function load(){
+    var upd=document.getElementById('gnUpdated'),list=document.getElementById('gnList');
+    fetch('data/gaming-news.json?'+Math.floor(Date.now()/600000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+      list.textContent='';
+      (j.items||[]).forEach(function(it){
+        if(!/^https?:\/\//.test(it.url))return;
+        var li=document.createElement('li');li.dataset.cat=it.cat;
+        var t=document.createElement('span');t.className='gn-tag gn-'+it.cat;t.textContent=CAT[it.cat]||'GAMES';
+        var w=document.createElement('div');var a=document.createElement('a');a.href=it.url;a.target='_blank';a.rel='noopener';a.textContent=it.title;
+        var m=document.createElement('span');m.className='meta';var d=new Date(it.date.replace(/Z$/,':00Z'));m.textContent=it.source+' · '+(isNaN(d)?'':ago(d))+' ↗';
+        w.appendChild(a);w.appendChild(m);li.appendChild(t);li.appendChild(w);list.appendChild(li);
+      });
+      var u=new Date((j.updated||'').replace(/Z$/,':00Z'));upd.textContent='Refreshed automatically'+(isNaN(u)?'':' · last update '+ago(u));
+      apply();
+    }).catch(function(){upd.textContent='Headlines are being collected. Check back soon.';apply()});
+  }
+})();
+</script>
 <script src="assets/rw-leave.js?v=1" defer></script></body></html>

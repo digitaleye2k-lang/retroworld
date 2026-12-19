@@ -1,0 +1,40 @@
+name: Update gaming news headlines
+# Collects gaming headlines (title, link, source, date) from public RSS feeds into
+# data/gaming-news.json for the "Gaming news" tab on news.html, then redeploys the site.
+on:
+  schedule:
+    - cron: '23 5 * * *'    # daily, 05:23 UTC
+    - cron: '23 17 * * *'   # and 17:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/gaming_news.py', '.github/workflows/gaming-news.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: gaming-news
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Fetch headlines
+        run: python3 scripts/gaming_news.py
+      - name: Commit and redeploy if changed
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if git diff --quiet -- data/gaming-news.json && git ls-files --error-unmatch data/gaming-news.json >/dev/null 2>&1; then
+            echo "No changes."; exit 0
+          fi
+          git config user.name "retroworld-news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gaming-news.json
+          git commit -m "Gaming news: refresh headlines"
+          git pull --rebase -q origin main
+          git push origin HEAD:main
+          # pushes made with GITHUB_TOKEN do not start other workflows, so start the Pages deploy directly
+          gh workflow run static.yml --ref main
