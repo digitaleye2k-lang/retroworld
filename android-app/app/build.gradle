@@ -6,8 +6,8 @@ android {
         applicationId 'eu.cc.retroworld'
         minSdk 24
         targetSdk 36
-        versionCode 11
-        versionName '1.4.1'
+        versionCode 12
+        versionName '1.5.0'
         manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
         resValue 'string', 'admob_native_id', ADMOB_NATIVE_ID
         resValue 'string', 'admob_interstitial_id', ADMOB_INTERSTITIAL_ID
@@ -32,6 +32,6 @@ android {
 }
 
 dependencies {
-    implementation 'com.google.android.gms:play-services-ads:23.6.0'
-    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 }

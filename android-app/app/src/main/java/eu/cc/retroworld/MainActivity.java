@@ -24,6 +24,8 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.os.Handler;
+import android.os.Looper;
+import android.webkit.RenderProcessGoneDetail;
 import android.util.DisplayMetrics;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdListener;
@@ -65,7 +67,7 @@ import android.window.OnBackInvokedDispatcher;
 /** Retro World — opens the site in Mobile Mode, full screen, as an app. */
 public class MainActivity extends Activity {
     private static final String HOME = "https://retroworld.eu.cc/?view=mobile&app=1";
-    private static final String VERSION = "1.4.1";
+    private static final String VERSION = BuildConfig.VERSION_NAME;
     private SharedPreferences prefs;
     private boolean immersiveOn = true;
     private static final int FILE_REQ = 7;
@@ -86,7 +88,8 @@ public class MainActivity extends Activity {
     private long lastNative = 0;
     private InterstitialAd interstitial;
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
-    private final Handler h = new Handler();
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private boolean polling = false, paused = false;
     private boolean inGame = false;
     private long gameStart = 0, lastInterstitial = 0;
     private OnBackInvokedCallback backCb;
@@ -158,6 +161,14 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
                 return true;
             }
+            /** The WebView renderer can be killed by Android when memory runs low (big 3D games). Rebuild instead of crashing the app. */
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                try { root.removeAllViews(); v.destroy(); } catch (Throwable ignored) { }
+                web = null;
+                h.removeCallbacksAndMessages(null);
+                recreate();
+                return true;
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) {
                     v.loadData("<html><body style='margin:0;background:#121316;color:#e8eaed;font-family:sans-serif;display:grid;place-items:center;height:100vh;text-align:center'>"
@@ -209,7 +220,7 @@ public class MainActivity extends Activity {
         MobileAds.initialize(this, st -> runOnUiThread(() -> {
             loadNative();
             loadInterstitial();
-            pollGameState();
+            startPolling();
         }));
     }
     private boolean realInterstitial() { return !getString(R.string.admob_interstitial_id).contains("3940256099942544"); }
@@ -273,7 +284,9 @@ public class MainActivity extends Activity {
         });
     }
     /** Banner is hidden while a game is running (never over the controls); an interstitial may show right AFTER a game is closed. */
+    private void startPolling() { if (polling || paused || web == null) return; polling = true; pollGameState(); }
     private void pollGameState() {
+        if (paused || web == null || isFinishing()) { polling = false; return; }
         web.evaluateJavascript("document.body&&document.body.classList.contains('game-active')?'1':'0'", v -> {
             boolean g = v != null && v.contains("1");
             if (g && !inGame) { inGame = true; gameStart = System.currentTimeMillis(); banner.setVisibility(View.GONE); }
@@ -290,6 +303,7 @@ public class MainActivity extends Activity {
                 }
             }
             if (!inGame && System.currentTimeMillis() - lastNative > 90_000) loadNative();
+            if (paused) { polling = false; return; }
             h.postDelayed(this::pollGameState, 1200);
         });
     }
@@ -326,8 +340,22 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
         }
         @JavascriptInterface public int getTextZoom() { return prefs.getInt("textZoom", 100); }
-        @JavascriptInterface public void setTextZoom(int z) { final int v = Math.max(80, Math.min(140, z)); prefs.edit().putInt("textZoom", v).apply(); runOnUiThread(() -> web.getSettings().setTextZoom(v)); }
-        @JavascriptInterface public void clearCache() { runOnUiThread(() -> { web.clearCache(true); web.reload(); Toast.makeText(MainActivity.this, "Cache cleared", Toast.LENGTH_SHORT).show(); }); }
+        @JavascriptInterface public void setTextZoom(int z) { final int v = Math.max(80, Math.min(140, z)); prefs.edit().putInt("textZoom", v).apply(); runOnUiThread(() -> { if (web != null) web.getSettings().setTextZoom(v); }); }
+        /** GDPR: lets players reopen Google's consent form (shown in Controls & app settings when required). */
+        @JavascriptInterface public boolean isPrivacyOptionsRequired() {
+            try { return UserMessagingPlatform.getConsentInformation(MainActivity.this).getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED; }
+            catch (Throwable t) { return false; }
+        }
+        @JavascriptInterface public void showPrivacyOptions() {
+            runOnUiThread(() -> { try { UserMessagingPlatform.showPrivacyOptionsForm(MainActivity.this, err -> { if (err != null) Toast.makeText(MainActivity.this, "Privacy options are not available right now", Toast.LENGTH_SHORT).show(); immersive(); }); } catch (Throwable t) { } });
+        }
+        @JavascriptInterface public void openStore() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName()))); }
+                catch (Exception e) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName()))); } catch (Exception ignored) { } }
+            });
+        }
+        @JavascriptInterface public void clearCache() { runOnUiThread(() -> { if (web == null) return; web.clearCache(true); web.reload(); Toast.makeText(MainActivity.this, "Cache cleared", Toast.LENGTH_SHORT).show(); }); }
     }
     private void applyOrientation(String o) {
         setRequestedOrientation("portrait".equals(o) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -350,9 +378,9 @@ public class MainActivity extends Activity {
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) immersive(); }
-    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
-    @Override protected void onPause() { super.onPause(); web.onPause();  }
-    @Override protected void onResume() { super.onResume(); web.onResume(); immersive();  }
+    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); if (web != null) web.saveState(o); }
+    @Override protected void onPause() { super.onPause(); paused = true; if (web != null) web.onPause(); }
+    @Override protected void onResume() { super.onResume(); paused = false; if (web != null) web.onResume(); immersive(); if (adsStarted.get()) startPolling(); }
     @Override protected void onDestroy() { h.removeCallbacksAndMessages(null); if (Build.VERSION.SDK_INT >= 33 && backCb != null) getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCb); if (nativeAd != null) nativeAd.destroy(); if (web != null) { root.removeView(web); web.destroy(); } super.onDestroy(); }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
@@ -364,6 +392,7 @@ public class MainActivity extends Activity {
 
     @Override public void onBackPressed() { handleBack(); }
     private void handleBack() {
+        if (web == null) { finish(); return; }
         if (customView != null) { web.getWebChromeClient().onHideCustomView(); return; }
         // let the page handle Back first (close game / detail sheet), then exit on double press
         web.evaluateJavascript("(function(){var s=document.getElementById('rwEPs');if(s&&s.classList.contains('on')){s.classList.remove('on');return 'h'}var p=document.getElementById('player');if(p&&p.classList.contains('open')){var c=p.querySelector('.close,.player-x');if(c){c.click();return 'h'}}"

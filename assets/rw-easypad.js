@@ -256,7 +256,9 @@
       h += row('Full screen', 'Hide the phone\'s status and navigation bars', tg('immersive', nget('getImmersive', true)));
       h += row('Keep screen on', 'Stop the screen dimming while you play', tg('keepOn', nget('getKeepScreenOn', true)));
       h += row('Text size', 'Menus and game descriptions', rng('zoom', 80, 140, 5, nget('getTextZoom', 100), '%'));
-      h += '<div class="acts"><button type="button" data-a="cache">🧹 Clear cache &amp; reload</button></div>';
+      h += '<div class="acts"><button type="button" data-a="cache">🧹 Clear cache &amp; reload</button>'
+        + (nget('isPrivacyOptionsRequired', false) ? '<button type="button" data-a="privacy">🛡 Privacy &amp; ad choices</button>' : '')
+        + (N.openStore ? '<button type="button" data-a="rate">⭐ Rate the app</button>' : '') + '</div>';
       h += '<div class="ver">Retro World app ' + nget('getVersion', '') + '</div>';
     } else if (isApp) h += '<div class="ver">Update the Retro World app for rotation, full screen and text size options.</div>';
     sheet.innerHTML = '<div class="sh">' + h + '</div>'; sheet.classList.add('on');
@@ -286,6 +288,8 @@
     if (a === 'edit') { if (!frame()) { closeSettings(); alert('Start a game first, then tap ⚙ Settings → Move controls.'); return; } startEdit(); }
     if (a === 'reset') { var keep = { games: S.games, all: S.all, tip: S.tip, seenSet: S.seenSet }; S = Object.assign({}, D, keep); save(); if (L) build(); openSettings(); }
     if (a === 'cache') { try { N.clearCache(); } catch (x) { location.reload(); } }
+    if (a === 'privacy') { try { N.showPrivacyOptions(); } catch (x) {} }
+    if (a === 'rate') { try { N.openStore(); } catch (x) {} }
   });
   sheet.addEventListener('input', function (e) {
     var r = e.target.closest('[data-rg]'); if (!r) return; var id = r.dataset.rg, v = +r.value;
