@@ -349,6 +349,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void showPrivacyOptions() {
             runOnUiThread(() -> { try { UserMessagingPlatform.showPrivacyOptionsForm(MainActivity.this, err -> { if (err != null) Toast.makeText(MainActivity.this, "Privacy options are not available right now", Toast.LENGTH_SHORT).show(); immersive(); }); } catch (Throwable t) { } });
         }
+        /** True when this copy was installed from Google Play (so "Rate the app" is only offered there). */
+        @JavascriptInterface public boolean isFromPlay() {
+            try {
+                String i = Build.VERSION.SDK_INT >= 30 ? getPackageManager().getInstallSourceInfo(getPackageName()).getInstallingPackageName()
+                    : getPackageManager().getInstallerPackageName(getPackageName());
+                return "com.android.vending".equals(i);
+            } catch (Throwable t) { return false; }
+        }
         @JavascriptInterface public void openStore() {
             runOnUiThread(() -> {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName()))); }

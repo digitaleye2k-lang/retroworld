@@ -258,7 +258,7 @@
       h += row('Text size', 'Menus and game descriptions', rng('zoom', 80, 140, 5, nget('getTextZoom', 100), '%'));
       h += '<div class="acts"><button type="button" data-a="cache">🧹 Clear cache &amp; reload</button>'
         + (nget('isPrivacyOptionsRequired', false) ? '<button type="button" data-a="privacy">🛡 Privacy &amp; ad choices</button>' : '')
-        + (N.openStore ? '<button type="button" data-a="rate">⭐ Rate the app</button>' : '') + '</div>';
+        + (N.openStore && nget('isFromPlay', false) ? '<button type="button" data-a="rate">⭐ Rate the app</button>' : '') + '</div>';
       h += '<div class="ver">Retro World app ' + nget('getVersion', '') + '</div>';
     } else if (isApp) h += '<div class="ver">Update the Retro World app for rotation, full screen and text size options.</div>';
     sheet.innerHTML = '<div class="sh">' + h + '</div>'; sheet.classList.add('on');
