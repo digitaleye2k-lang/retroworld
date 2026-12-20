@@ -23,6 +23,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.content.res.Configuration;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.RenderProcessGoneDetail;
@@ -115,6 +116,8 @@ public class MainActivity extends Activity {
         col.addView(banner, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        wasLarge = largeScreen();
+        sizeBanner();
         // Android 15+ draws apps edge to edge: keep the page clear of the status bar, navigation bar and camera cutout
         root.setOnApplyWindowInsetsListener((v, ins) -> {
             int l, t, r, bt;
@@ -322,14 +325,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getOrientation() { return prefs.getString("orient", "auto"); }
         @JavascriptInterface public void setOrientation(String o) {
             final String v = "portrait".equals(o) || "landscape".equals(o) ? o : "auto";
-            prefs.edit().putString("orient", v).apply(); runOnUiThread(() -> applyOrientation(v));
+            prefs.edit().putString("orient", v).apply(); runOnUiThread(MainActivity.this::reapplyOrientation);
         }
         /** Temporary rotation while a landscape game is open ("" = back to the player's own setting). Not saved. */
         @JavascriptInterface public void setGameOrientation(String o) {
             runOnUiThread(() -> {
-                if ("landscape".equals(o)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-                else if ("portrait".equals(o)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
-                else applyOrientation(prefs.getString("orient", "auto"));
+                gameOrient = ("landscape".equals(o) || "portrait".equals(o)) ? o : null;
+                reapplyOrientation();
             });
         }
         @JavascriptInterface public boolean getImmersive() { return immersiveOn; }
@@ -365,9 +367,41 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void clearCache() { runOnUiThread(() -> { if (web == null) return; web.clearCache(true); web.reload(); Toast.makeText(MainActivity.this, "Cache cleared", Toast.LENGTH_SHORT).show(); }); }
     }
+    /** Foldables and tablets (smallest width 600dp+, e.g. an unfolded inner screen): never lock rotation,
+     *  so the app fills the whole screen instead of being letterboxed. Phones and cover screens keep the lock. */
+    private boolean largeScreen() { return getResources().getConfiguration().smallestScreenWidthDp >= 600; }
     private void applyOrientation(String o) {
+        if (largeScreen()) { setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); return; }
         setRequestedOrientation("portrait".equals(o) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
             : "landscape".equals(o) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+    /** Keep the native ad card a sensible width on wide unfolded screens instead of stretching edge to edge. */
+    private void sizeBanner() {
+        if (nativeView == null) return;
+        int w = getResources().getConfiguration().screenWidthDp;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) nativeView.getLayoutParams();
+        if (lp == null) return;
+        lp.width = w > 680 ? dp(640) : ViewGroup.LayoutParams.MATCH_PARENT;
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        nativeView.setLayoutParams(lp);
+    }
+    private boolean wasLarge;
+    private String gameOrient = null;
+    /** A game's own landscape/portrait request wins over the app setting, except on large screens. */
+    private void reapplyOrientation() {
+        if (gameOrient != null && !largeScreen()) {
+            setRequestedOrientation("landscape".equals(gameOrient) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+        } else applyOrientation(prefs.getString("orient", "auto"));
+    }
+    /** Fold / unfold, split screen and window resizing arrive here instead of restarting the app,
+     *  so a game in progress keeps running when the phone is opened or closed. */
+    @Override public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        boolean large = c.smallestScreenWidthDp >= 600;
+        if (large != wasLarge) { wasLarge = large; reapplyOrientation(); }
+        sizeBanner();
+        if (root != null) root.requestApplyInsets();
+        immersive();
     }
 
     private void immersive() {

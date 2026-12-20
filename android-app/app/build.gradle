@@ -6,8 +6,8 @@ android {
         applicationId 'eu.cc.retroworld'
         minSdk 24
         targetSdk 36
-        versionCode 12
-        versionName '1.5.0'
+        versionCode 13
+        versionName '1.5.1'
         manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
         resValue 'string', 'admob_native_id', ADMOB_NATIVE_ID
         resValue 'string', 'admob_interstitial_id', ADMOB_INTERSTITIAL_ID
