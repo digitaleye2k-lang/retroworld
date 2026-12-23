@@ -1,9 +1,10 @@
-/* RETRO WORLD — friendly adblock notice */
+/* RETRO WORLD — small ad-blocker bar.
+   Never blocks the page: it appears once, after the visitor has finished a first game, and stays away for a week when closed. */
 (function () {
   'use strict';
   if (window.RETROWORLD_TV_DEVICE || window.RW_NO_ADS) return;
-  var KEY = 'rw_adblock_dismissed';
-  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+  var KEY = 'rw_adblock_bar', WEEK = 6048e5;
+  try { if (Date.now() - (+localStorage.getItem(KEY) || 0) < WEEK) return; } catch (e) {}
 
   function baitBlocked() {
     var b = document.createElement('div');
@@ -32,51 +33,33 @@
     if (document.getElementById('rwAdblock')) return;
     var st = document.createElement('style');
     st.textContent =
-      '#rwAdblock{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,2,7,.82);backdrop-filter:blur(3px);font-family:"Courier New",monospace;animation:rwAbIn .25s ease-out}' +
-      '@keyframes rwAbIn{from{opacity:0}to{opacity:1}}' +
-      '#rwAdblock .bx{max-width:460px;width:100%;background:#0e0b18;border:2px solid #ffd75e;box-shadow:0 0 0 4px #000,0 0 40px #ffd75e33;color:#e8e6ff;padding:26px 22px 20px;text-align:center}' +
-      '#rwAdblock .ic{font-size:42px;line-height:1;margin-bottom:10px}' +
-      '#rwAdblock h2{margin:0 0 10px;font:900 22px/1.2 Impact,"Arial Black",sans-serif;letter-spacing:1px;color:#ffd75e;text-transform:uppercase}' +
-      '#rwAdblock p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#cfcbe8}' +
-      '#rwAdblock ol{text-align:left;margin:0 auto 16px;padding-left:20px;max-width:340px;font-size:13px;line-height:1.6;color:#a9a4cc}' +
-      '#rwAdblock .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}' +
-      '#rwAdblock button{font:700 14px "Courier New",monospace;padding:11px 16px;cursor:pointer;border:2px solid #000;letter-spacing:.5px}' +
-      '#rwAdblock .go{background:#ffd75e;color:#111;box-shadow:3px 3px 0 #ff4f8b}' +
-      '#rwAdblock .go:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #ff4f8b}' +
-      '#rwAdblock .no{background:transparent;color:#8d88b0;border-color:#3a3456}' +
-      '#rwAdblock .no:hover{color:#e8e6ff;border-color:#8d88b0}' +
+      '#rwAdblock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:900;width:min(560px,calc(100% - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:11px 12px 11px 16px;background:#12162bf2;border:1px solid #39406e;border-radius:14px;color:#e6e9f8;font:14px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px #0009}' +
+      'body.game-active #rwAdblock{display:none}' +
+      'body.rw-mobile #rwAdblock{bottom:calc(84px + env(safe-area-inset-bottom,0px))}' +
+      '#rwAdblock p{margin:0;flex:1}' +
+      '#rwAdblock button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:10px;background:#7af0d2;color:#08131a;font:700 14px system-ui,sans-serif;cursor:pointer;padding:0 14px}' +
       '#rwAdblock button:focus-visible{outline:3px solid #7af;outline-offset:2px}';
     document.head.appendChild(st);
     var o = document.createElement('div');
-    o.id = 'rwAdblock';
-    o.setAttribute('role', 'dialog');
-    o.setAttribute('aria-modal', 'true');
-    o.setAttribute('aria-labelledby', 'rwAbT');
-    o.innerHTML =
-      '<div class="bx"><div class="ic" aria-hidden="true">👾</div>' +
-      '<h2 id="rwAbT">Ad blocker detected</h2>' +
-      '<p>Please disable your ad blocker to support us, so we can keep making the best games for you. Ads keep RETRO WORLD <b>free</b> for everyone.</p>' +
-      '<ol><li>Click your ad blocker icon in the browser toolbar</li><li>Choose <b>"Pause"</b> or <b>"Don\'t run on this site"</b></li><li>Hit <b>Reload</b> below</li></ol>' +
-      '<div class="row"><button type="button" class="go" id="rwAbReload">↻ I\'VE DISABLED IT, RELOAD</button>' +
-      '<button type="button" class="no" id="rwAbClose">Continue anyway</button></div></div>';
+    o.id = 'rwAdblock'; o.setAttribute('role', 'status');
+    o.innerHTML = '<p>Enjoying the games? Ads keep Retro World free. Please consider allowing them on this site.</p><button type="button">OK</button>';
     document.body.appendChild(o);
-    var close = function () {
-      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
-      o.remove();
-      document.removeEventListener('keydown', onKey);
-    };
-    var onKey = function (e) { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', onKey);
-    document.getElementById('rwAbReload').onclick = function () { location.reload(); };
-    document.getElementById('rwAbClose').onclick = close;
+    var nt = document.getElementById('rwNotice');       // sit above the cookie notice, not under it
+    if (nt && nt.offsetHeight) o.style.bottom = Math.max(innerHeight - nt.getBoundingClientRect().top + 10, 12) + 'px';
+    o.querySelector('button').onclick = function () { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} o.remove(); };
   }
 
   function run() {
-    Promise.all([baitBlocked(), scriptBlocked()]).then(function (r) {
-      if (r[0] || r[1]) show();
-    });
+    Promise.all([baitBlocked(), scriptBlocked()]).then(function (r) { if (r[0] || r[1]) show(); });
   }
-  if (document.readyState === 'complete') setTimeout(run, 1200);
-  else window.addEventListener('load', function () { setTimeout(run, 1200); });
+  function watch() {
+    var played = false, mo = new MutationObserver(function () {
+      var on = document.body.classList.contains('game-active');
+      if (on) played = true;
+      else if (played) { mo.disconnect(); setTimeout(run, 1200); }
+    });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
   window.RWAdblock = { show: show };
 })();

@@ -20,7 +20,7 @@
       const wrap=document.createElement('div');wrap.className='rw-thumb';
       const img=new Image();img.loading='lazy';img.decoding='async';img.alt=t+' gameplay preview';
       img.onload=()=>card.classList.add('rw-has-thumb');img.onerror=()=>wrap.remove();
-      img.src='assets/thumbs/'+slug+'.jpg';wrap.appendChild(img);card.insertBefore(wrap,card.firstChild);
+      img.src='assets/thumbs-w/'+slug+'.webp';wrap.appendChild(img);card.insertBefore(wrap,card.firstChild);
     }
     // favourite heart
     const f=document.createElement('button');f.type='button';f.className='rw-fav';f.textContent='\u2665';

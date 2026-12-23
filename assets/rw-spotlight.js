@@ -7,7 +7,7 @@ const FRONT=['supersonic-strikers.html','zerotorque.html','royal-rally.html','bl
 const ITCH={'zerotorque.html':'https://digitaleye2k.itch.io/zerotorque-beta','iron-veil.html':'https://digitaleye2k.itch.io/iron-veil','gun-fu.html':'https://digitaleye2k.itch.io/beat-up-mafia-10','beat-up-mafia.html':'https://digitaleye2k.itch.io/beat-up-mafia','block-rig.html':'https://digitaleye2k.itch.io/block-rig-2d-3d','block-rig-3d.html':'https://digitaleye2k.itch.io/block-rig-2d-3d','neon-rift.html':'https://digitaleye2k.itch.io/neon-rift'};
 const TABS=[['new',"What's new"],['itch','On itch.io'],['epic3d','Epic & 3D'],['stick','Stick Mania'],['arcade','Arcade'],['shooter','Shooters'],['puzzle','Puzzle'],['driving','Racing'],['sports','Sports'],['platform','Platform'],['board','Board & cards'],['space','Space'],['all','All games']];
 const kids=()=>document.documentElement.classList.contains('kids-mode');
-const thumb=id=>id==='beat-up-mafia.html'?'games/beat-up-mafia/preview.jpg':'assets/thumbs/'+id.replace(/\.html$/,'')+'.jpg';
+const thumb=(id,big)=>'assets/thumbs-'+(big?'h':'w')+'/'+id.replace(/\.html$/,'')+'.webp';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let games=[],tab=0,list=[],cur=0,timer=null,touched=false;
 
@@ -46,7 +46,7 @@ function feature(i,quiet){const g=list[i];if(!g)return;cur=i;
   $('.rws-genre',root).textContent=g.genre.replace(/\s*•\s*FREE\s*$/i,'');
   $('.rws-desc',root).textContent=g.desc.length>240?g.desc.slice(0,237).replace(/\s+\S*$/,'')+'…':g.desc;
   $('.rws-play',root).innerHTML=g.locked?'🔒 Unlock info':'▶&nbsp; Play now';
-  const src=thumb(g.id),img=$('.rws-shot img',root),bg=$('.rws-bg',root);
+  const src=thumb(g.id,1),img=$('.rws-shot img',root),bg=$('.rws-bg',root);
   if(img.getAttribute('src')!==src){img.classList.add('swap');const n=new Image();n.onload=n.onerror=()=>{img.src=src;img.alt=g.title+' gameplay';img.classList.remove('swap')};n.src=src}
   bg.style.backgroundImage='url("'+src+'")';
   if(!quiet){const t=$('.rws-tile.on',root);if(t){const tr=$('.rws-track',root);tr.scrollTo({left:t.offsetLeft-tr.clientWidth/2+t.clientWidth/2,behavior:'smooth'})}}
