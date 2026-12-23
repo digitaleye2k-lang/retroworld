@@ -387,7 +387,7 @@ function drawWorld(tt){
  // entities
  ctx.globalCompositeOperation='lighter';
  // spawn portals
- for(const s of spawns){const q=1-s.time/s.max;if(s.time>.85)continue;const a=1-s.time/.85,hue=TY[s.t].hue;ctx.strokeStyle=hsl(hue,70,.7*a);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(s.x,s.y,10+60*(1-a),0,TAU);ctx.stroke();neon(SH[s.t===7?'boss':s.t],s.x,s.y,TY[s.t].r*(.4+a*.6),tt*3,hue,2,a*.8)}
+ for(const s of spawns){const q=1-s.time/s.max;if(s.time>.85)continue;const a=1-s.time/.85,hue=TY[s.t].hue;ctx.strokeStyle=hsl(hue,70,.7*a);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(s.x,s.y,10+60*(1-a),0,TAU);ctx.stroke();neon(SH[s.t===7?'boss':s.t]||SH.hex,s.x,s.y,TY[s.t].r*(.4+a*.6),tt*3,hue,2,a*.8)}
  for(const g of gm){const a=g.life<1.5?(Math.sin(g.ph*3)>0?1:.3):1;neon(SH.geom,g.x,g.y,8+Math.sin(g.ph)*1.5,g.ph*.5,125,1.6,a)}
  for(const q of pw){const hue=[190,50,160,300,100][q.k],a=q.life<2.5?(Math.sin(q.ph*18)>0?1:.35):1;neon(SH.hex,q.x,q.y,22+Math.sin(q.ph*4)*2,q.ph*1.2,hue,2.5,a,true);ctx.fillStyle=hsl(hue,92,a);ctx.font='bold 20px "Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('SRODM'[q.k],q.x,q.y+1)}
  for(const e of en){const f=e.flash>0;
@@ -466,7 +466,7 @@ function render(){const tt=tAll;
  ctx.setTransform(1,0,0,1,0,0);
  if(flash>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(180,220,255,'+Math.min(.4,flash*.35)+')';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation='source-over'}
  if(redFlash>0){ctx.fillStyle='rgba(255,20,60,'+redFlash*.25+')';ctx.fillRect(0,0,cv.width,cv.height)}
- if(!vig||vig.w!==cv.width||vig.h!==cv.height){const c=mk(cv.width/4,cv.height/4),x=c.getContext('2d'),g=x.createRadialGradient(c.width/2,c.height/2,c.height*.35,c.width/2,c.height/2,c.width*.62);g.addColorStop(0,'rgba(0,0,8,0)');g.addColorStop(1,'rgba(0,0,8,.78)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);vig={c,w:cv.width,h:cv.height}}
+ if(!vig||vig.w!==cv.width||vig.h!==cv.height){const c=mk(cv.width/4,cv.height/4),x=c.getContext('2d'),g=x.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*.35,c.width/2,c.height/2,Math.max(c.width,c.height)*.62);g.addColorStop(0,'rgba(0,0,8,0)');g.addColorStop(1,'rgba(0,0,8,.78)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);vig={c,w:cv.width,h:cv.height}}
  ctx.drawImage(vig.c,0,0,cv.width,cv.height)}
 let vig=null;
 // loop
