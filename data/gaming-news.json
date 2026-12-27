@@ -1,11 +1,67 @@
 {
- "updated": "2026-12-26T20:57Z",
+ "updated": "2026-12-27T11:56Z",
  "items": [
   {
-   "title": "Feature: Thank You, Mum, For The Last Ocarina Of Time",
-   "url": "https://www.nintendolife.com/features/thank-you-mum-for-the-last-ocarina-of-time",
+   "title": "Game of the Year: Robert's Top 5 PS5 Games of 2026",
+   "url": "https://www.pushsquare.com/features/game-of-the-year-roberts-top-5-ps5-games-of-2026",
+   "source": "Push Square",
+   "date": "2026-12-27T11:00Z",
+   "cat": "games"
+  },
+  {
+   "title": "Retro Recap: Donkey Kong '94, GenAI Alundra & Cancelled Castlevania - All The Classic Gaming News From The Past Week",
+   "url": "https://www.timeextension.com/features/retro-recap-donkey-kong-94-genai-alundra-and-cancelled-castlevania-all-the-classic-gaming-news-from-the-past-week",
+   "source": "Time Extension",
+   "date": "2026-12-27T10:00Z",
+   "cat": "retro"
+  },
+  {
+   "title": "I always thought Sekiro would keep the crown, but Onimusha: Way of the Sword's perfect final boss fight will stay with me forever",
+   "url": "https://www.eurogamer.net/onimusha-way-of-the-sword-best-of-2026",
+   "source": "Eurogamer",
+   "date": "2026-12-27T10:00Z",
+   "cat": "games"
+  },
+  {
+   "title": "The third RPS Christmas Cracker 2026",
+   "url": "https://www.rockpapershotgun.com/the-third-rps-christmas-cracker-2026",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-12-27T10:00Z",
+   "cat": "games"
+  },
+  {
+   "title": "Marvel Rivals Switch 2 Accessory Pack Supposedly Spotted In Stores",
+   "url": "https://www.nintendolife.com/news/2026/12/marvel-rivals-switch-2-accessory-pack-supposedly-spotted-in-stores",
    "source": "Nintendo Life",
-   "date": "2026-12-26T20:00Z",
+   "date": "2026-12-27T07:00Z",
+   "cat": "games"
+  },
+  {
+   "title": "Zelda Producer Eiji Aonuma Says Switch 2 \"Still Has A Lot Of Untapped Potential\"",
+   "url": "https://www.nintendolife.com/news/2026/12/zelda-producer-eiji-aonuma-says-switch-2-still-has-a-lot-of-untapped-potential",
+   "source": "Nintendo Life",
+   "date": "2026-12-27T06:00Z",
+   "cat": "games"
+  },
+  {
+   "title": "Mega Man Team Hopes To Celebrate Series' 40th Anniversary With \"Lots Of Good News\"",
+   "url": "https://www.nintendolife.com/news/2026/12/mega-man-team-hopes-to-celebrate-series-40th-anniversary-with-lots-of-good-news",
+   "source": "Nintendo Life",
+   "date": "2026-12-27T02:00Z",
+   "cat": "retro"
+  },
+  {
+   "title": "The Lord Of The Rings Journeys Into Fortnite's Next Update",
+   "url": "https://www.nintendolife.com/news/2026/12/the-lord-of-the-rings-journeys-into-fortnites-next-update",
+   "source": "Nintendo Life",
+   "date": "2026-12-27T01:00Z",
+   "cat": "games"
+  },
+  {
+   "title": "Nintendo Music Celebrates The Holiday Season With A Wii U Soundtrack",
+   "url": "https://www.nintendolife.com/news/2026/12/nintendo-music-celebrates-the-holiday-season-with-a-wii-u-soundtrack",
+   "source": "Nintendo Life",
+   "date": "2026-12-27T00:00Z",
    "cat": "games"
   },
   {
@@ -21,13 +77,6 @@
    "source": "Time Extension",
    "date": "2026-12-26T18:00Z",
    "cat": "retro"
-  },
-  {
-   "title": "Feature: Four Swords, Four Nights, For Glory - Finally Tackling Nintendo's Wildest Zelda Adventure As Intended",
-   "url": "https://www.nintendolife.com/features/four-swords-four-nights-for-glory-finally-tackling-nintendos-wildest-zelda-adventure-as-intended",
-   "source": "Nintendo Life",
-   "date": "2026-12-26T18:00Z",
-   "cat": "games"
   },
   {
    "title": "SAROO Link Brings Online Play, RetroAchievements, Save Backups and More to Sega Saturn",
@@ -65,13 +114,6 @@
    "cat": "games"
   },
   {
-   "title": "Feature: Nintendo Life's Alternative Game Awards 2026",
-   "url": "https://www.nintendolife.com/features/nintendo-lifes-alternative-game-awards-2026",
-   "source": "Nintendo Life",
-   "date": "2026-12-26T15:00Z",
-   "cat": "games"
-  },
-  {
    "title": "Retroid Announces New Pocket Flip 3 Handheld Specs, Pricing & Release Date",
    "url": "https://retrododo.com/retroid-announces-new-pocket-flip-3-handheld-specs-pricing-release-date/",
    "source": "Retro Dodo",
@@ -97,13 +139,6 @@
    "url": "https://www.videogameschronicle.com/features/fable-2027/",
    "source": "VGC",
    "date": "2026-12-26T14:00Z",
-   "cat": "games"
-  },
-  {
-   "title": "Feature: The Bittersweet Business Of Recalling Pokémania",
-   "url": "https://www.nintendolife.com/features/the-bittersweet-business-of-recalling-pokemania",
-   "source": "Nintendo Life",
-   "date": "2026-12-26T13:00Z",
    "cat": "games"
   },
   {
@@ -177,13 +212,6 @@
    "cat": "retro"
   },
   {
-   "title": "Game of the Year: Best PS5 Art Direction of 2026",
-   "url": "https://www.pushsquare.com/features/game-of-the-year-best-ps5-art-direction-of-2026",
-   "source": "Push Square",
-   "date": "2026-12-25T20:00Z",
-   "cat": "games"
-  },
-  {
    "title": "James' most anticipated PC games for 2027",
    "url": "https://www.rockpapershotgun.com/james-most-anticipated-pc-games-for-2027",
    "source": "Rock Paper Shotgun",
@@ -196,20 +224,6 @@
    "source": "Time Extension",
    "date": "2026-12-25T16:00Z",
    "cat": "retro"
-  },
-  {
-   "title": "Review: Schrödinger's Call (Switch 2) - A Thrillingly Well-Told Narrative, Weird & Heavy",
-   "url": "https://www.nintendolife.com/reviews/nintendo-switch-2/schrodingers-call",
-   "source": "Nintendo Life",
-   "date": "2026-12-25T16:00Z",
-   "cat": "games"
-  },
-  {
-   "title": "The RPS Selection Box: Julian's bonus games of the year 2026",
-   "url": "https://www.rockpapershotgun.com/the-rps-selection-box-julians-bonus-games-of-the-year-2026",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-12-25T16:00Z",
-   "cat": "games"
   },
   {
    "title": "The Witcher 3 Songs of the Past looks set to be one of the most impressive DLCs in recent memory",
@@ -303,24 +317,10 @@
    "cat": "retro"
   },
   {
-   "title": "Have Yourself a Very C64 Christmas with This Festive New Demo from Commodore",
-   "url": "https://www.timeextension.com/news/2026/12/have-yourself-a-very-c64-christmas-with-this-festive-new-demo-from-commodore",
-   "source": "Time Extension",
-   "date": "2026-12-24T13:00Z",
-   "cat": "consoles"
-  },
-  {
    "title": "What's the secret of Capcom's recent success? Good QA, company says - it's \"a huge factor enabling Capcom to do what it's been able to do\"",
    "url": "https://www.eurogamer.net/capcom-producer-praises-qa-team-secret-to-success",
    "source": "Eurogamer",
    "date": "2026-12-24T12:41Z",
-   "cat": "games"
-  },
-  {
-   "title": "Gen-AI malware attacks claim two more victims as 2026 draws to a close, including popular ROM website and indie game's Steam Workshop page",
-   "url": "https://www.eurogamer.net/ai-malware-attacks-vimms-lair-brotato-steam-workshop-mods",
-   "source": "Eurogamer",
-   "date": "2026-12-24T12:40Z",
    "cat": "games"
   },
   {
