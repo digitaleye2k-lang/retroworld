@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#F2EFE9" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Retroworld Presents · Pocket Five (5-in-1 Puzzle Pack)</title>
+    <meta name="description" content="Five tactile, endlessly replayable one-thumb puzzle games from Retroworld: SNAP, SLIDE, DROP, LINK, and FLIP." />
+    <meta property="og:title" content="Retroworld Presents · Pocket Five" />
+    <meta property="og:description" content="Five tactile, endlessly replayable one-thumb puzzle games: SNAP, SLIDE, DROP, LINK, and FLIP." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="./assets/index-BstlSNEx.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Doeyn7_K.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Retro World bridge: reports the best result to the arcade (only when embedded) -->
+    <script>
+      (function(){var g=(new URLSearchParams(location.search).get('game')||'').toLowerCase(),T={snap:'SNAP',slide:'SLIDE',drop:'DROP',link:'LINK',flip:'FLIP'};if(!T[g]||parent===window)return;var last=-1;
+      function J(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
+      function best(){if(g==='snap'){var s=J('snap_puzzle_stats_v1'),l=s.levelBestScores||{},m=+s.bestEndless||0;for(var k in l)m=Math.max(m,+l[k]||0);return m}var h=J('retroworld_pocket5_progress_v1');return +h[{slide:'slideBest',drop:'dropBest',link:'linkSolved',flip:'flipSolved'}[g]]||0}
+      function send(t,x){try{parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:'pocket-'+g+'.html',title:T[g]},x||{}),'*')}catch(e){}}
+      send('start');setInterval(function(){var b=best();if(b!==last){last=b;if(b>0)send('progress',{metric:g==='link'||g==='flip'?'puzzles solved':'score',value:b,higherBetter:true})}},2000)})();
+    </script>
+  </body>
+</html>
+
