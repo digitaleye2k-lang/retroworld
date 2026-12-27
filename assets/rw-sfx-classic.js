@@ -40,7 +40,6 @@
     'tank-duel': ARMY, 'mech-titan': ARMY, 'missile-guard': ARMY, 'minefield-86': ARMY,
     'pixel-golf': { hit: [['ball_bounce1'], .45, { gap: .05 }], success: [['mus_steeldrums_chime'], .45] },
     'galactic-golf': { hit: [['ball_bounce2'], .45, { gap: .05 }], success: [['mus_synthbass_chime'], .45] },
-    'block-drop': { line: [['mus_8bit_chime_quick'], .4] },
     'frog-hop': { jump: [['boing'], .25, { vary: .1, gap: .05 }] },
     'sky-flapper': { jump: [['whoosh_soft1', 'whoosh_soft2'], .3, { vary: .08, gap: .05 }] }
   };

@@ -22,7 +22,12 @@
       function J(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
       function best(){if(g==='snap'){var s=J('snap_puzzle_stats_v1'),l=s.levelBestScores||{},m=+s.bestEndless||0;for(var k in l)m=Math.max(m,+l[k]||0);return m}var h=J('retroworld_pocket5_progress_v1');return +h[{slide:'slideBest',drop:'dropBest',link:'linkSolved',flip:'flipSolved'}[g]]||0}
       function send(t,x){try{parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:'pocket-'+g+'.html',title:T[g]},x||{}),'*')}catch(e){}}
-      send('start');setInterval(function(){var b=best();if(b!==last){last=b;if(b>0)send('progress',{metric:g==='link'||g==='flip'?'puzzles solved':'score',value:b,higherBetter:true})}},2000)})();
+      send('start');
+      // live score for Slide and Drop, and a win or loss when a puzzle ends
+      var shown=-1,was='';if(g!=='snap')setInterval(function(){if(document.body.dataset.game!==g)return;var e=document.querySelector('[data-score]'),v=e?+e.dataset.score:0,st=document.body.dataset.state;
+      if(e&&v!==shown){shown=v;if(v>0)send('progress',{metric:'score',value:v,higherBetter:true})}
+      if(st!==was){was=st;if(st==='won'||st==='gameover')send('finish',Object.assign({result:st==='won'?'win':'loss'},e?{metric:'score',value:v,higherBetter:true}:{}))}},400);
+      setInterval(function(){var b=best();if(b!==last&&(g!=='slide'&&g!=='drop')){last=b;if(b>0)send('progress',{metric:g==='link'||g==='flip'?'puzzles solved':'score',value:b,higherBetter:true})}},2000)})();
     </script>
   </body>
 </html>
