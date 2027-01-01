@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#F2EFE9" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Golden Five · Word, Tiles, Sudoku, Pairs and Chime</title>
+    <meta name="description" content="Five calm, easy-read classics with no timers: Word, Tiles, Sudoku, Pairs and Chime." />
+    <meta property="og:title" content="Retroworld Presents · Golden Five" />
+    <meta property="og:description" content="Five calm, easy-read classics with no timers: Word, Tiles, Sudoku, Pairs and Chime." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="./assets/index-CzLpcR6Q.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D2F8aMbE.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Retro World bridge: reports results to the arcade (only when embedded) -->
+    <script>
+      (function(){var g=(new URLSearchParams(location.search).get('game')||'').toLowerCase(),T={word:'WORD',tiles:'TILES',sudoku:'SUDOKU',pairs:'PAIRS',chime:'CHIME'};if(!T[g]||parent===window)return;var last=-1,was='';
+      function best(){try{var h=JSON.parse(localStorage.getItem('retroworld_golden5_progress_v1')||'{}')||{};return +h[{word:'wordSolved',tiles:'tilesSolved',sudoku:'sudokuSolved',pairs:'pairsSolved',chime:'chimeBestLength'}[g]]||0}catch(e){return 0}}
+      function send(t,x){try{parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:'golden-'+g+'.html',title:T[g]},x||{}),'*')}catch(e){}}
+      send('start');setInterval(function(){var b=best();if(b!==last){last=b;if(b>0)send('progress',{metric:g==='chime'?'notes':'puzzles solved',value:b,higherBetter:true})}
+      if(document.body.dataset.game!==g)return;var st=document.body.dataset.state;if(st!==was){was=st;if(st==='won'||st==='complete')send('finish',{result:'win'})}},500)})();
+    </script>
+  </body>
+</html>
+

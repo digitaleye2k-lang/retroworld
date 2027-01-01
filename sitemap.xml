@@ -95,4 +95,9 @@
 <url><loc>https://retroworld.eu.cc/play/pocket-drop.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/pocket-link.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/pocket-flip.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/golden-word.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/golden-tiles.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/golden-sudoku.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/golden-pairs.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/golden-chime.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
