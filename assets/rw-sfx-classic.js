@@ -35,7 +35,7 @@
   const THEME = {
     'metro-brawler': FIGHT, 'shadow-duel': FIGHT, 'ninja-tower': { hit: FIGHT.hit },
     'fishing-quest': WATER, 'pearl-diver': WATER, 'river-escape': WATER, 'sub-hunter': { fail: WATER.fail },
-    'memory-matrix': BOARD, 'word-tiles-mini': { flip: [['wood_drop_s', 'wood_pickup'], .45, { gap: .03 }], success: [['mus_xylophone_chime'], .45] },
+    'word-tiles-mini': { flip: [['wood_drop_s', 'wood_pickup'], .45, { gap: .03 }], success: [['mus_xylophone_chime'], .45] },
     'key-quest': { pickup: [['keys', 'retro_coin'], .4, { gap: .05 }] },
     'tank-duel': ARMY, 'mech-titan': ARMY, 'missile-guard': ARMY, 'minefield-86': ARMY,
     'pixel-golf': { hit: [['ball_bounce1'], .45, { gap: .05 }], success: [['mus_steeldrums_chime'], .45] },

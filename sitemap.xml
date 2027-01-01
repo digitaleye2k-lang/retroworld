@@ -3,10 +3,8 @@
 <url><loc>https://retroworld.eu.cc/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
 <url><loc>https://retroworld.eu.cc/play/grid-guardians.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/sky-hop.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://retroworld.eu.cc/play/neon-sudoku.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/sky-raid-92.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
-<url><loc>https://retroworld.eu.cc/play/alien-siege.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/pixel-racer.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/dungeon-dash.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/meteor-dodge.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -14,7 +12,6 @@
 <url><loc>https://retroworld.eu.cc/play/frog-hop.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/galaxy-defender.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/minefield-86.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://retroworld.eu.cc/play/memory-matrix.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/tank-duel.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/sub-hunter.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/bomb-blaster.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -31,14 +28,11 @@
 <url><loc>https://retroworld.eu.cc/play/metro-brawler.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/road-blaster-99.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
-<url><loc>https://retroworld.eu.cc/play/paddle-clash.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-
 <url><loc>https://retroworld.eu.cc/play/neon-pod-rush.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
 
 
 <url><loc>https://retroworld.eu.cc/play/box-bot.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://retroworld.eu.cc/play/echo-pad.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/neon-whack.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/ring-king.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/epic/beat-up-mafia.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -100,4 +94,14 @@
 <url><loc>https://retroworld.eu.cc/play/golden-sudoku.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/golden-pairs.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://retroworld.eu.cc/play/golden-chime.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/mono-rally.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/mono-siege.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/mono-maze.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/classic-solitaire.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/classic-freecell.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/classic-tripeaks.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/mono-stacks.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/mono-snake.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/classic-mahjong.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://retroworld.eu.cc/play/classic-spider.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

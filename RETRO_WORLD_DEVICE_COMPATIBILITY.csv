@@ -1,7 +1,6 @@
 Game,File,Touch Friendly,Mobile Friendly,TV Friendly,Notes
 SKY RAID '92,sky-raid-92.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 ASTRO BREAKER,astro-breaker.html,YES,YES,YES,D-pad / keyboard / controller compatible.
-ALIEN SIEGE,alien-siege.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 PIXEL RACER,pixel-racer.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 DUNGEON DASH,dungeon-dash.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 METEOR DODGE,meteor-dodge.html,YES,YES,YES,D-pad / keyboard / controller compatible.
@@ -10,7 +9,6 @@ MOON LANDER,moon-lander.html,YES,YES,YES,D-pad / keyboard / controller compatibl
 FROG HOP,frog-hop.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 GALAXY DEFENDER,galaxy-defender.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 MINEFIELD 86,minefield-86.html,YES,YES,NO,Pointer/click is required to reveal and flag cells.
-MEMORY MATRIX,memory-matrix.html,YES,YES,NO,Pointer/touch is required to choose cards.
 TANK DUEL,tank-duel.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 ROBOT RUNNER,robot-runner.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 STAR MINER,star-miner.html,YES,YES,YES,D-pad / keyboard / controller compatible.
@@ -39,7 +37,6 @@ NEBULA WING,nebula-wing.html,YES,YES,YES,D-pad / keyboard / controller compatibl
 SHADOW DUEL,shadow-duel.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 MECH TITAN,mech-titan.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 ROAD BLASTER '99,road-blaster-99.html,YES,YES,YES,D-pad / keyboard / controller compatible.
-PADDLE CLASH,paddle-clash.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 JEWEL MATRIX,jewel-matrix.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 MARBLE SPIRAL,marble-spiral.html,YES,YES,YES,D-pad / keyboard / controller compatible.
 WORD TILES MINI,word-tiles-mini.html,YES,YES,YES,D-pad / keyboard / controller compatible.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#F2EFE9" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Solitaire Five · Solitaire, Mahjong, FreeCell, TriPeaks and Spider</title>
+    <meta name="description" content="Five classic card and tile games: Solitaire, Mahjong, FreeCell, TriPeaks and Spider." />
+    <meta property="og:title" content="Retroworld Presents · Solitaire Five" />
+    <meta property="og:description" content="Five classic card and tile games: Solitaire, Mahjong, FreeCell, TriPeaks and Spider." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="./assets/index-DKY31cOM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CGqF6XZz.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  <!-- Retro World bridge: reports results to the arcade (only when embedded) -->
+    <script>
+      (function(){var g=(new URLSearchParams(location.search).get('game')||'').toLowerCase(),T={"solitaire": "SOLITAIRE", "mahjong": "MAHJONG", "freecell": "FREECELL", "tripeaks": "TRIPEAKS", "spider": "SPIDER"};if(!T[g]||parent===window)return;var last=-1,was='';
+      function wins(){try{return +(JSON.parse(localStorage.getItem('retroworld_solitaire5_progress_v1')||'{}')||{})[g+'Wins']||0}catch(e){return 0}}
+      function send(t,x){try{parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:'classic-'+g+'.html',title:T[g]},x||{}),'*')}catch(e){}}
+      send('start');setInterval(function(){var b=wins();if(b!==last){last=b;if(b>0)send('progress',{metric:'games won',value:b,higherBetter:true})}
+      if(document.body.dataset.game!==g)return;var st=document.body.dataset.state;if(st!==was){was=st;if(st==='won'||st==='stuck')send('finish',{result:st==='won'?'win':'loss'})}},500)})();
+    </script>
+  </body>
+</html>
+

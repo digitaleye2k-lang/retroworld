@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#F2EFE9" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Mono Five · Rally, Stacks, Snake, Alien Siege and Chomp Maze</title>
+    <meta name="description" content="Five retro black and white arcade games: Rally, Stacks, Snake, Alien Siege and Chomp Maze." />
+    <meta property="og:title" content="Retroworld Presents · Mono Five" />
+    <meta property="og:description" content="Five retro black and white arcade games: Rally, Stacks, Snake, Alien Siege and Chomp Maze." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="./assets/index-D-brNM_6.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-9K78ZTWK.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  <!-- Retro World bridge: reports results to the arcade (only when embedded) -->
+    <script>
+      (function(){var g=(new URLSearchParams(location.search).get('game')||'').toLowerCase(),T={"rally": "RALLY", "stacks": "STACKS", "snake": "SNAKE", "siege": "ALIEN SIEGE", "maze": "CHOMP MAZE"};if(!T[g]||parent===window)return;var last=-1,was='';
+      function send(t,x){try{parent.postMessage(Object.assign({source:'retro-world-game',type:t,gameId:'mono-'+g+'.html',title:T[g]},x||{}),'*')}catch(e){}}
+      send('start');setInterval(function(){if(document.body.dataset.game!==g)return;var v=+document.body.dataset.score||0,m=g==='rally'?'points':'score',st=document.body.dataset.state;
+      if(v!==last){last=v;if(v>0)send('progress',{metric:m,value:v,higherBetter:true})}
+      if(st!==was){was=st;if(st==='won'||st==='gameover')send('finish',{result:st==='won'?'win':'loss',metric:m,value:v,higherBetter:true})}},400)})();
+    </script>
+  </body>
+</html>
+
